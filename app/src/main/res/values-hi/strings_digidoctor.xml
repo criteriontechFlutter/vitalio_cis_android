@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Digi Doctor: investigation history (client 1285) -->
+    <string name="dd_inv_title">जांच रिपोर्ट</string>
+    <string name="dd_inv_home_subtitle">अस्पताल से लैब, रेडियोलॉजी और माइक्रोबायोलॉजी रिपोर्ट</string>
+    <string name="dd_inv_tab_lab">लैब टेस्ट</string>
+    <string name="dd_inv_tab_radiology">रेडियोलॉजी</string>
+    <string name="dd_inv_tab_microbiology">माइक्रोबायोलॉजी</string>
+    <string name="dd_inv_period_all">सभी</string>
+    <string name="dd_inv_period_3">पिछले 3 महीने</string>
+    <string name="dd_inv_period_6">पिछले 6 महीने</string>
+    <string name="dd_inv_period_12">पिछले 12 महीने</string>
+    <string name="dd_inv_report_no">रिपोर्ट नं. %1$s</string>
+    <string name="dd_inv_tests_count">%1$d टेस्ट</string>
+    <string name="dd_inv_tests_count_one">1 टेस्ट</string>
+    <string name="dd_inv_empty_lab">इस अवधि में कोई लैब रिपोर्ट नहीं</string>
+    <string name="dd_inv_empty_radiology">अभी कोई रेडियोलॉजी रिपोर्ट नहीं</string>
+    <string name="dd_inv_empty_microbiology">अभी कोई माइक्रोबायोलॉजी रिपोर्ट नहीं</string>
+    <string name="dd_inv_empty_report">इस रिपोर्ट में अभी कोई परिणाम नहीं</string>
+    <string name="dd_inv_load_failed">रिपोर्ट लोड नहीं हो सकीं। इंटरनेट जांचें।</string>
+    <string name="dd_inv_retry">फिर से कोशिश करें</string>
+    <string name="dd_inv_col_test">टेस्ट</string>
+    <string name="dd_inv_col_result">परिणाम</string>
+    <string name="dd_inv_col_range">सामान्य सीमा</string>
+    <string name="dd_inv_abnormal">सीमा से बाहर</string>
+    <string name="dd_inv_abnormal_count">%1$d सीमा से बाहर</string>
+    <string name="dd_inv_view_trend">%1$s का ट्रेंड देखें</string>
+    <string name="dd_inv_trend_title">ट्रेंड</string>
+    <string name="dd_inv_trend_empty">ट्रेंड के लिए पर्याप्त रीडिंग नहीं</string>
+    <string name="dd_inv_trend_latest">नवीनतम</string>
+    <string name="dd_inv_trend_range">सामान्य सीमा %1$s – %2$s</string>
+    <string name="dd_inv_trend_history">सभी रीडिंग</string>
+    <string name="dd_inv_collected">सैंपल %1$s</string>
+    <string name="dd_inv_culture_sterile">कल्चर स्टेराइल</string>
+    <string name="dd_inv_remark">टिप्पणी</string>
+    <string name="dd_inv_open_images">इमेज खोलें</string>
+    <string name="dd_inv_images_title">रेडियोलॉजी इमेज</string>
+    <string name="dd_inv_image_link">इमेज सेट %1$d</string>
+    <string name="dd_inv_no_app">यह लिंक खोलने के लिए कोई ऐप नहीं मिला</string>
+</resources>
