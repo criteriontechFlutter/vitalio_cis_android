@@ -133,4 +133,11 @@
     <string name="home_twin_msg_dehydrated">Your twin looks dull. You haven\'t reached your fluid goal today. Please drink some water.</string>
     <string name="home_twin_msg_needs_medicine">Your twin\'s heart rate is erratic. You have pending medications to take. Please check your schedule.</string>
     <string name="home_twin_msg_critical">Your twin is fading. Critical vitals detected or multiple missed health goals. Please attend to your health.</string>
+    <string name="home_next_visit">Next visit</string>
+    <string name="home_diagnosis">Diagnosis</string>
+    <string name="home_visit_today">Today</string>
+    <string name="home_visit_tomorrow">Tomorrow</string>
+    <string name="home_visit_in_days">In %1$d days</string>
+    <string name="home_visit_yesterday">Yesterday</string>
+    <string name="home_visit_days_ago">%1$d days ago</string>
 </resources>

@@ -9,8 +9,22 @@ data class DashboardResponse(
 data class DashboardData(
     val pendingMedicines: List<PendingMedicine> = emptyList(),
     val latestVitals: List<Vital> = emptyList(),
-    val upcomingAppointments: List<UpcomingAppointment> = emptyList()
+    val upcomingAppointments: List<UpcomingAppointment> = emptyList(),
+    /** Follow-up details the hospital recorded at the last visit. */
+    val patientInfo: List<PatientVisitInfo> = emptyList()
 )
+
+data class PatientVisitInfo(
+    val pmId: Int = 0,
+    val pid: Int = 0,
+    val crNo: String? = null,
+    /** e.g. "2026-12-09T00:00:00". */
+    val nextVisitDate: String? = null,
+    /** Comma-separated, e.g. "Dengue, Typhoid". */
+    val diagnosis: String? = null
+) {
+    val hasContent: Boolean get() = !nextVisitDate.isNullOrBlank() || !diagnosis.isNullOrBlank()
+}
 
 data class UpcomingAppointment(
     val appointmentId: Int = 0,

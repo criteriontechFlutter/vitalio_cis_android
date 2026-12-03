@@ -412,6 +412,7 @@ fun HomeView(viewModel: HomeViewModel = viewModel()) {
     val colors = LocalMyColorScheme.current
     val vitals by viewModel.vitalList.collectAsState()
     val appointments by viewModel.appointments.collectAsState()
+    val visitInfo by viewModel.visitInfo.collectAsState()
     val dailyMedicines by viewModel.dailyMedicines.collectAsState()
     val markingMedicines by viewModel.markingMedicines.collectAsState()
     val loading by viewModel.loading.collectAsState()
@@ -449,6 +450,9 @@ fun HomeView(viewModel: HomeViewModel = viewModel()) {
             }
 
             Spacer(Modifier.height(20.dp))
+
+        // Next visit date and diagnosis; renders nothing when the dashboard has neither.
+        AnimatedSection(delayMillis = 125) { com.critetiontech.ctvitalio.ui.screens.NextVisitCard(visitInfo) }
 
         // Renders nothing (not even spacing) when there are no appointments.
         if (homeFlags[AppFeature.APPOINTMENTS] != false) AnimatedSection(delayMillis = 150) { HomeScreen(appointments = appointments, loading = loading) }
@@ -1954,11 +1958,12 @@ fun OtherSection() {
     val flags = rememberFeatureFlags()
     val showReport = flags[AppFeature.LAB_REPORTS] != false
     val showPrescription = flags[AppFeature.PRESCRIPTIONS] != false
-    if (!showReport && !showPrescription) return
+    val showDigiDoctor = com.critetiontech.ctvitalio.digidoctor.navigation.rememberDigiDoctorEnabled()
+    if (!showReport && !showPrescription && !showDigiDoctor) return
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.home_quick_actions), style = AppTextStyles.style18BCB())
         Spacer(Modifier.height(12.dp))
-        Row(
+        if (showReport || showPrescription) Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(IntrinsicSize.Max),
@@ -1966,6 +1971,11 @@ fun OtherSection() {
         ) {
             if (showReport) UploadReportCard(Modifier.weight(1f).fillMaxHeight())
             if (showPrescription) UploadPrescriptionCard(Modifier.weight(1f).fillMaxHeight())
+        }
+        // Digi Doctor investigations (client 1285 only)
+        if (showDigiDoctor) {
+            if (showReport || showPrescription) Spacer(Modifier.height(12.dp))
+            com.critetiontech.ctvitalio.digidoctor.ui.home.DigiDoctorHomeCards()
         }
     }
 }

@@ -44,6 +44,10 @@ class HomeViewModel : ViewModel() {
     private val _appointments = MutableStateFlow<List<UpcomingAppointment>>(emptyList())
     val appointments: StateFlow<List<UpcomingAppointment>> = _appointments
 
+    private val _visitInfo = MutableStateFlow<com.critetiontech.ctvitalio.model.PatientVisitInfo?>(null)
+    /** Next visit date and diagnosis from the dashboard; null when the server sent neither. */
+    val visitInfo: StateFlow<com.critetiontech.ctvitalio.model.PatientVisitInfo?> = _visitInfo
+
     private val _dailyMedicines = MutableStateFlow<List<com.critetiontech.ctvitalio.model.MedicineItem>>(emptyList())
     val dailyMedicines: StateFlow<List<com.critetiontech.ctvitalio.model.MedicineItem>> = _dailyMedicines
 
@@ -105,6 +109,10 @@ class HomeViewModel : ViewModel() {
                 if (parsed.status == 1) {
                     _vitalList.value = PendingEntries.overlayVitals(parsed.responseValue.latestVitals)
                     _appointments.value = parsed.responseValue.upcomingAppointments
+                    // Latest record that has something to show.
+                    _visitInfo.value = parsed.responseValue.patientInfo.orEmpty()
+                        .filter { it.hasContent }
+                        .maxByOrNull { it.pmId }
                 }
             }
         } catch (e: Exception) {

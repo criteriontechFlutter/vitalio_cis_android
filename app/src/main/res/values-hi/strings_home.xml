@@ -133,4 +133,11 @@
     <string name="home_twin_msg_dehydrated">आपका ट्विन सुस्त दिख रहा है। आज आपने तरल लक्ष्य पूरा नहीं किया है। कृपया थोड़ा पानी पिएँ।</string>
     <string name="home_twin_msg_needs_medicine">आपके ट्विन की धड़कन अनियमित है। आपकी कुछ दवाइयाँ बाकी हैं। कृपया अपना शेड्यूल देखें।</string>
     <string name="home_twin_msg_critical">आपका ट्विन कमज़ोर पड़ रहा है। गंभीर वाइटल्स मिले हैं या कई हेल्थ लक्ष्य छूट गए हैं। कृपया अपनी सेहत पर ध्यान दें।</string>
+    <string name="home_next_visit">अगली विज़िट</string>
+    <string name="home_diagnosis">निदान</string>
+    <string name="home_visit_today">आज</string>
+    <string name="home_visit_tomorrow">कल</string>
+    <string name="home_visit_in_days">%1$d दिन में</string>
+    <string name="home_visit_yesterday">कल (बीत गया)</string>
+    <string name="home_visit_days_ago">%1$d दिन पहले</string>
 </resources>

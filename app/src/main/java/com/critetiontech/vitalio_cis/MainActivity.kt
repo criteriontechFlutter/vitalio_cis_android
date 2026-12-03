@@ -55,6 +55,7 @@ import com.critetiontech.ctvitalio.ui.screens.InteractionInstructionView
 import com.critetiontech.ctvitalio.viewmodel.InteractionCheckerViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.critetiontech.ctvitalio.ui.screens.LabReportsScreen
+import com.critetiontech.ctvitalio.digidoctor.navigation.digiDoctorGraph
 import com.critetiontech.ctvitalio.ui.screens.ManageMedicationsPreview
 import com.critetiontech.ctvitalio.ui.screens.ManageMedicationsScreen
 import com.critetiontech.ctvitalio.ui.screens.MedicalProfileScreen
@@ -355,6 +356,8 @@ class MainActivity : ComponentActivity() {
                             composable(Routes.DRAWER) { DrawerScreen() }
                             composable(Routes.PERSONALIFSCREEN) { PersonalInfoScreen() }
                             composable(Routes.LABREPORTS) { FeatureGate(AppFeature.LAB_REPORTS) { LabReportsScreen() } }
+                            // Digi Doctor features (client 1285 only): see digidoctor/
+                            digiDoctorGraph()
                             composable(Routes.FINDDOCTOR) { FeatureGate(AppFeature.APPOINTMENTS) { PreviewFindDoctors() } }
                             composable(Routes.RESEARCHARTICLES) { ResearchArticlesScreen() }
                             composable(Routes.HEALTHCONNECTSYNC) { HealthConnectSyncScreen() }
