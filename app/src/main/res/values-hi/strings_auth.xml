@@ -44,6 +44,9 @@
     <string name="auth_otp_resend_in">%1$d सेकंड में OTP दोबारा भेजें</string>
     <string name="auth_otp_resend">OTP दोबारा भेजें</string>
     <string name="auth_otp_error_failed">OTP वेरिफ़िकेशन नहीं हो सका</string>
+    <string name="auth_otp_pick_patient_title">कौन लॉग इन कर रहा है?</string>
+    <string name="auth_otp_pick_patient_subtitle">इस नंबर से %1$d प्रोफ़ाइल जुड़ी हैं। आगे बढ़ने के लिए एक चुनें।</string>
+    <string name="auth_otp_pick_patient_uhid">UHID: %1$s</string>
 
     <!-- Onboarding: shared -->
     <string name="auth_onb_create_account">अकाउंट बनाएँ</string>

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.text.HtmlCompat
 import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.digidoctor.domain.model.HealthStatus
 import com.critetiontech.ctvitalio.digidoctor.domain.model.InvestigationBill
 import com.critetiontech.ctvitalio.ui.feedback.bounceClick
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
@@ -53,18 +54,18 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// Same accents the Lab Reports screen uses for these categories.
-internal val LabRed = Color(0xFFE11D48)
-internal val RadiologyPurple = Color(0xFF7C3AED)
-internal val MicrobiologyTeal = Color(0xFF0D9488)
+// Green and red mean a result's status only: normal or out of range. Everything else (lists,
+// categories, headers) stays in the app's neutral blue so colour never suggests a result.
+internal val NormalGreen = Color(0xFF16A34A)
 internal val AbnormalRed = Color(0xFFDC2626)
 
 internal val CardShape = RoundedCornerShape(24.dp)
 
-internal fun InvestigationTab.accent(): Color = when (this) {
-    InvestigationTab.LAB -> LabRed
-    InvestigationTab.RADIOLOGY -> RadiologyPurple
-    InvestigationTab.MICROBIOLOGY -> MicrobiologyTeal
+/** Green for normal, red for out of range, [neutral] when there's no range to judge by. */
+internal fun HealthStatus.color(neutral: Color): Color = when (this) {
+    HealthStatus.NORMAL -> NormalGreen
+    HealthStatus.ABNORMAL -> AbnormalRed
+    HealthStatus.UNKNOWN -> neutral
 }
 
 internal fun InvestigationTab.icon(): ImageVector = when (this) {
@@ -163,7 +164,7 @@ internal fun DateLine(text: String) {
 internal fun BillCard(bill: InvestigationBill, onClick: () -> Unit) {
     val colors = LocalMyColorScheme.current
     val tab = bill.tab()
-    val accent = tab.accent()
+    val accent = colors.primaryBlueColor
     InvestigationCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -185,7 +186,7 @@ internal fun BillCard(bill: InvestigationBill, onClick: () -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     listOf(bill.subCategoryName, bill.categoryName).filter { it.isNotBlank() }.distinct().joinToString(" · "),
-                    color = accent,
+                    color = colors.textGreyColor,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,

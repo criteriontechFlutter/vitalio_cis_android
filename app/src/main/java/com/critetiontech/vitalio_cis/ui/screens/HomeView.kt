@@ -1972,7 +1972,7 @@ fun OtherSection() {
             if (showReport) UploadReportCard(Modifier.weight(1f).fillMaxHeight())
             if (showPrescription) UploadPrescriptionCard(Modifier.weight(1f).fillMaxHeight())
         }
-        // Digi Doctor investigations (client 1285 only)
+        // Digi Doctor investigations + prescriptions (client 1346 only)
         if (showDigiDoctor) {
             if (showReport || showPrescription) Spacer(Modifier.height(12.dp))
             com.critetiontech.ctvitalio.digidoctor.ui.home.DigiDoctorHomeCards()

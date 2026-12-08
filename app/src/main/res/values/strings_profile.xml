@@ -24,6 +24,12 @@
     <string name="profile_cd_hide_details">Hide details</string>
     <string name="profile_cd_more_options">More options</string>
     <string name="profile_cd_profile_photo">Profile</string>
+    <string name="profile_switch_member">Switch member</string>
+    <string name="profile_switch_member_subtitle">Choose whose health records to open.</string>
+    <string name="profile_member_current">Current member</string>
+    <string name="profile_switch_confirm_title">Switch to %1$s?</string>
+    <string name="profile_switch_confirm_message">The app will reopen with %1$s\'s health records.</string>
+    <string name="profile_switch_confirm">Switch</string>
     <string name="profile_cd_remove_item">Remove %1$s</string>
     <string name="profile_cd_show_details">Show details</string>
     <string name="profile_check_connection">Check your connection and try again.</string>

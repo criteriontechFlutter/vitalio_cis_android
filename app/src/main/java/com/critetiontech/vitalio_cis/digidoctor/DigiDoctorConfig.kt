@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.digidoctor
 
+import com.critetiontech.ctvitalio.config.AppFeature
 import com.critetiontech.ctvitalio.utils.Patient
 
 /**
@@ -9,7 +10,7 @@ import com.critetiontech.ctvitalio.utils.Patient
 object DigiDoctorConfig {
 
     /** The only client that sees the Digi Doctor features. */
-    const val CLIENT_ID = 1285
+    const val CLIENT_ID = 2344
 
     /** Digi Doctor's HIS server (same URL as the Flutter app's `eraBaseUrl`). No valid HTTPS yet. */
     const val HIS_BASE_URL = "http://hisapi.digidoctor.in/api/"
@@ -18,14 +19,23 @@ object DigiDoctorConfig {
     internal const val HIS_USERNAME = "H!\$\$erV!Ce"
     internal const val HIS_PASSWORD = "0785C700-B96C-44DA-A3A7-AD76C58A9FBC"
 
-    /**
-     * TEMPORARY: the HIS patient id is fixed until Vitalio's login gives us the patient's HIS PID.
-     * Replace [hisPid] with the real mapping then.
-     */
-    private const val FIXED_HIS_PID = "2534595"
-
     fun isEnabledFor(patient: Patient?): Boolean = patient?.clientId == CLIENT_ID
 
-    @Suppress("UNUSED_PARAMETER")
-    fun hisPid(patient: Patient?): String = FIXED_HIS_PID
+    /**
+     * Vitalio modules this client does not get, whatever Remote Config says: the voice assistant,
+     * appointments, AI lab report upload ("Reports") and Vitalio's own prescriptions (Digi Doctor's
+     * HIS prescriptions replace them). Applied by `rememberFeatureFlags`, so home, drawer and routes all follow.
+     */
+    fun hiddenFeatures(patient: Patient?): Set<AppFeature> =
+        if (isEnabledFor(patient)) {
+            setOf(AppFeature.VOICE_ASSISTANT, AppFeature.APPOINTMENTS, AppFeature.LAB_REPORTS, AppFeature.PRESCRIPTIONS)
+        } else {
+            emptySet()
+        }
+
+    /**
+     * The id the HIS server knows the patient by: the logged-in patient's UHID. Gson can leave
+     * [Patient.uhId] null despite its type, hence the null-safe read.
+     */
+    fun hisPid(patient: Patient?): String = patient?.uhId?.trim().orEmpty()
 }

@@ -27,6 +27,15 @@ data class LabTest(
     val parameters: List<LabParameter>,
 )
 
+/** Whether a reading is within its normal range; the UI shows green, red, or no colour. */
+enum class HealthStatus {
+    NORMAL, ABNORMAL, UNKNOWN;
+
+    companion object {
+        fun of(normal: Boolean) = if (normal) NORMAL else ABNORMAL
+    }
+}
+
 data class LabParameter(
     val id: Int,
     val name: String,
@@ -39,6 +48,33 @@ data class LabParameter(
 ) {
     /** The trend graph only makes sense for a number. */
     val hasNumericResult: Boolean get() = result.trim().toDoubleOrNull() != null
+
+    /** The server's flag; without one, a numeric result is checked against [normalRange]. */
+    val status: HealthStatus
+        get() = isNormal?.let(HealthStatus::of) ?: rangeStatus(result, normalRange)
+}
+
+// No leading minus: in "13-17" the dash separates the bounds
+private val number = Regex("""\d+(?:\.\d+)?""")
+private val between = Regex("""^[\d.]+\s*(-|–|to)\s*[\d.]+$""")
+
+/**
+ * A numeric [result] against a range such as "13 - 17", "4.0 to 11.0", "< 200", "<=5" or "> 60".
+ * Anything else (text results, "Negative", ranges by age or sex) is [HealthStatus.UNKNOWN].
+ */
+fun rangeStatus(result: String, range: String): HealthStatus {
+    val value = result.trim().toDoubleOrNull() ?: return HealthStatus.UNKNOWN
+    val r = range.trim().lowercase()
+    val bounds = number.findAll(r).map { it.value.toDouble() }.toList()
+    return when {
+        bounds.size == 2 && between.matches(r) ->
+            HealthStatus.of(value in bounds[0]..bounds[1])
+        bounds.size == 1 && (r.startsWith("<") || r.startsWith("upto") || r.startsWith("up to")) ->
+            HealthStatus.of(if (r.startsWith("<=") || !r.startsWith("<")) value <= bounds[0] else value < bounds[0])
+        bounds.size == 1 && r.startsWith(">") ->
+            HealthStatus.of(if (r.startsWith(">=")) value >= bounds[0] else value > bounds[0])
+        else -> HealthStatus.UNKNOWN
+    }
 }
 
 /** One past reading of a lab parameter, for its trend graph. */

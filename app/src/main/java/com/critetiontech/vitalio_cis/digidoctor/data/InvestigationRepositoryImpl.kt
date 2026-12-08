@@ -16,9 +16,6 @@ import com.critetiontech.ctvitalio.digidoctor.domain.model.ReportResult
 import com.critetiontech.ctvitalio.digidoctor.domain.repository.InvestigationRepository
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import com.critetiontech.ctvitalio.networking.ApiService
-import com.critetiontech.ctvitalio.utils.AppGson
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 class InvestigationRepositoryImpl internal constructor(
     private val api: ApiService = DigiDoctorHisApi.service,
@@ -78,23 +75,10 @@ class InvestigationRepositoryImpl internal constructor(
             it.microbiologySubCategoryWiseInvestigationDetails.orEmpty().map(InvestigationMapper::microbiologyTest)
         }
 
-    /** POSTs [body] as JSON, parses the reply as [type] and maps it; any failure is an Error. */
     private suspend fun <R : Any, T> post(
         type: Class<R>,
         endpoint: String,
         body: Map<String, Any>,
         map: (R) -> T,
-    ): DomainResult<T> = withContext(Dispatchers.IO) {
-        try {
-            val response = api.dynamicRawPost(url = endpoint, body = body)
-            val json = response.body()?.string()
-            if (!response.isSuccessful || json.isNullOrBlank()) {
-                DomainResult.Error(Exception("HIS ${response.code()} on $endpoint"))
-            } else {
-                DomainResult.Success(map(AppGson.fromJson(json, type)))
-            }
-        } catch (e: Exception) {
-            DomainResult.Error(e)
-        }
-    }
+    ): DomainResult<T> = hisPost(api, type, endpoint, body, map)
 }

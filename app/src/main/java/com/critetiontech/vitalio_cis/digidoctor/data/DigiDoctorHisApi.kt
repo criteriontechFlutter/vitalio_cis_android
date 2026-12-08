@@ -18,6 +18,10 @@ internal object DigiDoctorHisApi {
         )
     }
 
+    // Prescription endpoints go through [service] with the same Basic auth as the investigation ones.
+    const val PRESCRIPTION_VISITS = "Prescription/GetPatientHistory"
+    const val PRESCRIPTION_DETAILS = "Prescription/GetHistoryDetails"
+
     // Endpoints, as the Digi Doctor app calls them.
     const val LAB_BILLS = "Investigation/GetInvestigationBillForDigiDoctor"
     const val LAB_TESTS = "InvestigationSubCategoryWise/GetInvestigationDetailsDigiDoctor"

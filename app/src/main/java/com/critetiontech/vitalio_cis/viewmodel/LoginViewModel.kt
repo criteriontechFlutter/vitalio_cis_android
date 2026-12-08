@@ -42,8 +42,10 @@ class LoginViewModel : ViewModel() {
             _errorMessage.value = null
             when (val result = sendOtpUseCase(mobile)) {
                 is DomainResult.Success -> {
-                    if (result.data) _navigationEvent.emit("otp/$mobile")
-                    else _errorMessage.value = MyApplication.appContext.getString(R.string.auth_login_error_not_registered)
+                    if (result.data.isNotEmpty()) {
+                        LoginSession.patients = result.data
+                        _navigationEvent.emit("otp/$mobile")
+                    } else _errorMessage.value = MyApplication.appContext.getString(R.string.auth_login_error_not_registered)
                 }
                 is DomainResult.Error -> {
                     _errorMessage.value = result.exception.message ?: MyApplication.appContext.getString(R.string.auth_common_error_unknown)

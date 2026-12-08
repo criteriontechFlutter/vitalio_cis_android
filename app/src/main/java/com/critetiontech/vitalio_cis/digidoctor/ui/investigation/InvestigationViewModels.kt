@@ -23,10 +23,10 @@ sealed interface LoadState<out T> {
     data class Loaded<T>(val data: T) : LoadState<T>
 }
 
-private fun currentHisPid(): String = DigiDoctorConfig.hisPid(AppDependencies.prefs.getPatient())
+internal fun currentHisPid(): String = DigiDoctorConfig.hisPid(AppDependencies.prefs.getPatient())
 
 /** Runs [block] into [state]: Loading first, then Loaded or Failed. */
-private fun <T> ViewModel.loadInto(state: MutableStateFlow<LoadState<T>>, block: suspend () -> DomainResult<T>) {
+internal fun <T> ViewModel.loadInto(state: MutableStateFlow<LoadState<T>>, block: suspend () -> DomainResult<T>) {
     state.value = LoadState.Loading
     viewModelScope.launch {
         state.value = when (val result = block()) {

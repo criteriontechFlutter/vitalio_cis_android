@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.digidoctor.domain.model.HealthStatus
 import com.critetiontech.ctvitalio.digidoctor.domain.model.LabTrendPoint
 import com.critetiontech.ctvitalio.ui.components.CommonAppBar
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
@@ -66,7 +67,7 @@ fun ParameterTrendScreen(
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
                                     latest.value.display(),
-                                    color = if (latest.isOutOfRange()) AbnormalRed else colors.textDarkColor,
+                                    color = latest.status().color(colors.textDarkColor),
                                     fontSize = 34.sp,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -98,13 +99,13 @@ fun ParameterTrendScreen(
                                 if (i > 0) HorizontalDivider(color = colors.borderGreyLightColor.copy(alpha = 0.5f))
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                                     Text(formatIsoDateTime(p.takenAt), color = colors.textGreyColor, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                                    if (p.isOutOfRange()) {
-                                        Box(Modifier.size(7.dp).clip(CircleShape).background(AbnormalRed))
+                                    if (p.status() != HealthStatus.UNKNOWN) {
+                                        Box(Modifier.size(7.dp).clip(CircleShape).background(p.status().color(colors.textDarkColor)))
                                         Spacer(Modifier.width(6.dp))
                                     }
                                     Text(
                                         listOf(p.value.display(), unit).filter { it.isNotBlank() }.joinToString(" "),
-                                        color = if (p.isOutOfRange()) AbnormalRed else colors.textDarkColor,
+                                        color = p.status().color(colors.textDarkColor),
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.SemiBold,
                                     )
@@ -120,6 +121,13 @@ fun ParameterTrendScreen(
 
 private fun LabTrendPoint.isOutOfRange(): Boolean =
     (min != null && value < min) || (max != null && value > max)
+
+/** Normal (green) only when there's a range to be inside; no range, no colour. */
+private fun LabTrendPoint.status(): HealthStatus = when {
+    isOutOfRange() -> HealthStatus.ABNORMAL
+    min != null || max != null -> HealthStatus.NORMAL
+    else -> HealthStatus.UNKNOWN
+}
 
 /** 11.30 → "11.3", 5400.0 → "5400". */
 private fun Double.display(): String =

@@ -44,6 +44,9 @@
     <string name="auth_otp_resend_in">Resend OTP in %1$ds</string>
     <string name="auth_otp_resend">Resend OTP</string>
     <string name="auth_otp_error_failed">OTP verification failed</string>
+    <string name="auth_otp_pick_patient_title">Who is signing in?</string>
+    <string name="auth_otp_pick_patient_subtitle">%1$d profiles are linked to this number. Choose one to continue.</string>
+    <string name="auth_otp_pick_patient_uhid">UHID: %1$s</string>
 
     <!-- Onboarding: shared -->
     <string name="auth_onb_create_account">Create Account</string>

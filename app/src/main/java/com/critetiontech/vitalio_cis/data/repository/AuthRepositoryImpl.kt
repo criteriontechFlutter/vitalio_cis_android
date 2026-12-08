@@ -7,14 +7,18 @@ import com.critetiontech.ctvitalio.data.remote.network.ApiClients
 import com.critetiontech.ctvitalio.data.remote.network.ApiHelper
 import com.critetiontech.ctvitalio.utils.ApiEndPointCorporateModule
 import com.critetiontech.ctvitalio.domain.model.DomainResult
+import com.critetiontech.ctvitalio.domain.model.LoginPatient
 import com.critetiontech.ctvitalio.domain.repository.AuthRepository
 import com.critetiontech.ctvitalio.utils.Patient
 import com.critetiontech.ctvitalio.utils.PrefsManager
+import com.critetiontech.ctvitalio.utils.VerifyOtpPatient
 import com.critetiontech.ctvitalio.utils.VerifyOtpResponse
 import com.critetiontech.ctvitalio.utils.bloodGroupNameFor
 import com.critetiontech.ctvitalio.utils.genderNameFor
 import com.critetiontech.ctvitalio.utils.profileImageUrl
+import com.critetiontech.ctvitalio.utils.resolveDeviceToken
 import com.google.gson.Gson
+import com.google.gson.annotations.SerializedName
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,8 +35,76 @@ data class SendOtpResponseValue(
     val otp: Int? = null,
     val patientName: String? = null,
     val clientId: Int? = null,
+    val isRegisterd: Int? = null,
+    // Newer backend: one mobile can map to several patients, each with its own isRegisterd
+    val patients: List<SendOtpPatient>? = null
+) {
+    /** Registered patients, from the new `patients` list or, for the old single-patient shape, the top-level fields. */
+    fun registeredPatients(enteredKey: String): List<LoginPatient> {
+        val list = patients.orEmpty()
+            .filter { it.isRegisterd == 1 && !it.uhid.isNullOrBlank() }
+            .map {
+                LoginPatient(
+                    uhid = it.uhid!!, name = it.displayName, email = it.email.orEmpty(), clientId = it.clientId,
+                    imageUrl = profileImageUrl(it.profileUrl), age = it.age?.trim().orEmpty(), genderId = it.genderId
+                )
+            }
+            .distinctBy { it.uhid }
+        if (list.isNotEmpty() || !patients.isNullOrEmpty()) return list
+        return if (isRegisterd == 1) {
+            listOf(LoginPatient(uhid = uhid?.takeIf { it.isNotBlank() } ?: enteredKey, name = patientName.orEmpty(), clientId = clientId))
+        } else emptyList()
+    }
+}
+
+// The backend has sent both spellings (uhid/uhId, email/emailId) and both name shapes
+data class SendOtpPatient(
+    @SerializedName(value = "uhid", alternate = ["uhId", "UHID"]) val uhid: String? = null,
+    val mobileNo: String? = null,
+    @SerializedName(value = "email", alternate = ["emailId"]) val email: String? = null,
+    val patientName: String? = null,
+    val firstName: String? = null,
+    val lastName: String? = null,
+    @SerializedName(value = "profileURL", alternate = ["profileUrl", "imageUrl"]) val profileUrl: String? = null,
+    val age: String? = null,
+    val genderId: Int? = null,
+    val clientId: Int? = null,
     val isRegisterd: Int? = null
+) {
+    val displayName: String
+        get() = patientName?.takeIf { it.isNotBlank() }
+            ?: listOfNotNull(firstName, lastName).joinToString(" ") { it.trim() }.trim()
+}
+
+/** SendLoginOtp's patients carry the same full profile as VerifyOTP; read them with VerifyOTP's model. */
+private data class SendOtpProfilesDto(val responseValue: SendOtpProfiles? = null)
+private data class SendOtpProfiles(val patients: List<VerifyOtpPatient>? = null)
+
+/** Login's patient model → the app's saved [Patient]. Shared by VerifyOTP and the member list. */
+fun VerifyOtpPatient.toPatient(): Patient = Patient(
+    pid = pid, uhId = uhId.orEmpty(), firstName = firstName.orEmpty(), lastName = lastName,
+    dob = dob.orEmpty(), genderId = genderId, mobileNo = mobileNo.orEmpty(), emailAddress = emailId.orEmpty(),
+    age = age.orEmpty(), address = address.orEmpty(), cityId = cityId, stateId = stateId,
+    bloodGroupId = bloodGroupId, clientId = clientId, countryCallingCode = "",
+    guardianRelationId = 0, guardianName = "", countryId = 0, imageUrl = profileImageUrl(profileURL),
+    // City/state come as ids only; Personal Info looks their names up once
+    zip = "", isActive = true, departmentName = null, cityName = "", stateName = "",
+    countryName = "", genderName = genderNameFor(genderId), guardianRelationName = null,
+    bloodGroupName = bloodGroupNameFor(bloodGroupId),
+    crNo = crNo,  // ← capture crNo from login response
+    height = height?.takeIf { it.isNotBlank() },
+    weight = weight?.takeIf { it.isNotBlank() }
 )
+
+/** Attaches each member's full profile from the SendLoginOtp body, matched by UHID. */
+internal fun attachProfiles(members: List<LoginPatient>, body: String?): List<LoginPatient> {
+    val profiles = runCatching {
+        AppGson.fromJson(body, SendOtpProfilesDto::class.java)?.responseValue?.patients.orEmpty()
+    }.getOrDefault(emptyList())
+        .filter { !it.uhId.isNullOrBlank() && it.pid != 0 }
+        .associateBy { it.uhId!! }
+    return members.map { m -> profiles[m.uhid]?.let { m.copy(profile = it.toPatient()) } ?: m }
+}
 
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
@@ -41,15 +113,19 @@ class AuthRepositoryImpl @Inject constructor(
 ) : AuthRepository {
     private val endpoints = ApiEndPointCorporateModule()
 
-    override suspend fun sendOtp(mobile: String): DomainResult<Boolean> = try {
-        val params = mapOf("key" to mobile, "ifLoggedOutFromAllDevices" to true)
+    override suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>> = try {
+        val params = mapOf(
+            "key" to mobile,
+            "deviceToken" to resolveDeviceToken(context),
+            "ifLoggedOutFromAllDevices" to true
+        )
         val response = ApiHelper().callApi(context, endpoints.corporateEmployeeLogin, showNoConnectionToast = true) { url ->
             ApiClients.module4082.queryDynamicRawPost(url = url, params = params)
         }
         if (response.isSuccessful) {
             val body = response.body()?.string()
             val parsed = AppGson.fromJson(body, SendOtpDto::class.java)
-            DomainResult.Success(parsed.responseValue.isRegisterd == 1)
+            DomainResult.Success(attachProfiles(parsed.responseValue.registeredPatients(mobile), body))
         } else {
             DomainResult.Error(Exception("API Error: ${response.code()}"))
         }
@@ -66,21 +142,7 @@ class AuthRepositoryImpl @Inject constructor(
             val body = response.body()?.string()
             val parsed = AppGson.fromJson(body, VerifyOtpResponse::class.java)
             if (parsed.status == 1 && parsed.responseValue != null) {
-                val p = parsed.responseValue
-                val patient = Patient(
-                    pid = p.pid, uhId = p.uhId.orEmpty(), firstName = p.firstName.orEmpty(), lastName = p.lastName,
-                    dob = p.dob.orEmpty(), genderId = p.genderId, mobileNo = p.mobileNo.orEmpty(), emailAddress = p.emailId.orEmpty(),
-                    age = p.age.orEmpty(), address = p.address.orEmpty(), cityId = p.cityId, stateId = p.stateId,
-                    bloodGroupId = p.bloodGroupId, clientId = p.clientId, countryCallingCode = "",
-                    guardianRelationId = 0, guardianName = "", countryId = 0, imageUrl = profileImageUrl(p.profileURL),
-                    // City/state come as ids only; Personal Info looks their names up once
-                    zip = "", isActive = true, departmentName = null, cityName = "", stateName = "",
-                    countryName = "", genderName = genderNameFor(p.genderId), guardianRelationName = null,
-                    bloodGroupName = bloodGroupNameFor(p.bloodGroupId),
-                    crNo = p.crNo,  // ← capture crNo from login response
-                    height = p.height?.takeIf { it.isNotBlank() },
-                    weight = p.weight?.takeIf { it.isNotBlank() }
-                )
+                val patient = parsed.responseValue.toPatient()
                 prefs.savePatient(patient)
                 DomainResult.Success(patient)
             } else {

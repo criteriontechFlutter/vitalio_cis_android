@@ -31,6 +31,14 @@ object Routes {
     const val ADDLABRESULTS = "AddLabResultsScreen"
     const val MANAGEMEDICAIONS  = "ManageMedicationsPreview"
     const val ADDMEDICINEREMINDER  = "AddMedicineReminderScreen"
+    /** [ADDMEDICINEREMINDER] with optional pre-fill; the bare route still matches. */
+    const val ADDMEDICINEREMINDER_PATTERN = "AddMedicineReminderScreen?name={name}&doses={doses}&note={note}"
+
+    /** Reminder form pre-filled from a prescription line: medicine to search, doses a day (0 = unknown), note. */
+    fun addMedicineReminder(name: String, dosesPerDay: Int, note: String): String {
+        fun enc(v: String) = android.net.Uri.encode(v)
+        return "AddMedicineReminderScreen?name=${enc(name)}&doses=$dosesPerDay&note=${enc(note)}"
+    }
     const val INTERACTIONCHECKER  = "InteractionCheckerScreen"
     const val INTERACTIONINSTRUCTION = "InteractionInstructionScreen"
     const val DIETCHECKLIST  = "DietChecklistScreen"

@@ -179,7 +179,23 @@ class MainActivity : ComponentActivity() {
                                 com.critetiontech.ctvitalio.ui.screens.LegalWebViewScreen(page)
                             }
                             composable(Routes.MANAGEMEDICAIONS) { FeatureGate(AppFeature.MEDICINE) { ManageMedicationsPreview() } }
-                            composable(Routes.ADDMEDICINEREMINDER) { FeatureGate(AppFeature.MEDICINE) { AddMedicineReminderScreen() } }
+                            composable(
+                                Routes.ADDMEDICINEREMINDER_PATTERN,
+                                arguments = listOf(
+                                    navArgument("name") { type = NavType.StringType; defaultValue = "" },
+                                    navArgument("doses") { type = NavType.IntType; defaultValue = 0 },
+                                    navArgument("note") { type = NavType.StringType; defaultValue = "" },
+                                ),
+                            ) { entry ->
+                                val args = entry.arguments
+                                FeatureGate(AppFeature.MEDICINE) {
+                                    AddMedicineReminderScreen(
+                                        prefillName = args?.getString("name").orEmpty(),
+                                        prefillDosesPerDay = args?.getInt("doses") ?: 0,
+                                        prefillNote = args?.getString("note").orEmpty(),
+                                    )
+                                }
+                            }
                             composable(Routes.INTERACTIONCHECKER) { FeatureGate(AppFeature.INTERACTION_CHECKER) { InteractionCheckerScreen(viewModel = interactionViewModel) } }
                             composable(Routes.INTERACTIONINSTRUCTION) { FeatureGate(AppFeature.INTERACTION_CHECKER) { InteractionInstructionView(viewModel = interactionViewModel) } }
                             composable(Routes.DIETCHECKLIST) { FeatureGate(AppFeature.DIET) { DietChecklistScreen() } }

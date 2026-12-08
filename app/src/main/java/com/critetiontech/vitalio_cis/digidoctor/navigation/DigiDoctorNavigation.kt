@@ -14,11 +14,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.critetiontech.ctvitalio.digidoctor.DigiDoctorConfig
 import com.critetiontech.ctvitalio.digidoctor.domain.model.InvestigationBill
+import com.critetiontech.ctvitalio.digidoctor.domain.model.PrescriptionVisit
 import com.critetiontech.ctvitalio.digidoctor.ui.investigation.InvestigationScreen
 import com.critetiontech.ctvitalio.digidoctor.ui.investigation.LabReportScreen
 import com.critetiontech.ctvitalio.digidoctor.ui.investigation.MicrobiologyReportScreen
 import com.critetiontech.ctvitalio.digidoctor.ui.investigation.ParameterTrendScreen
 import com.critetiontech.ctvitalio.digidoctor.ui.investigation.RadiologyReportScreen
+import com.critetiontech.ctvitalio.digidoctor.ui.prescription.PrescriptionDetailScreen
+import com.critetiontech.ctvitalio.digidoctor.ui.prescription.PrescriptionScreen
 import com.critetiontech.ctvitalio.utils.PrefsManager
 import com.critetiontech.myapplication.utils.LocalNavController
 
@@ -28,6 +31,8 @@ object DigiDoctorRoutes {
     internal const val RADIOLOGY_REPORT = "dd_radiology_report"
     internal const val MICROBIOLOGY_REPORT = "dd_microbiology_report"
     internal const val PARAMETER_TREND = "dd_parameter_trend"
+    const val PRESCRIPTIONS = "dd_prescriptions"
+    internal const val PRESCRIPTION_DETAIL = "dd_prescription_detail"
 
     /** Query string of a bill's fields, so a detail screen can rebuild it. */
     private const val BILL_ARGS =
@@ -37,6 +42,10 @@ object DigiDoctorRoutes {
     internal val radiologyReportPattern = RADIOLOGY_REPORT + BILL_ARGS
     internal val microbiologyReportPattern = MICROBIOLOGY_REPORT + BILL_ARGS
     internal const val parameterTrendPattern = "$PARAMETER_TREND?id={id}&name={name}&unit={unit}"
+    internal const val prescriptionDetailPattern = "$PRESCRIPTION_DETAIL?id={id}&date={date}&doctor={doctor}&dept={dept}"
+
+    internal fun prescriptionDetail(v: PrescriptionVisit) =
+        "$PRESCRIPTION_DETAIL?id=${v.id}&date=${e(v.date)}&doctor=${e(v.doctor)}&dept=${e(v.department)}"
 
     internal fun withBill(route: String, b: InvestigationBill): String =
         route + "?bill=${e(b.billNo)}&date=${e(b.collectionDate)}&cat=${b.categoryId}&catName=${e(b.categoryName)}" +
@@ -80,12 +89,30 @@ internal fun NavController.openRadiologyBill(bill: InvestigationBill) =
 internal fun NavController.openMicrobiologyBill(bill: InvestigationBill) =
     navigate(DigiDoctorRoutes.withBill(DigiDoctorRoutes.MICROBIOLOGY_REPORT, bill))
 
+internal fun NavController.openPrescription(visit: PrescriptionVisit) =
+    navigate(DigiDoctorRoutes.prescriptionDetail(visit))
+
 internal fun NavController.openParameterTrend(id: Int, name: String, unit: String) =
     navigate(DigiDoctorRoutes.parameterTrend(id, name, unit))
 
 /** Every Digi Doctor screen. Call once inside the app's NavHost. */
 fun NavGraphBuilder.digiDoctorGraph() {
     composable(DigiDoctorRoutes.INVESTIGATIONS) { ClientGate { InvestigationScreen() } }
+    composable(DigiDoctorRoutes.PRESCRIPTIONS) { ClientGate { PrescriptionScreen() } }
+    composable(
+        DigiDoctorRoutes.prescriptionDetailPattern,
+        arguments = DigiDoctorRoutes.stringArgs("id", "date", "doctor", "dept"),
+    ) { entry ->
+        val args = entry.arguments
+        ClientGate {
+            PrescriptionDetailScreen(
+                visitId = args?.getString("id")?.toLongOrNull() ?: 0L,
+                date = args?.getString("date").orEmpty(),
+                doctor = args?.getString("doctor").orEmpty(),
+                department = args?.getString("dept").orEmpty(),
+            )
+        }
+    }
     composable(DigiDoctorRoutes.labReportPattern, arguments = DigiDoctorRoutes.billArgs) { entry ->
         ClientGate { LabReportScreen(DigiDoctorRoutes.billFrom(entry.arguments)) }
     }

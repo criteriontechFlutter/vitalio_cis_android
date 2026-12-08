@@ -24,6 +24,7 @@
     <string name="dd_inv_col_range">सामान्य सीमा</string>
     <string name="dd_inv_abnormal">सीमा से बाहर</string>
     <string name="dd_inv_abnormal_count">%1$d सीमा से बाहर</string>
+    <string name="dd_inv_all_normal">सभी सामान्य</string>
     <string name="dd_inv_view_trend">%1$s का ट्रेंड देखें</string>
     <string name="dd_inv_trend_title">ट्रेंड</string>
     <string name="dd_inv_trend_empty">ट्रेंड के लिए पर्याप्त रीडिंग नहीं</string>

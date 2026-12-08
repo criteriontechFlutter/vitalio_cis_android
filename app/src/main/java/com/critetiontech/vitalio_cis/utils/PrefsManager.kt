@@ -141,6 +141,34 @@ class PrefsManager(context: Context) {
         private const val KEY_SmartWatch = "SmartWatch_length"
         private const val KEY_DEVICE_TOKEN = "deviceToken"
         private const val KEY_IS_DARK_THEME = "is_dark_theme"
+        private const val KEY_LINKED_MEMBERS = "linked_members"
+
+        /** Device-level keys that survive a member switch; everything else in these prefs belongs to the patient. */
+        private val DEVICE_KEYS = setOf(KEY_IS_DARK_THEME, KEY_DEVICE_TOKEN, KEY_LINKED_MEMBERS)
+    }
+
+    /** Every patient linked to the logged-in mobile number, saved after OTP verification. */
+    fun saveLinkedMembers(members: List<Patient>) {
+        sharedPref.edit { putString(KEY_LINKED_MEMBERS, gson.toJson(members)) }
+    }
+
+    fun getLinkedMembers(): List<Patient> = try {
+        val json = sharedPref.getString(KEY_LINKED_MEMBERS, null)
+        if (json.isNullOrBlank()) emptyList()
+        else gson.fromJson(json, Array<Patient>::class.java)?.toList().orEmpty()
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    /**
+     * Removes the current patient and every patient-scoped cache (API responses cached by [getData],
+     * smart-ring tokens, counts) but keeps device settings and the linked members.
+     */
+    fun clearPatientScopedData() {
+        val keys = sharedPref.all.keys - DEVICE_KEYS
+        // Patient first, in its own edit, so watch-sync listeners see it go
+        sharedPref.edit { remove(KEY_PATIENT) }
+        sharedPref.edit { keys.forEach { remove(it) } }
     }
     fun saveTheme(isDark: Boolean) {
         sharedPref.edit().putBoolean(KEY_IS_DARK_THEME, isDark).apply()

@@ -28,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -67,7 +66,7 @@ fun RadiologyReportScreen(bill: InvestigationBill, viewModel: RadiologyReportVie
                 onRetry = viewModel::retry,
             ) { content ->
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-                    item { ReportHeader(bill, InvestigationTab.RADIOLOGY) }
+                    item { ReportHeader(bill) }
                     when (content) {
                         is RadiologyContent.Report ->
                             itemsIndexed(content.results) { i, r -> AnimatedEnter(index = i) { RadiologyResultCard(r) } }
@@ -143,7 +142,7 @@ fun MicrobiologyReportScreen(bill: InvestigationBill, viewModel: MicrobiologyRep
                 // The server returns every microbiology test of the bill; the one tapped comes first.
                 val ordered = tests.sortedByDescending { bill.itemNames.isNotBlank() && it.itemName.equals(bill.itemNames, ignoreCase = true) }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-                    item { ReportHeader(bill, InvestigationTab.MICROBIOLOGY) }
+                    item { ReportHeader(bill) }
                     itemsIndexed(ordered) { i, t -> AnimatedEnter(index = i) { MicrobiologyTestCard(t) } }
                 }
             }
@@ -162,12 +161,12 @@ private fun MicrobiologyTestCard(test: MicrobiologyTest) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(SterileGreen.copy(alpha = 0.10f))
+                        .background(NormalGreen.copy(alpha = 0.10f))
                         .padding(horizontal = 10.dp, vertical = 5.dp),
                 ) {
-                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = SterileGreen, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = NormalGreen, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.dd_inv_culture_sterile), color = SterileGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.dd_inv_culture_sterile), color = NormalGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -186,8 +185,6 @@ private fun MicrobiologyTestCard(test: MicrobiologyTest) {
         }
     }
 }
-
-private val SterileGreen = Color(0xFF15803D)
 
 // ── Shared result text ────────────────────────────────────────────────────────
 

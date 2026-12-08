@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.digidoctor.domain.model.HealthStatus
 import com.critetiontech.ctvitalio.digidoctor.domain.model.InvestigationBill
 import com.critetiontech.ctvitalio.digidoctor.domain.model.LabParameter
 import com.critetiontech.ctvitalio.digidoctor.domain.model.LabTest
@@ -61,7 +62,7 @@ fun LabReportScreen(bill: InvestigationBill, viewModel: LabReportViewModel = vie
                 onRetry = viewModel::retry,
             ) { tests ->
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-                    item { ReportHeader(bill, InvestigationTab.LAB) }
+                    item { ReportHeader(bill) }
                     itemsIndexed(tests, key = { i, t -> "$i-${t.itemId}" }) { i, test ->
                         AnimatedEnter(index = i) {
                             LabTestCard(test) { p -> navController.openParameterTrend(p.id, p.name, p.unit) }
@@ -75,10 +76,10 @@ fun LabReportScreen(bill: InvestigationBill, viewModel: LabReportViewModel = vie
 
 /** Category, date and report number of the bill a detail screen shows. */
 @Composable
-internal fun ReportHeader(bill: InvestigationBill, tab: InvestigationTab) {
+internal fun ReportHeader(bill: InvestigationBill) {
     val colors = LocalMyColorScheme.current
     InvestigationCard {
-        CategoryPill(bill.subCategoryName.ifBlank { bill.categoryName }, tab.accent())
+        CategoryPill(bill.subCategoryName.ifBlank { bill.categoryName }, colors.primaryBlueColor)
         if (bill.itemNames.isNotBlank()) {
             Spacer(Modifier.height(12.dp))
             Text(bill.itemNames, color = colors.textDarkColor, fontSize = 20.sp, fontWeight = FontWeight.Bold)
@@ -95,7 +96,9 @@ internal fun ReportHeader(bill: InvestigationBill, tab: InvestigationTab) {
 @Composable
 private fun LabTestCard(test: LabTest, onTrend: (LabParameter) -> Unit) {
     val colors = LocalMyColorScheme.current
-    val abnormal = test.parameters.count { it.isNormal == false }
+    val abnormal = test.parameters.count { it.status == HealthStatus.ABNORMAL }
+    // "All normal" only when every parameter could be judged and none is out of range
+    val allNormal = test.parameters.isNotEmpty() && test.parameters.all { it.status == HealthStatus.NORMAL }
     InvestigationCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -109,15 +112,20 @@ private fun LabTestCard(test: LabTest, onTrend: (LabParameter) -> Unit) {
                     )
                 }
             }
-            if (abnormal > 0) {
+            val badge = when {
+                abnormal > 0 -> stringResource(R.string.dd_inv_abnormal_count, abnormal) to AbnormalRed
+                allNormal -> stringResource(R.string.dd_inv_all_normal) to NormalGreen
+                else -> null
+            }
+            badge?.let { (text, tint) ->
                 Text(
-                    stringResource(R.string.dd_inv_abnormal_count, abnormal),
-                    color = AbnormalRed,
+                    text,
+                    color = tint,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(AbnormalRed.copy(alpha = 0.10f))
+                        .background(tint.copy(alpha = 0.10f))
                         .padding(horizontal = 10.dp, vertical = 5.dp),
                 )
             }
@@ -145,7 +153,8 @@ private fun HeaderCell(text: String, modifier: Modifier) {
 @Composable
 private fun ParameterRow(p: LabParameter, onTrend: () -> Unit) {
     val colors = LocalMyColorScheme.current
-    val outOfRange = p.isNormal == false
+    val status = p.status
+    val outOfRange = status == HealthStatus.ABNORMAL
     val result = htmlToText(p.result).ifBlank { "--" }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
         Column(Modifier.weight(1.4f).padding(end = 8.dp)) {
@@ -154,13 +163,13 @@ private fun ParameterRow(p: LabParameter, onTrend: () -> Unit) {
             if (remark.isNotEmpty()) Text(remark, color = colors.textGreyColor, fontSize = 12.sp)
         }
         Row(Modifier.weight(1f).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (outOfRange) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(AbnormalRed))
+            if (status != HealthStatus.UNKNOWN) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(status.color(colors.textDarkColor)))
                 Spacer(Modifier.width(6.dp))
             }
             Text(
                 if (p.unit.isNotBlank() && result != "--") "$result ${p.unit}" else result,
-                color = if (outOfRange) AbnormalRed else colors.textDarkColor,
+                color = status.color(colors.textDarkColor),
                 fontSize = 14.sp,
                 fontWeight = if (outOfRange) FontWeight.Bold else FontWeight.SemiBold,
             )

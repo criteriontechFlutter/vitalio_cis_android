@@ -56,6 +56,7 @@ import com.critetiontech.ctvitalio.R
 import com.critetiontech.ctvitalio.config.AppFeature
 import com.critetiontech.ctvitalio.config.FeatureAdmin
 import com.critetiontech.ctvitalio.config.rememberFeatureFlags
+import com.critetiontech.ctvitalio.config.rememberGlobalFeatureFlags
 import com.critetiontech.ctvitalio.ui.components.CommonAppBar
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 import com.critetiontech.ctvitalio.utils.PrefsManager
@@ -81,7 +82,7 @@ fun FeatureFlagsAdminScreen(viewModel: FeatureFlagsAdminViewModel = viewModel())
     val saving by viewModel.saving.collectAsState()
     val error by viewModel.error.collectAsState()
     val loadError by viewModel.loadError.collectAsState()
-    val live = rememberFeatureFlags()
+    val live = rememberGlobalFeatureFlags()
 
     LaunchedEffect(error) {
         error?.let {
