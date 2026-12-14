@@ -39,6 +39,7 @@ enum class AppFeature(val key: String, @StringRes val label: Int, @StringRes val
     VOICE_ASSISTANT("cis_feature_voice_assistant", R.string.ff_voice_assistant, R.string.ff_group_home),
     ACTIVITY("cis_feature_activity", R.string.ff_activity, R.string.ff_group_tabs),
     SMART_RING("cis_feature_smart_ring", R.string.ff_smart_ring, R.string.ff_group_tabs),
+    CHAT("cis_feature_chat", R.string.ff_chat, R.string.ff_group_tabs),
     ALLERGIES("cis_feature_allergies", R.string.ff_allergies, R.string.ff_group_profile),
     EMERGENCY_CONTACTS("cis_feature_emergency_contacts", R.string.ff_emergency_contacts, R.string.ff_group_profile),
     FAMILY_HEALTH_HISTORY("cis_feature_family_health_history", R.string.ff_family_health_history, R.string.ff_group_profile),

@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -208,6 +209,7 @@ private fun featureIcon(feature: AppFeature): ImageVector = when (feature) {
     AppFeature.VOICE_ASSISTANT -> Icons.Rounded.Mic
     AppFeature.ACTIVITY -> Icons.AutoMirrored.Rounded.DirectionsRun
     AppFeature.SMART_RING -> Icons.Rounded.Watch
+    AppFeature.CHAT -> Icons.AutoMirrored.Rounded.Chat
     AppFeature.ALLERGIES -> Icons.Rounded.Healing
     AppFeature.EMERGENCY_CONTACTS -> Icons.Rounded.ContactPhone
     AppFeature.FAMILY_HEALTH_HISTORY -> Icons.Rounded.FamilyRestroom

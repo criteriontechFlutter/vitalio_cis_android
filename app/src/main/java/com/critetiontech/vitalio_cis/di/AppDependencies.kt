@@ -72,6 +72,13 @@ import com.critetiontech.ctvitalio.domain.usecase.vital.FetchLastVitalUseCase
 import com.critetiontech.ctvitalio.domain.usecase.vital.FetchVitalAnalyticsUseCase
 import com.critetiontech.ctvitalio.domain.usecase.vital.SaveMeasuredVitalsUseCase
 import com.critetiontech.ctvitalio.network.NetworkMonitor
+import com.critetiontech.ctvitalio.config.ApiConfig
+import com.critetiontech.ctvitalio.data.remote.chat.ChatHubClient
+import com.critetiontech.ctvitalio.data.repository.ChatRepositoryImpl
+import com.critetiontech.ctvitalio.domain.usecase.chat.GetChatHistoryUseCase
+import com.critetiontech.ctvitalio.domain.usecase.chat.ObserveChatUseCase
+import com.critetiontech.ctvitalio.domain.usecase.chat.SendChatMessageUseCase
+import com.critetiontech.ctvitalio.utils.ApiEndPointCorporateModule
 import com.critetiontech.ctvitalio.utils.MyApplication
 import com.critetiontech.ctvitalio.utils.PrefsManager
 
@@ -98,6 +105,12 @@ object AppDependencies {
     val emergencyContactRepository by lazy { EmergencyContactRepositoryImpl(MyApplication.appContext) }
     val healthShareRepository by lazy { HealthShareRepositoryImpl(MyApplication.appContext) }
     val familyHealthHistoryRepository by lazy { FamilyHealthHistoryRepositoryImpl(MyApplication.appContext, prefs) }
+    val chatRepository by lazy {
+        ChatRepositoryImpl(
+            MyApplication.appContext,
+            ChatHubClient(ApiConfig.MODULE_7100 + ApiEndPointCorporateModule().chatHub),
+        )
+    }
 
     // Use cases — created fresh each time (they're stateless wrappers)
     fun sendOtp() = SendOtpUseCase(authRepository)
@@ -163,4 +176,7 @@ object AppDependencies {
     fun endCall() = EndCallUseCase(consultationRepository)
     fun fetchActivityMaster() = FetchActivityMasterUseCase(activityRepository)
     fun addPatientActivity() = AddPatientActivityUseCase(activityRepository)
+    fun getChatHistory() = GetChatHistoryUseCase(chatRepository)
+    fun sendChatMessage() = SendChatMessageUseCase(chatRepository)
+    fun observeChat() = ObserveChatUseCase(chatRepository)
 }

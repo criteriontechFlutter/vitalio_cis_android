@@ -11,7 +11,15 @@ data class DashboardData(
     val latestVitals: List<Vital> = emptyList(),
     val upcomingAppointments: List<UpcomingAppointment> = emptyList(),
     /** Follow-up details the hospital recorded at the last visit. */
-    val patientInfo: List<PatientVisitInfo> = emptyList()
+    val patientInfo: List<PatientVisitInfo> = emptyList(),
+    /** Care-team member looking after the patient (the nurse the chat goes to). Null when none. */
+    val activeMember: List<ActiveMember>? = null
+)
+
+data class ActiveMember(
+    val pid: Int = 0,
+    /** Nurse's user id: SendTo for SaveUserChat and GetUserChat. */
+    val activeMemberId: Int = 0
 )
 
 data class PatientVisitInfo(
