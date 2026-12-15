@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -56,6 +57,7 @@ import com.critetiontech.ctvitalio.R
 import com.critetiontech.ctvitalio.config.AppFeature
 import com.critetiontech.ctvitalio.config.FeatureAdmin
 import com.critetiontech.ctvitalio.config.rememberFeatureFlags
+import com.critetiontech.ctvitalio.config.rememberGlobalFeatureFlags
 import com.critetiontech.ctvitalio.ui.components.CommonAppBar
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 import com.critetiontech.ctvitalio.utils.PrefsManager
@@ -81,7 +83,7 @@ fun FeatureFlagsAdminScreen(viewModel: FeatureFlagsAdminViewModel = viewModel())
     val saving by viewModel.saving.collectAsState()
     val error by viewModel.error.collectAsState()
     val loadError by viewModel.loadError.collectAsState()
-    val live = rememberFeatureFlags()
+    val live = rememberGlobalFeatureFlags()
 
     LaunchedEffect(error) {
         error?.let {
@@ -207,6 +209,7 @@ private fun featureIcon(feature: AppFeature): ImageVector = when (feature) {
     AppFeature.VOICE_ASSISTANT -> Icons.Rounded.Mic
     AppFeature.ACTIVITY -> Icons.AutoMirrored.Rounded.DirectionsRun
     AppFeature.SMART_RING -> Icons.Rounded.Watch
+    AppFeature.CHAT -> Icons.AutoMirrored.Rounded.Chat
     AppFeature.ALLERGIES -> Icons.Rounded.Healing
     AppFeature.EMERGENCY_CONTACTS -> Icons.Rounded.ContactPhone
     AppFeature.FAMILY_HEALTH_HISTORY -> Icons.Rounded.FamilyRestroom

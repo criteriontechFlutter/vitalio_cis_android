@@ -103,6 +103,8 @@ object ApiConfig {
     /** Masters: country, state, city. */
     val MODULE_4119 = service(4119)
     val MODULE_44374 = service(44374)
+    /** Care-team chat: SaveUserChat, GetUserChat and the ChatHubService SignalR hub. */
+    val MODULE_7100 = service(7100)
 
     /**
      * Video consultation (LiveKit) APIs: api/consultation/join, decline, end, status. Served by

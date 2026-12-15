@@ -45,6 +45,9 @@ data class ReminderDose(
 
     val isTest: Boolean get() = intakeId == TEST_INTAKE_ID
 
+    /** A dose of a device-only [LocalMedicineReminder]: nothing to send to the server. */
+    val isLocal: Boolean get() = intakeId <= -LOCAL_ID_BASE
+
     fun scheduledAt(): LocalDateTime? =
         try { LocalDateTime.parse(scheduledDateTime) } catch (e: Exception) { null }
 
@@ -53,6 +56,11 @@ data class ReminderDose(
 
     companion object {
         const val TEST_INTAKE_ID = -1
+
+        /** Device-only reminders' dose ids are -LOCAL_ID_BASE and below. */
+        const val LOCAL_ID_BASE = 1_000_000
+
+        fun localIntakeId(reminderId: String): Int = LocalMedicineReminders.intakeIdFor(reminderId)
 
         fun from(item: MedicineItem): ReminderDose {
             val strength = item.dosageStrength.let {

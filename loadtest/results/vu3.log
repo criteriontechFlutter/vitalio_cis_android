@@ -1,0 +1,691 @@
+No authorization data found. Please use the `postman login` command.
+Refer:https://learning.postman.com/docs/postman-cli/postman-cli-options/#postman-login
+
+Running your collection...
+postman
+
+Vitalio Patient App · Staging (load test)
+
+Iteration 1/2
+
+Folder 01 · Login
+Sub-folder Send login OTP
+
+
+Sub-folder Verify OTP
+
+
+Sub-folder Patient details by mobile
+
+
+Folder 02 · Home dashboard
+Sub-folder Patient dashboard
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientDashboard/GetPatientDashboardData?UHID=UHID2628500001&clientId=1285 [200 OK, 1.96 KB, 3 s]
+  Pass  Server handled the request
+  1. Answered within 3000 ms
+
+Sub-folder Last vitals
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientVital/FetchLastVital?uhid=UHID2628500001&ClientId=1285&userId=1121 [200 OK, 2.51 KB, 25 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Today's medicines
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientMedicineIntake/FetchPatientMedicineIntake?pid=1121&givenDate=2026-12-03&clientId=1285 [200 OK, 233 B, 16 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Daily diet overview
+
+  GET https://vitaliocis.vitalio.care:4096/api/DietPlan/GetDailyDietOverview?pid=1121&clientId=1285 [200 OK, 231 B, 18 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Upcoming appointments
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientRegistration/FetchUpcomingAppointmentList?pid=1121&ClientId=1285 [200 OK, 249 B, 8 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 03 · Vitals
+Sub-folder Vital history (analytics)
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientVital/FetchVitalAnalytics?fromDate=2026-11-26&toDate=2026-12-03&uhid=UHID2628500001&clientId=1285&userId=1121&searchId=4,5 [200 OK, 2.15 KB, 13 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add vital
+
+
+Folder 04 · Medicines
+Sub-folder Medicines by date
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientMedicineIntake/FetchPatientMedicineIntakeByDate?pid=1121&givenDate=2026-12-03&clientId=1285 [200 OK, 233 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Search medicine (KnowMed brands)
+
+  GET https://vitaliocis.vitalio.care:4082/api/KnowMedApis/GetBrandList?alphabet=para [200 OK, 6.49 KB, 8 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Drug interaction
+
+  POST https://vitaliocis.vitalio.care:4082/api/ADRReport/getDrugIntraction [200 OK, 225 B, 58 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 05 · Symptoms
+Sub-folder Patient symptoms
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientPrescription/FetchSymtomsOrDiagnosis?uhid=UHID2628500001&clientId=1285&type=Symptoms [200 OK, 724 B, 10 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add symptoms
+
+
+Folder 06 · Fluid intake & output
+Sub-folder Assigned fluids
+
+  GET https://vitaliocis.vitalio.care:4096/api/ManualFoodAssign/GetManualFoodAssignList?Uhid=UHID2628500001&intervalTimeInHour=24 [200 OK, 577 B, 1 m 2s]
+  Pass  Server handled the request
+  2. Answered within 3000 ms
+
+Sub-folder Today's intake
+
+  GET https://vitaliocis.vitalio.care:4096/api/FoodIntake/FetchIntake?Uhid=UHID2628500001&entryType=N&clientId=1285&fromDate=2026-12-03 [500 Internal Server Error, 262 B, 40.1 s]
+  Pass  Server handled the request
+  3. Answered within 3000 ms
+
+Sub-folder Fluid summary (7 days)
+
+  GET https://vitaliocis.vitalio.care:4096/api/ManualFoodAssign/FluidSummaryByDateRange?Uhid=UHID2628500001&fromDate=2026-11-26&toDate=2026-12-03 [200 OK, 423 B, 1375 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Today's output
+
+  GET https://vitaliocis.vitalio.care:4082/api/output/FetchOutput?uhid=UHID2628500001&clientId=1285&userId=1121&fromdate=2026-12-03 [404 Not Found, 221 B, 20 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Output summary (7 days)
+
+  GET https://vitaliocis.vitalio.care:4082/api/output/OutputSummaryByDateRange?Uhid=UHID2628500001&clientId=1285&fromDate=2026-11-26&toDate=2026-12-03 [400 Bad Request, 223 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add intake (water)
+
+
+Sub-folder [W] Add output (urine)
+
+
+Folder 07 · Diet plan
+Sub-folder All diet plans
+
+  GET https://vitaliocis.vitalio.care:4096/api/DietPlan/GetAllDietPlanByPid?pid=1121&clientId=1285 [200 OK, 231 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Diet plan for today
+
+  GET https://vitaliocis.vitalio.care:4096/api/DietPlan/GetDietPlanByDay?pid=1121&dayId=4&clientId=1285 [200 OK, 231 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 08 · Physical activity
+Sub-folder Activity master
+
+  GET https://vitaliocis.vitalio.care:4082/api/ActivityMaster/GetAllActivityMaster [200 OK, 1.57 KB, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add activity
+
+
+Sub-folder Today's activities
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientPhysicalActivityTracker/FetchPatientActivity?uhid=UHID2628500001&date=2026-12-03&clientId=1285 [400 Bad Request, 249 B, 997 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Remove activity
+
+
+Folder 09 · Allergies
+Sub-folder Medicine allergies
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientPrescription/FetchAllergies?uhid=UHID2628500001&clientId=1285&typeAllergy=MedicineAllergy [200 OK, 423 B, 8 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Food allergies
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientPrescription/FetchAllergies?uhid=UHID2628500001&clientId=1285&typeAllergy=FoodAllergy [200 OK, 423 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add food allergy
+
+
+Folder 10 · Doctors & appointments
+Sub-folder Departments
+
+  GET https://vitaliocis.vitalio.care:4119/api/DepartmentMaster/GetAllDepartmentMaster?clientId=1285 [200 OK, 225 B, 20 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Doctors
+
+  GET https://vitaliocis.vitalio.care:4082/api/DoctorShiftConfiguration/GetDoctorShiftConfiguration?clientId=1285 [200 OK, 469 B, 1431 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Doctor profile
+
+  GET https://vitaliocis.vitalio.care:4084/api/Users/GetDoctorProfile?clientID=1285&doctorId=2603 [200 OK, 1.28 KB, 23 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Doctor shift config
+
+  GET https://vitaliocis.vitalio.care:4082/api/DoctorShiftConfiguration/GetDoctorShiftConfigurationByDoctorId?doctorId=2603&clientId=1285 [200 OK, 467 B, 1398 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Shift type setting
+
+  GET https://vitaliocis.vitalio.care:4082/api/ShiftMaster/FetchShiftTypeSetting?assigneduserId=2603&doctorId=2603&userId=1121&clientId=1285 [400 Bad Request, 249 B, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Doctor schedule
+
+  GET https://vitaliocis.vitalio.care:4082/api/DoctorOPDSchedule/FetchSchedule?doctorId=2603&clientId=1285&dayId=4&userId=1121 [400 Bad Request, 249 B, 1113 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Available slots
+
+  GET https://vitaliocis.vitalio.care:4082/api/DoctorOPDSchedule/FetchAvailableSlots?doctorId=2603&scheduleDate=2026-12-04&userId=1362&clientID=1285 [400 Bad Request, 249 B, 9 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Latest token
+
+
+Sub-folder Consent forms
+
+  GET https://vitaliocis.vitalio.care:4119/api/ConcentMaster/FetchConcent?clientId=1285&userId=1121 [200 OK, 452 B, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Appointment history
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientRegistration/AppointmentHistory?pid=1121&clientId=1285&userId=1121 [200 OK, 248 B, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [B] Add consent
+
+
+Sub-folder [B] Book appointment
+
+
+Folder 11 · Reports
+Sub-folder Uploaded reports
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientMediaData/FetchMedia?uhid=UHID2628500001&ClientId=1285 [404 Not Found, 247 B, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 12 · Profile masters
+Sub-folder States of India
+
+  GET https://vitaliocis.vitalio.care:4119/api/StateMaster/GetStateMasterByCountryId?id=101&clientId=176 [200 OK, 4.74 KB, 31 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Cities of state
+
+  GET https://vitaliocis.vitalio.care:4119/api/CityMaster/GetCityMasterByStateId?id=38&clientId=176 [200 OK, 75.18 KB, 63 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 13 · Emergency contacts
+Sub-folder Emergency contacts
+
+  GET https://vitaliocis.vitalio.care:4082/api/EmergencyContact/GetEmergencyContactByPid?pid=1121&clientId=1285 [400 Bad Request, 249 B, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add emergency contact
+
+
+Sub-folder [W] Emergency contacts (find added)
+
+
+Sub-folder [W] Remove emergency contact
+
+
+Folder 14 · Family health history
+Sub-folder Disease list
+
+  GET https://vitaliocis.vitalio.care:4082/api/KnowMedApis/getAllDiseaseByAlphabet [200 OK, 152.9 KB, 1308 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Family history
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientFamilyHealthHistory/GetPatientFamilyHealthHistory?pid=1121&clientId=1285 [404 Not Found, 247 B, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add family history
+
+
+Sub-folder [W] Family history (find added)
+
+
+Sub-folder [W] Delete family history
+
+
+Folder 15 · Health record sharing
+Sub-folder Share links
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientHealthShare/GetAllPatientHealthShareLinks?pid=1121&clientId=1285 [200 OK, 241 B, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [E] Generate share link
+
+
+Sub-folder [E] Share links (find added)
+
+
+Sub-folder [E] Revoke share link
+
+
+Folder 16 · Video consultation
+Sub-folder [C] Join call
+
+
+Sub-folder [C] End call
+
+
+Sub-folder [C] Decline call
+
+
+Iteration 2/2
+
+Folder 01 · Login
+Sub-folder Send login OTP
+
+
+Sub-folder Verify OTP
+
+
+Sub-folder Patient details by mobile
+
+
+Folder 02 · Home dashboard
+Sub-folder Patient dashboard
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientDashboard/GetPatientDashboardData?UHID=UHID2628500001&clientId=1285 [200 OK, 1.96 KB, 2.6 s]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Last vitals
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientVital/FetchLastVital?uhid=UHID2628500001&ClientId=1285&userId=1121 [200 OK, 2.51 KB, 21 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Today's medicines
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientMedicineIntake/FetchPatientMedicineIntake?pid=1121&givenDate=2026-12-03&clientId=1285 [200 OK, 233 B, 5 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Daily diet overview
+
+  GET https://vitaliocis.vitalio.care:4096/api/DietPlan/GetDailyDietOverview?pid=1121&clientId=1285 [200 OK, 231 B, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Upcoming appointments
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientRegistration/FetchUpcomingAppointmentList?pid=1121&ClientId=1285 [200 OK, 249 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 03 · Vitals
+Sub-folder Vital history (analytics)
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientVital/FetchVitalAnalytics?fromDate=2026-11-26&toDate=2026-12-03&uhid=UHID2628500001&clientId=1285&userId=1121&searchId=4,5 [200 OK, 2.15 KB, 14 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add vital
+
+
+Folder 04 · Medicines
+Sub-folder Medicines by date
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientMedicineIntake/FetchPatientMedicineIntakeByDate?pid=1121&givenDate=2026-12-03&clientId=1285 [200 OK, 233 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Search medicine (KnowMed brands)
+
+  GET https://vitaliocis.vitalio.care:4082/api/KnowMedApis/GetBrandList?alphabet=para [200 OK, 6.49 KB, 5 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Drug interaction
+
+  POST https://vitaliocis.vitalio.care:4082/api/ADRReport/getDrugIntraction [200 OK, 225 B, 37 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 05 · Symptoms
+Sub-folder Patient symptoms
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientPrescription/FetchSymtomsOrDiagnosis?uhid=UHID2628500001&clientId=1285&type=Symptoms [200 OK, 724 B, 11 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add symptoms
+
+
+Folder 06 · Fluid intake & output
+Sub-folder Assigned fluids
+
+  GET https://vitaliocis.vitalio.care:4096/api/ManualFoodAssign/GetManualFoodAssignList?Uhid=UHID2628500001&intervalTimeInHour=24 [500 Internal Server Error, 408 B, 31.5 s]
+  4. Server handled the request
+  5. Answered within 3000 ms
+
+Sub-folder Today's intake
+
+  GET https://vitaliocis.vitalio.care:4096/api/FoodIntake/FetchIntake?Uhid=UHID2628500001&entryType=N&clientId=1285&fromDate=2026-12-03 [500 Internal Server Error, 262 B, 44.2 s]
+  Pass  Server handled the request
+  6. Answered within 3000 ms
+
+Sub-folder Fluid summary (7 days)
+
+  GET https://vitaliocis.vitalio.care:4096/api/ManualFoodAssign/FluidSummaryByDateRange?Uhid=UHID2628500001&fromDate=2026-11-26&toDate=2026-12-03 [200 OK, 423 B, 1201 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Today's output
+
+  GET https://vitaliocis.vitalio.care:4082/api/output/FetchOutput?uhid=UHID2628500001&clientId=1285&userId=1121&fromdate=2026-12-03 [404 Not Found, 221 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Output summary (7 days)
+
+  GET https://vitaliocis.vitalio.care:4082/api/output/OutputSummaryByDateRange?Uhid=UHID2628500001&clientId=1285&fromDate=2026-11-26&toDate=2026-12-03 [400 Bad Request, 223 B, 8 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add intake (water)
+
+
+Sub-folder [W] Add output (urine)
+
+
+Folder 07 · Diet plan
+Sub-folder All diet plans
+
+  GET https://vitaliocis.vitalio.care:4096/api/DietPlan/GetAllDietPlanByPid?pid=1121&clientId=1285 [200 OK, 231 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Diet plan for today
+
+  GET https://vitaliocis.vitalio.care:4096/api/DietPlan/GetDietPlanByDay?pid=1121&dayId=4&clientId=1285 [200 OK, 231 B, 8 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 08 · Physical activity
+Sub-folder Activity master
+
+  GET https://vitaliocis.vitalio.care:4082/api/ActivityMaster/GetAllActivityMaster [200 OK, 1.57 KB, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add activity
+
+
+Sub-folder Today's activities
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientPhysicalActivityTracker/FetchPatientActivity?uhid=UHID2628500001&date=2026-12-03&clientId=1285 [400 Bad Request, 249 B, 1405 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Remove activity
+
+
+Folder 09 · Allergies
+Sub-folder Medicine allergies
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientPrescription/FetchAllergies?uhid=UHID2628500001&clientId=1285&typeAllergy=MedicineAllergy [200 OK, 423 B, 7 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Food allergies
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientPrescription/FetchAllergies?uhid=UHID2628500001&clientId=1285&typeAllergy=FoodAllergy [200 OK, 423 B, 8 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add food allergy
+
+
+Folder 10 · Doctors & appointments
+Sub-folder Departments
+
+  GET https://vitaliocis.vitalio.care:4119/api/DepartmentMaster/GetAllDepartmentMaster?clientId=1285 [200 OK, 225 B, 5 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Doctors
+
+  GET https://vitaliocis.vitalio.care:4082/api/DoctorShiftConfiguration/GetDoctorShiftConfiguration?clientId=1285 [200 OK, 469 B, 1481 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Doctor profile
+
+  GET https://vitaliocis.vitalio.care:4084/api/Users/GetDoctorProfile?clientID=1285&doctorId=2603 [200 OK, 1.28 KB, 15 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Doctor shift config
+
+  GET https://vitaliocis.vitalio.care:4082/api/DoctorShiftConfiguration/GetDoctorShiftConfigurationByDoctorId?doctorId=2603&clientId=1285 [200 OK, 467 B, 2.5 s]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Shift type setting
+
+  GET https://vitaliocis.vitalio.care:4082/api/ShiftMaster/FetchShiftTypeSetting?assigneduserId=2603&doctorId=2603&userId=1121&clientId=1285 [400 Bad Request, 249 B, 10 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Doctor schedule
+
+  GET https://vitaliocis.vitalio.care:4082/api/DoctorOPDSchedule/FetchSchedule?doctorId=2603&clientId=1285&dayId=4&userId=1121 [400 Bad Request, 249 B, 1167 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Available slots
+
+  GET https://vitaliocis.vitalio.care:4082/api/DoctorOPDSchedule/FetchAvailableSlots?doctorId=2603&scheduleDate=2026-12-04&userId=1362&clientID=1285 [400 Bad Request, 249 B, 9 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Latest token
+
+
+Sub-folder Consent forms
+
+  GET https://vitaliocis.vitalio.care:4119/api/ConcentMaster/FetchConcent?clientId=1285&userId=1121 [200 OK, 452 B, 5 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Appointment history
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientRegistration/AppointmentHistory?pid=1121&clientId=1285&userId=1121 [200 OK, 248 B, 8 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [B] Add consent
+
+
+Sub-folder [B] Book appointment
+
+
+Folder 11 · Reports
+Sub-folder Uploaded reports
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientMediaData/FetchMedia?uhid=UHID2628500001&ClientId=1285 [404 Not Found, 247 B, 5 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 12 · Profile masters
+Sub-folder States of India
+
+  GET https://vitaliocis.vitalio.care:4119/api/StateMaster/GetStateMasterByCountryId?id=101&clientId=176 [200 OK, 4.74 KB, 74 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Cities of state
+
+  GET https://vitaliocis.vitalio.care:4119/api/CityMaster/GetCityMasterByStateId?id=38&clientId=176 [200 OK, 75.18 KB, 72 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Folder 13 · Emergency contacts
+Sub-folder Emergency contacts
+
+  GET https://vitaliocis.vitalio.care:4082/api/EmergencyContact/GetEmergencyContactByPid?pid=1121&clientId=1285 [400 Bad Request, 249 B, 6 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add emergency contact
+
+
+Sub-folder [W] Emergency contacts (find added)
+
+
+Sub-folder [W] Remove emergency contact
+
+
+Folder 14 · Family health history
+Sub-folder Disease list
+
+  GET https://vitaliocis.vitalio.care:4082/api/KnowMedApis/getAllDiseaseByAlphabet [200 OK, 152.9 KB, 363 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder Family history
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientFamilyHealthHistory/GetPatientFamilyHealthHistory?pid=1121&clientId=1285 [404 Not Found, 247 B, 8 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [W] Add family history
+
+
+Sub-folder [W] Family history (find added)
+
+
+Sub-folder [W] Delete family history
+
+
+Folder 15 · Health record sharing
+Sub-folder Share links
+
+  GET https://vitaliocis.vitalio.care:4082/api/PatientHealthShare/GetAllPatientHealthShareLinks?pid=1121&clientId=1285 [200 OK, 241 B, 5 ms]
+  Pass  Server handled the request
+  Pass  Answered within 3000 ms
+
+Sub-folder [E] Generate share link
+
+
+Sub-folder [E] Share links (find added)
+
+
+Sub-folder [E] Revoke share link
+
+
+Folder 16 · Video consultation
+Sub-folder [C] Join call
+
+
+Sub-folder [C] End call
+
+
+Sub-folder [C] Decline call
+
+
+-----------------------------------------------------------------------
+|                         |            executed |              failed |
+--------------------------+---------------------+----------------------
+|              iterations |                   2 |                   0 |
+--------------------------+---------------------+----------------------
+|                requests |                  74 |                   0 |
+--------------------------+---------------------+----------------------
+|            test-scripts |                  92 |                   0 |
+--------------------------+---------------------+----------------------
+|      prerequest-scripts |                 126 |                   0 |
+--------------------------+---------------------+----------------------
+|              assertions |                 148 |                   6 |
+-----------------------------------------------------------------------
+| total run duration: 3 m 28.1s                                       |
+-----------------------------------------------------------------------
+| total data received: 501.65 KB (approx)                             |
+-----------------------------------------------------------------------
+| average response time: 2.7 s [min: 5 ms, max: 1 m 2s, s.d.: 10.3 s] |
+-----------------------------------------------------------------------
+
+  #  failure         detail                                                                                                                                                                                
+                                                                                                                                                                                                           
+ 1.  AssertionError  Answered within 3000 ms                                                                                                                                                               
+     iteration: 1    expected 3078 to be below 3000                                                                                                                                                        
+                     at assertion:1 in test-script                                                                                                                                                         
+                     inside "02 · Home dashboard / Patient dashboard"                                                                                                                                      
+                                                                                                                                                                                                           
+ 2.  AssertionError  Answered within 3000 ms                                                                                                                                                               
+     iteration: 1    expected 62000 to be below 3000                                                                                                                                                       
+                     at assertion:1 in test-script                                                                                                                                                         
+                     inside "06 · Fluid intake & output / Assigned fluids"                                                                                                                                 
+                                                                                                                                                                                                           
+ 3.  AssertionError  Answered within 3000 ms                                                                                                                                                               
+     iteration: 1    expected 40109 to be below 3000                                                                                                                                                       
+                     at assertion:1 in test-script                                                                                                                                                         
+                     inside "06 · Fluid intake & output / Today's intake"                                                                                                                                  
+                                                                                                                                                                                                           
+ 4.  AssertionError  Server handled the request                                                                                                                                                            
+     iteration: 2    500 {"status":0,"message":"failure","responseValue":"Could not cast or convert from System.String to System.Collections.Generic.List`1[System.Collections.: expected false to be true 
+                     at assertion:0 in test-script                                                                                                                                                         
+                     inside "06 · Fluid intake & output / Assigned fluids"                                                                                                                                 
+                                                                                                                                                                                                           
+ 5.  AssertionError  Answered within 3000 ms                                                                                                                                                               
+     iteration: 2    expected 31536 to be below 3000                                                                                                                                                       
+                     at assertion:1 in test-script                                                                                                                                                         
+                     inside "06 · Fluid intake & output / Assigned fluids"                                                                                                                                 
+                                                                                                                                                                                                           
+ 6.  AssertionError  Answered within 3000 ms                                                                                                                                                               
+     iteration: 2    expected 44205 to be below 3000                                                                                                                                                       
+                     at assertion:1 in test-script                                                                                                                                                         
+                     inside "06 · Fluid intake & output / Today's intake"                                                                                                                                  
+Postman credentials are required for publishing run details to Postman cloud.
+Please specify it by using the `postman login` command

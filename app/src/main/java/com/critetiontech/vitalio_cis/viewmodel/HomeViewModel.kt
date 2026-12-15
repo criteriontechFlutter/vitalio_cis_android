@@ -44,6 +44,18 @@ class HomeViewModel : ViewModel() {
     private val _appointments = MutableStateFlow<List<UpcomingAppointment>>(emptyList())
     val appointments: StateFlow<List<UpcomingAppointment>> = _appointments
 
+    private val _visitInfo = MutableStateFlow<com.critetiontech.ctvitalio.model.PatientVisitInfo?>(null)
+    /** Next visit date and diagnosis from the dashboard; null when the server sent neither. */
+    val visitInfo: StateFlow<com.critetiontech.ctvitalio.model.PatientVisitInfo?> = _visitInfo
+
+    private val _careNurseId = MutableStateFlow<Int?>(null)
+    /** The nurse the chat goes to (dashboard's activeMember); null until loaded or when none is assigned. */
+    val careNurseId: StateFlow<Int?> = _careNurseId
+
+    private val _dashboardLoaded = MutableStateFlow(false)
+    /** True once the dashboard has answered, so the chat can tell "no nurse" from "still loading". */
+    val dashboardLoaded: StateFlow<Boolean> = _dashboardLoaded
+
     private val _dailyMedicines = MutableStateFlow<List<com.critetiontech.ctvitalio.model.MedicineItem>>(emptyList())
     val dailyMedicines: StateFlow<List<com.critetiontech.ctvitalio.model.MedicineItem>> = _dailyMedicines
 
@@ -105,10 +117,20 @@ class HomeViewModel : ViewModel() {
                 if (parsed.status == 1) {
                     _vitalList.value = PendingEntries.overlayVitals(parsed.responseValue.latestVitals)
                     _appointments.value = parsed.responseValue.upcomingAppointments
+                    // Latest record that has something to show.
+                    _visitInfo.value = parsed.responseValue.patientInfo.orEmpty()
+                        .filter { it.hasContent }
+                        .maxByOrNull { it.pmId }
+                    val members = parsed.responseValue.activeMember.orEmpty().filter { it.activeMemberId > 0 }
+                    _careNurseId.value = (members.firstOrNull { it.pid == patient.pid } ?: members.firstOrNull())
+                        ?.activeMemberId
                 }
             }
         } catch (e: Exception) {
             Log.e("HomeViewModel", "loadDashboard error: ${e.message}")
+        } finally {
+            // Answered or failed: either way the chat stops waiting for a nurse id.
+            _dashboardLoaded.value = true
         }
     }
 

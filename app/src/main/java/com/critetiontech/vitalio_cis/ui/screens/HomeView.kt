@@ -1,6 +1,7 @@
 package com.example.vitalio_cis.ui.screens
 
 import com.critetiontech.ctvitalio.ui.screens.displayUnit
+import com.critetiontech.ctvitalio.ui.screens.ChatView
 import com.critetiontech.ctvitalio.ui.screens.localizedVitalName
 import com.critetiontech.ctvitalio.ui.feedback.HapticButton
 import com.critetiontech.ctvitalio.ui.feedback.HapticCheckbox
@@ -116,13 +117,16 @@ private fun AnimatedSection(delayMillis: Int = 0, content: @Composable () -> Uni
 //  Placing the FAB and VoiceAssistantSheet here (rather than inside HomeView)
 //  makes the mic button persistent across all three bottom-nav tabs.
 // ─────────────────────────────────────────────────────────────────────────────
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun DashboardScreen(
     homeViewModel: HomeViewModel = viewModel(),
     voiceViewModel: VoiceCommandViewModel = viewModel()
 ) {
     var selectedIndex by remember { mutableIntStateOf(0) }
+    // Chat goes to the nurse in the dashboard's activeMember
+    val careNurseId by homeViewModel.careNurseId.collectAsState()
+    val dashboardLoaded by homeViewModel.dashboardLoaded.collectAsState()
     val colors = LocalMyColorScheme.current
     val context = LocalContext.current
     val resources = androidx.compose.ui.platform.LocalResources.current
@@ -253,8 +257,8 @@ fun DashboardScreen(
             containerColor = colors.dashboardBackgroundColor,
             modifier = Modifier.background(colors.dashboardBackgroundColor),
             bottomBar = {
-                // Only show bottom nav on phones
-                if (!useNavRail) {
+                // Only show bottom nav on phones, and not over the keyboard (chat input)
+                if (!useNavRail && !androidx.compose.foundation.layout.WindowInsets.isImeVisible) {
                     BottomNavigationBar(selectedIndex) { selectedIndex = it }
                 }
             }
@@ -271,8 +275,8 @@ fun DashboardScreen(
                         val items = listOf(
                             Triple(R.drawable.home, stringResource(R.string.home), 0),
                             Triple(R.drawable.activity, stringResource(R.string.activity), 1),
-                            Triple(R.drawable.ring, stringResource(R.string.ring), 2)
-                            // Chat is hidden until its screen is built.
+                            Triple(R.drawable.ring, stringResource(R.string.ring), 2),
+                            Triple(R.drawable.chat, stringResource(R.string.chat), CHAT_TAB)
                         ).filter { isTabEnabled(flags, it.third) }
                         items.forEach { (iconRes, label, index) ->
                             NavigationRailItem(
@@ -307,6 +311,7 @@ fun DashboardScreen(
                                 0 -> HomeView()
                                 1 -> AddActivityScreen()
                                 2 -> SmartRingScreen()
+                                CHAT_TAB -> ChatView(careNurseId, dashboardLoaded)
                             }
                         }
                         Box(
@@ -314,7 +319,7 @@ fun DashboardScreen(
                                 .align(Alignment.BottomEnd)
                                 .padding(bottom = 20.dp, end = 20.dp)
                         ) {
-                            if (voiceOn) FloatingVoiceFab(
+                            if (voiceOn && selectedIndex != CHAT_TAB) FloatingVoiceFab(
                                 isListening  = isListening,
                                 showOverlay  = showListeningOverlay,
                                 onClick = {
@@ -344,6 +349,7 @@ fun DashboardScreen(
                         0 -> HomeView()
                         1 -> AddActivityScreen()
                         2 -> SmartRingScreen()
+                        CHAT_TAB -> ChatView(careNurseId, dashboardLoaded)
                     }
                 }
 
@@ -353,7 +359,7 @@ fun DashboardScreen(
                         .align(Alignment.BottomEnd)
                         .padding(bottom = 20.dp, end = 20.dp)
                 ) {
-                    if (voiceOn) FloatingVoiceFab(
+                    if (voiceOn && selectedIndex != CHAT_TAB) FloatingVoiceFab(
                         isListening  = isListening,
                         showOverlay  = showListeningOverlay,
                         onClick = {
@@ -412,6 +418,7 @@ fun HomeView(viewModel: HomeViewModel = viewModel()) {
     val colors = LocalMyColorScheme.current
     val vitals by viewModel.vitalList.collectAsState()
     val appointments by viewModel.appointments.collectAsState()
+    val visitInfo by viewModel.visitInfo.collectAsState()
     val dailyMedicines by viewModel.dailyMedicines.collectAsState()
     val markingMedicines by viewModel.markingMedicines.collectAsState()
     val loading by viewModel.loading.collectAsState()
@@ -449,6 +456,9 @@ fun HomeView(viewModel: HomeViewModel = viewModel()) {
             }
 
             Spacer(Modifier.height(20.dp))
+
+        // Next visit date and diagnosis; renders nothing when the dashboard has neither.
+        AnimatedSection(delayMillis = 125) { com.critetiontech.ctvitalio.ui.screens.NextVisitCard(visitInfo) }
 
         // Renders nothing (not even spacing) when there are no appointments.
         if (homeFlags[AppFeature.APPOINTMENTS] != false) AnimatedSection(delayMillis = 150) { HomeScreen(appointments = appointments, loading = loading) }
@@ -931,8 +941,8 @@ fun BottomNavigationBar(selectedIndex: Int, onItemSelected: (Int) -> Unit) {
         val items = listOf(
             Triple(R.drawable.home,stringResource(R.string.home), 0),
             Triple(R.drawable.activity, stringResource(R.string.activity), 1),
-            Triple(R.drawable.ring, stringResource(R.string.ring), 2)
-            // Chat is hidden until its screen is built.
+            Triple(R.drawable.ring, stringResource(R.string.ring), 2),
+            Triple(R.drawable.chat, stringResource(R.string.chat), CHAT_TAB)
         ).filter { isTabEnabled(flags, it.third) }
 
         items.forEach { (iconRes, label, index) ->
@@ -1954,11 +1964,12 @@ fun OtherSection() {
     val flags = rememberFeatureFlags()
     val showReport = flags[AppFeature.LAB_REPORTS] != false
     val showPrescription = flags[AppFeature.PRESCRIPTIONS] != false
-    if (!showReport && !showPrescription) return
+    val showDigiDoctor = com.critetiontech.ctvitalio.digidoctor.navigation.rememberDigiDoctorEnabled()
+    if (!showReport && !showPrescription && !showDigiDoctor) return
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.home_quick_actions), style = AppTextStyles.style18BCB())
         Spacer(Modifier.height(12.dp))
-        Row(
+        if (showReport || showPrescription) Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(IntrinsicSize.Max),
@@ -1966,6 +1977,11 @@ fun OtherSection() {
         ) {
             if (showReport) UploadReportCard(Modifier.weight(1f).fillMaxHeight())
             if (showPrescription) UploadPrescriptionCard(Modifier.weight(1f).fillMaxHeight())
+        }
+        // Digi Doctor investigations + prescriptions (client 1346 only)
+        if (showDigiDoctor) {
+            if (showReport || showPrescription) Spacer(Modifier.height(12.dp))
+            com.critetiontech.ctvitalio.digidoctor.ui.home.DigiDoctorHomeCards()
         }
     }
 }
@@ -2412,8 +2428,12 @@ private fun IntakeCheckbox(status: IntakeStatus, isMarking: Boolean, onClick: ()
 }
 
 /** Bottom-nav tab 1 is Activity and tab 2 the Smart Ring; Home (0) is always there. */
+/** Bottom-nav index of the Chat tab. */
+private const val CHAT_TAB = 3
+
 private fun isTabEnabled(flags: Map<AppFeature, Boolean>, index: Int): Boolean = when (index) {
     1 -> flags[AppFeature.ACTIVITY] != false
     2 -> flags[AppFeature.SMART_RING] != false
+    CHAT_TAB -> flags[AppFeature.CHAT] != false
     else -> true
 }

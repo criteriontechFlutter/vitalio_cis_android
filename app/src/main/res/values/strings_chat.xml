@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Care-team chat (Chat tab) -->
+    <string name="chat_peer_title">Your nurse</string>
+    <string name="chat_status_live">Online</string>
+    <string name="chat_status_connecting">Connecting…</string>
+    <string name="chat_input_hint">Type your message</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_empty_title">Start a conversation</string>
+    <string name="chat_empty_body">Ask your nurse about your care, medicines or anything that worries you.</string>
+    <string name="chat_no_care_team_title">No nurse assigned yet</string>
+    <string name="chat_no_care_team_body">Chat opens once a nurse is looking after you.</string>
+    <string name="chat_load_failed">Couldn\'t load your messages.</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_sending">Sending…</string>
+    <string name="chat_not_sent">Not sent. Tap to retry</string>
+    <string name="chat_today">Today</string>
+    <string name="chat_yesterday">Yesterday</string>
+    <string name="ff_chat">Chat</string>
+</resources>

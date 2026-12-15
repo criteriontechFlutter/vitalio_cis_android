@@ -98,7 +98,9 @@ object MedicineReminderScheduler {
         }
         if (results.none { it is DomainResult.Success }) {
             Log.w(TAG, "sync: could not fetch schedule, keeping existing alarms")
-            scheduleDailyResync(context)
+            // Device-only reminders need no server: bring them up to date anyway
+            settings.doses = withLocalDoses(context, settings.doses.filterNot { it.isLocal })
+            reschedule(context)
             return false
         }
 
@@ -113,16 +115,50 @@ object MedicineReminderScheduler {
 
         val now = System.currentTimeMillis()
         val pendingLocally = settings.takenLocally
-        settings.doses = items
+        val serverDoses = items
             .filter { !it.isActuallyTaken() && !it.isSkipped }
             .map { ReminderDose.from(it) }
             .filter { it.key !in pendingLocally }
             .filter { (it.scheduledMillis() ?: 0L) > now - STALE_AFTER_MS }
-            .distinctBy { it.key }
-            .sortedBy { it.scheduledDateTime }
+        settings.doses = withLocalDoses(context, serverDoses)
 
         reschedule(context)
         true
+    }
+
+    /**
+     * Re-arms alarms after a device-only reminder was added, changed or removed. No network:
+     * the server's doses already saved are kept as they are.
+     */
+    fun refreshLocalReminders(context: Context) {
+        val app = context.applicationContext
+        scope.launch {
+            syncLock.withLock {
+                val settings = ReminderSettings(app)
+                settings.doses = withLocalDoses(app, settings.doses.filterNot { it.isLocal })
+                reschedule(app)
+            }
+        }
+    }
+
+    /**
+     * [serverDoses] plus today's and tomorrow's doses of the device-only reminders, minus those
+     * already taken or long past, soonest first. Also forgets "taken" marks of old local doses.
+     */
+    private fun withLocalDoses(context: Context, serverDoses: List<ReminderDose>): List<ReminderDose> {
+        val settings = ReminderSettings(context)
+        val yesterday = LocalDate.now().minusDays(1)
+        settings.takenLocally = settings.takenLocally.filterNot { key ->
+            val id = key.substringBefore('|').toIntOrNull() ?: return@filterNot false
+            val day = runCatching { LocalDateTime.parse(key.substringAfter('|')).toLocalDate() }.getOrNull()
+            id <= -ReminderDose.LOCAL_ID_BASE && (day == null || day.isBefore(yesterday))
+        }.toSet()
+        val taken = settings.takenLocally
+        val now = System.currentTimeMillis()
+        val local = LocalMedicineReminders.upcomingDoses(context)
+            .filter { it.key !in taken }
+            .filter { (it.scheduledMillis() ?: 0L) > now - STALE_AFTER_MS }
+        return (serverDoses + local).distinctBy { it.key }.sortedBy { it.scheduledAt() ?: LocalDateTime.MAX }
     }
 
     /** The alarms the cached doses produce with the current settings, soonest first. */

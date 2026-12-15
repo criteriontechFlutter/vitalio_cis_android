@@ -55,6 +55,7 @@ import com.critetiontech.ctvitalio.ui.screens.InteractionInstructionView
 import com.critetiontech.ctvitalio.viewmodel.InteractionCheckerViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.critetiontech.ctvitalio.ui.screens.LabReportsScreen
+import com.critetiontech.ctvitalio.digidoctor.navigation.digiDoctorGraph
 import com.critetiontech.ctvitalio.ui.screens.ManageMedicationsPreview
 import com.critetiontech.ctvitalio.ui.screens.ManageMedicationsScreen
 import com.critetiontech.ctvitalio.ui.screens.MedicalProfileScreen
@@ -178,7 +179,23 @@ class MainActivity : ComponentActivity() {
                                 com.critetiontech.ctvitalio.ui.screens.LegalWebViewScreen(page)
                             }
                             composable(Routes.MANAGEMEDICAIONS) { FeatureGate(AppFeature.MEDICINE) { ManageMedicationsPreview() } }
-                            composable(Routes.ADDMEDICINEREMINDER) { FeatureGate(AppFeature.MEDICINE) { AddMedicineReminderScreen() } }
+                            composable(
+                                Routes.ADDMEDICINEREMINDER_PATTERN,
+                                arguments = listOf(
+                                    navArgument("name") { type = NavType.StringType; defaultValue = "" },
+                                    navArgument("doses") { type = NavType.IntType; defaultValue = 0 },
+                                    navArgument("note") { type = NavType.StringType; defaultValue = "" },
+                                ),
+                            ) { entry ->
+                                val args = entry.arguments
+                                FeatureGate(AppFeature.MEDICINE) {
+                                    AddMedicineReminderScreen(
+                                        prefillName = args?.getString("name").orEmpty(),
+                                        prefillDosesPerDay = args?.getInt("doses") ?: 0,
+                                        prefillNote = args?.getString("note").orEmpty(),
+                                    )
+                                }
+                            }
                             composable(Routes.INTERACTIONCHECKER) { FeatureGate(AppFeature.INTERACTION_CHECKER) { InteractionCheckerScreen(viewModel = interactionViewModel) } }
                             composable(Routes.INTERACTIONINSTRUCTION) { FeatureGate(AppFeature.INTERACTION_CHECKER) { InteractionInstructionView(viewModel = interactionViewModel) } }
                             composable(Routes.DIETCHECKLIST) { FeatureGate(AppFeature.DIET) { DietChecklistScreen() } }
@@ -355,6 +372,8 @@ class MainActivity : ComponentActivity() {
                             composable(Routes.DRAWER) { DrawerScreen() }
                             composable(Routes.PERSONALIFSCREEN) { PersonalInfoScreen() }
                             composable(Routes.LABREPORTS) { FeatureGate(AppFeature.LAB_REPORTS) { LabReportsScreen() } }
+                            // Digi Doctor features (client 1285 only): see digidoctor/
+                            digiDoctorGraph()
                             composable(Routes.FINDDOCTOR) { FeatureGate(AppFeature.APPOINTMENTS) { PreviewFindDoctors() } }
                             composable(Routes.RESEARCHARTICLES) { ResearchArticlesScreen() }
                             composable(Routes.HEALTHCONNECTSYNC) { HealthConnectSyncScreen() }

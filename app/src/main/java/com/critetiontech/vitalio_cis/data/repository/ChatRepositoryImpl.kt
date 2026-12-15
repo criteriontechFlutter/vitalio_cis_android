@@ -1,0 +1,163 @@
+package com.critetiontech.ctvitalio.data.repository
+
+import android.content.Context
+import android.util.Log
+import com.critetiontech.ctvitalio.data.remote.chat.ChatHubClient
+import com.critetiontech.ctvitalio.data.remote.chat.ChatMessageDto
+import com.critetiontech.ctvitalio.data.remote.chat.belongsTo
+import com.critetiontech.ctvitalio.data.remote.chat.isText
+import com.critetiontech.ctvitalio.data.remote.chat.toDomain
+import com.critetiontech.ctvitalio.data.remote.network.ApiClients
+import com.critetiontech.ctvitalio.data.remote.network.ApiHelper
+import com.critetiontech.ctvitalio.domain.model.ChatLiveEvent
+import com.critetiontech.ctvitalio.domain.model.ChatMessage
+import com.critetiontech.ctvitalio.domain.model.ChatPeer
+import com.critetiontech.ctvitalio.domain.model.DomainResult
+import com.critetiontech.ctvitalio.domain.repository.ChatRepository
+import com.critetiontech.ctvitalio.utils.ApiEndPointCorporateModule
+import com.critetiontech.ctvitalio.utils.AppGson
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.retryWhen
+import okhttp3.MultipartBody
+import java.util.UUID
+
+class ChatRepositoryImpl(
+    private val context: Context,
+    private val hub: ChatHubClient,
+) : ChatRepository {
+    private val endpoints = ApiEndPointCorporateModule()
+
+    override suspend fun getHistory(peer: ChatPeer): DomainResult<List<ChatMessage>> = try {
+        val params = mapOf<String, Any>(
+            "sendFrom" to peer.patientId,
+            "sendTo" to peer.peerId,
+            "groupId" to 0,
+        )
+        // Never cached: an old copy would hide the nurse's newest replies.
+        val response = ApiHelper().callApi(context, endpoints.getUserChat, showNoConnectionToast = false) { url ->
+            ApiClients.chat.dynamicGet(url = url, params = params)
+        }
+        val json = response.parseJson()
+        val rows = json?.get("responseValue")?.firstArray()
+        when {
+            response.isSuccessful && json?.status() != 0 && rows != null -> DomainResult.Success(
+                AppGson.fromJson(rows, Array<ChatMessageDto>::class.java)
+                    .filter { it.isText }
+                    .map { it.toDomain(peer, key = keyFor(it), fallbackMillis = null) }
+                    // Served newest first; the chat reads oldest to newest.
+                    .sortedWith(compareBy<ChatMessage>({ it.sentAtMillis ?: 0L }, { it.id }))
+            )
+            // A conversation that hasn't started yet.
+            response.isSuccessful && json?.get("responseValue")?.isJsonNull != false -> DomainResult.Success(emptyList())
+            json.isNoRecord() -> DomainResult.Success(emptyList())
+            else -> DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        DomainResult.Error(e)
+    }
+
+    override suspend fun sendText(peer: ChatPeer, text: String): DomainResult<ChatMessage> = try {
+        // Field names (typo included) as the deployed ChatService (port 7100) documents them.
+        val fields = linkedMapOf(
+            "SendFrom" to peer.patientId.toString(),
+            "SendFromName" to peer.patientName,
+            "SendTo" to peer.peerId.toString(),
+            "SendToName" to peer.peerName,
+            "Message" to text,
+            "MessageType" to "1",
+            "IsGroupChating" to "false",
+            "GroupId" to "0",
+            "IsContact" to "false",
+            "IsPatient" to "true",
+        )
+        val parts = fields.map { (name, value) -> MultipartBody.Part.createFormData(name, value) }
+        val response = ApiHelper().callApi(context, endpoints.saveUserChat, showNoConnectionToast = false) { url ->
+            ApiClients.chat.dynamicMultipartPost(url = url, parts = parts)
+        }
+        val json = response.parseJson()
+        val saved = json?.get("responseValue")?.takeIf { it.isJsonObject }
+        if (response.isSuccessful && json?.status() != 0) {
+            val dto = saved?.let { AppGson.fromJson(it, ChatMessageDto::class.java) }
+                ?: ChatMessageDto(sendFrom = peer.patientId.toLong(), sendTo = peer.peerId.toLong(), message = text)
+            DomainResult.Success(dto.toDomain(peer, key = keyFor(dto), fallbackMillis = System.currentTimeMillis()))
+        } else {
+            DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        DomainResult.Error(e)
+    }
+
+    override fun liveEvents(peer: ChatPeer): Flow<ChatLiveEvent> =
+        hub.events(clientId = peer.clientId, userId = peer.patientId)
+            .mapNotNull { event ->
+                when (event) {
+                    ChatHubClient.Event.Connected -> ChatLiveEvent.Connected
+                    is ChatHubClient.Event.Received -> event.payload.toLiveMessage(peer)
+                }
+            }
+            .retryWhen { cause, attempt ->
+                if (cause is CancellationException) return@retryWhen false
+                Log.w(TAG, "Chat hub dropped (${cause.message}); retry ${attempt + 1}")
+                emit(ChatLiveEvent.Disconnected)
+                // 2 s, 4 s, 8 s ... capped at 30 s; keeps trying while the chat is open.
+                delay(minOf(2_000L shl attempt.toInt().coerceAtMost(4), 30_000L))
+                true
+            }
+
+    /**
+     * A nurse's message to this patient, or null for anything else: the hub also echoes the
+     * patient's own messages (already shown from SaveUserChat) and broadcasts other patients'
+     * messages to every device of the same client.
+     */
+    private fun JsonElement.toLiveMessage(peer: ChatPeer): ChatLiveEvent? {
+        val value = (takeIf { it.isJsonObject }?.asJsonObject?.get("responseValue") ?: this)
+            .takeIf { it.isJsonObject } ?: return null
+        val dto = runCatching { AppGson.fromJson(value, ChatMessageDto::class.java) }.getOrNull() ?: return null
+        if (!dto.belongsTo(peer) || !dto.isText) return null
+        val message = dto.toDomain(peer, key = keyFor(dto), fallbackMillis = System.currentTimeMillis())
+        return if (message.isMine) null else ChatLiveEvent.NewMessage(message)
+    }
+
+    private fun keyFor(dto: ChatMessageDto): String =
+        dto.id?.takeIf { it > 0 }?.let { "id-$it" } ?: "tmp-${UUID.randomUUID()}"
+
+    private fun retrofit2.Response<okhttp3.ResponseBody>.parseJson(): JsonObject? {
+        val text = (if (isSuccessful) body() else errorBody())?.string()
+        return text?.let { runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull() }
+    }
+
+    /** GetUserChat's rows: a plain array, or the first table of a serialized DataSet. */
+    private fun JsonElement.firstArray(): JsonArray? = when {
+        isJsonArray -> asJsonArray
+        isJsonObject -> asJsonObject.entrySet().firstNotNullOfOrNull { (_, v) -> v.takeIf { it.isJsonArray }?.asJsonArray }
+        else -> null
+    }
+
+    private fun JsonObject.status(): Int? =
+        get("status")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asInt }.getOrNull() }
+
+    private fun JsonObject?.isNoRecord(): Boolean =
+        this?.serverMessage()?.contains("no record", ignoreCase = true) == true
+
+    private fun JsonObject?.serverMessage(): String? {
+        if (this == null) return null
+        val value = get("responseValue")?.takeIf { it.isJsonPrimitive }?.asString
+        val message = get("message")?.takeIf { it.isJsonPrimitive }?.asString
+        return listOf(value, message).firstOrNull { !it.isNullOrBlank() && !it.equals("failure", ignoreCase = true) }
+    }
+
+    private companion object {
+        const val TAG = "ChatRepository"
+    }
+}

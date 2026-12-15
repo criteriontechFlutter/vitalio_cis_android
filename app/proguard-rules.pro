@@ -63,3 +63,9 @@
 -keep class kotlin.Metadata { *; }
 -keep class kotlin.metadata.** { *; }
 -dontwarn kotlin.metadata.**
+
+# SignalR (care-team chat): its hub protocol builds and reads messages with Gson reflection, and it
+# logs through slf4j with no binding on Android.
+-keep class com.microsoft.signalr.** { *; }
+-dontwarn com.microsoft.signalr.**
+-dontwarn org.slf4j.**

@@ -210,6 +210,41 @@ class AddMedicineReminderViewModel : ViewModel() {
         }
     }
 
+    // ── Pre-fill ──────────────────────────────────────────────────────────────
+    private var prefilled = false
+
+    /**
+     * Fills the form from a prescription line, once per screen: [name] goes into the search (the
+     * patient still picks the match, since saving needs its medicine id), [dosesPerDay] > 0 sets
+     * "Every day" with that many time slots, and [note] becomes the instructions.
+     */
+    fun prefill(name: String, dosesPerDay: Int, note: String) {
+        if (prefilled) return
+        prefilled = true
+        onMedicineNameChange(name.trim())
+        if (note.isNotBlank()) instructions = note
+        if (dosesPerDay > 0) {
+            frequency = "Every day"
+            timeSlots = defaultSlotHours(dosesPerDay).mapIndexed { i, hour ->
+                val time = java.util.Calendar.getInstance().apply {
+                    set(java.util.Calendar.HOUR_OF_DAY, hour)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                }.time
+                TimeSlot(id = System.currentTimeMillis() + i, time = time, isSelected = true)
+            }
+        }
+    }
+
+    /** Usual times for 1–4 doses a day; more doses are spread from 6 AM to 10 PM. */
+    private fun defaultSlotHours(doses: Int): List<Int> = when (doses) {
+        1 -> listOf(9)
+        2 -> listOf(9, 21)
+        3 -> listOf(8, 14, 20)
+        4 -> listOf(8, 12, 16, 20)
+        else -> List(doses) { 6 + it * 16 / (doses - 1) }
+    }
+
     fun resetFields() {
         medicineName = ""
         selectedMedicine = null

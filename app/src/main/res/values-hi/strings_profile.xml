@@ -24,6 +24,12 @@
     <string name="profile_cd_hide_details">विवरण छिपाएं</string>
     <string name="profile_cd_more_options">और विकल्प</string>
     <string name="profile_cd_profile_photo">प्रोफ़ाइल</string>
+    <string name="profile_switch_member">सदस्य बदलें</string>
+    <string name="profile_switch_member_subtitle">चुनें कि किसके हेल्थ रिकॉर्ड खोलने हैं।</string>
+    <string name="profile_member_current">मौजूदा सदस्य</string>
+    <string name="profile_switch_confirm_title">%1$s पर स्विच करें?</string>
+    <string name="profile_switch_confirm_message">ऐप %1$s के हेल्थ रिकॉर्ड के साथ फिर से खुलेगा।</string>
+    <string name="profile_switch_confirm">स्विच करें</string>
     <string name="profile_cd_remove_item">%1$s हटाएं</string>
     <string name="profile_cd_show_details">विवरण दिखाएं</string>
     <string name="profile_check_connection">अपना इंटरनेट कनेक्शन जांचें और फिर से कोशिश करें।</string>

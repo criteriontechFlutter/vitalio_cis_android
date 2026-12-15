@@ -1,6 +1,7 @@
 package com.critetiontech.ctvitalio.domain.usecase
 
 import com.critetiontech.ctvitalio.domain.model.DomainResult
+import com.critetiontech.ctvitalio.domain.model.LoginPatient
 import com.critetiontech.ctvitalio.domain.repository.AllergyRepository
 import com.critetiontech.ctvitalio.domain.repository.AuthRepository
 import com.critetiontech.ctvitalio.domain.repository.VitalRepository
@@ -14,6 +15,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
 
+
+private val TEST_LOGIN_PATIENT = LoginPatient(uhid = "UHID001", name = "Test Patient")
+
 /**
  * Unit tests for Use Cases using manual Fake repositories (no Mockito needed).
  */
@@ -24,10 +28,10 @@ class UseCaseTest {
     // ─────────────────────────────────────────────────────────────────
 
     private class FakeAuthRepository(
-        private val sendOtpResult: DomainResult<Boolean> = DomainResult.Success(true),
+        private val sendOtpResult: DomainResult<List<LoginPatient>> = DomainResult.Success(listOf(TEST_LOGIN_PATIENT)),
         private val verifyOtpResult: DomainResult<Patient> = DomainResult.Success(fakePatient())
     ) : AuthRepository {
-        override suspend fun sendOtp(mobile: String): DomainResult<Boolean> = sendOtpResult
+        override suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>> = sendOtpResult
         override suspend fun verifyOtp(uhid: String, otp: String, deviceToken: String): DomainResult<Patient> = verifyOtpResult
     }
 
@@ -55,20 +59,20 @@ class UseCaseTest {
 
     @Test
     fun `SendOtpUseCase returns Success true when OTP sent`() = runTest {
-        val repo = FakeAuthRepository(sendOtpResult = DomainResult.Success(true))
+        val repo = FakeAuthRepository(sendOtpResult = DomainResult.Success(listOf(TEST_LOGIN_PATIENT)))
         val useCase = SendOtpUseCase(repo)
         val result = useCase("9876543210")
         assertTrue(result is DomainResult.Success)
-        assertTrue((result as DomainResult.Success).data)
+        assertEquals(listOf(TEST_LOGIN_PATIENT), (result as DomainResult.Success).data)
     }
 
     @Test
     fun `SendOtpUseCase returns Success false when number not registered`() = runTest {
-        val repo = FakeAuthRepository(sendOtpResult = DomainResult.Success(false))
+        val repo = FakeAuthRepository(sendOtpResult = DomainResult.Success(emptyList()))
         val useCase = SendOtpUseCase(repo)
         val result = useCase("0000000000")
         assertTrue(result is DomainResult.Success)
-        assertFalse((result as DomainResult.Success).data)
+        assertTrue((result as DomainResult.Success).data.isEmpty())
     }
 
     @Test
@@ -84,9 +88,9 @@ class UseCaseTest {
     fun `SendOtpUseCase delegates to repository with correct mobile`() = runTest {
         var capturedMobile = ""
         val repo = object : AuthRepository {
-            override suspend fun sendOtp(mobile: String): DomainResult<Boolean> {
+            override suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>> {
                 capturedMobile = mobile
-                return DomainResult.Success(true)
+                return DomainResult.Success(listOf(TEST_LOGIN_PATIENT))
             }
             override suspend fun verifyOtp(uhid: String, otp: String, deviceToken: String): DomainResult<Patient> =
                 DomainResult.Error(Exception())
@@ -123,7 +127,7 @@ class UseCaseTest {
     fun `VerifyOtpUseCase passes all params to repository`() = runTest {
         var capturedUhid = ""; var capturedOtp = ""; var capturedToken = ""
         val repo = object : AuthRepository {
-            override suspend fun sendOtp(mobile: String): DomainResult<Boolean> = DomainResult.Error(Exception())
+            override suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>> = DomainResult.Error(Exception())
             override suspend fun verifyOtp(uhid: String, otp: String, deviceToken: String): DomainResult<Patient> {
                 capturedUhid = uhid; capturedOtp = otp; capturedToken = deviceToken
                 return DomainResult.Success(fakePatient())

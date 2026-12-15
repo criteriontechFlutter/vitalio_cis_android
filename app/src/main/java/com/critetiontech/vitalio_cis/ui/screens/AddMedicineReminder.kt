@@ -66,9 +66,19 @@ private val Teal500 = Color(0xFF3DBFA8)
 private val Green500 = Color(0xFF4ECB8D)
 
 @Composable
-fun AddMedicineReminderScreen(viewModel: AddMedicineReminderViewModel = viewModel()) {
+fun AddMedicineReminderScreen(
+    viewModel: AddMedicineReminderViewModel = viewModel(),
+    prefillName: String = "",
+    prefillDosesPerDay: Int = 0,
+    prefillNote: String = "",
+) {
     val navController = LocalNavController.current
     val colors = LocalMyColorScheme.current
+
+    // Opened from a doctor's prescription: start the search with that medicine
+    LaunchedEffect(Unit) {
+        if (prefillName.isNotBlank()) viewModel.prefill(prefillName, prefillDosesPerDay, prefillNote)
+    }
     val isInserting by viewModel.isInserting.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val insertSuccess by viewModel.insertSuccess.collectAsStateWithLifecycle()

@@ -8,6 +8,8 @@
          Remove each entry as soon as its server moves to HTTPS. -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">52.172.134.222</domain>
+        <!-- Digi Doctor HIS (investigations, client 1285): its HTTPS certificate is invalid -->
+        <domain includeSubdomains="false">hisapi.digidoctor.in</domain>
         <domain includeSubdomains="false">food.shopright.ai</domain>
         <domain includeSubdomains="false">182.156.200.178</domain>
         <domain includeSubdomains="false">172.16.61.15</domain>

@@ -159,6 +159,9 @@ dependencies {
     // OkHttp Logging
     implementation(libs.logging.interceptor)
 
+    // SignalR: live chat messages from the care team (ChatService's ChatHubService)
+    implementation("com.microsoft.signalr:signalr:11.0.1")
+
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
 

@@ -52,6 +52,8 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RateReview
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SwapHoriz
+import com.critetiontech.ctvitalio.domain.model.toLoginPatient
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Watch
@@ -575,6 +577,11 @@ fun ProfileCard(
 
     var showSheet by rememberSaveable { mutableStateOf(false) }
 
+    // Other patients on the same mobile number, saved at login
+    val members = remember(patientRevision) { com.critetiontech.ctvitalio.utils.MemberSwitch.members(context) }
+    var showMemberSheet by remember { mutableStateOf(false) }
+    var switchTarget by remember { mutableStateOf<com.critetiontech.ctvitalio.utils.Patient?>(null) }
+
     // ── Photo change: uploads as soon as a picture is picked, other fields as saved ──
     val uploading by photoViewModel.photoUploading.collectAsState()
     val photoResult by photoViewModel.photoResult.collectAsState()
@@ -703,6 +710,63 @@ fun ProfileCard(
             mobileDisplay,
             style = AppTextStyles.style14GCN(),
             modifier = Modifier.padding(top = 4.dp)
+        )
+
+        if (members.size > 1) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(colors.primaryBlueColor.copy(alpha = 0.10f))
+                    .clickable { showMemberSheet = true }
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Icon(
+                    Icons.Rounded.SwapHoriz,
+                    contentDescription = null,
+                    tint = colors.primaryBlueColor,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    stringResource(R.string.profile_switch_member),
+                    color = colors.primaryBlueColor,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+    }
+
+    if (showMemberSheet) {
+        com.critetiontech.ctvitalio.ui.components.MemberPickerSheet(
+            members = members.map { it.toLoginPatient() },
+            title = stringResource(R.string.profile_switch_member),
+            subtitle = stringResource(R.string.profile_switch_member_subtitle),
+            currentUhid = patient?.uhId,
+            onSelect = { picked ->
+                showMemberSheet = false
+                switchTarget = members.firstOrNull { it.uhId == picked.uhid }
+            },
+            onDismiss = { showMemberSheet = false },
+        )
+    }
+
+    switchTarget?.let { target ->
+        val targetName = listOfNotNull(target.firstName, target.lastName?.takeIf { it.isNotBlank() })
+            .joinToString(" ").ifBlank { target.uhId }
+        com.critetiontech.ctvitalio.ui.components.AppDialog(
+            title = stringResource(R.string.profile_switch_confirm_title, targetName),
+            message = stringResource(R.string.profile_switch_confirm_message, targetName),
+            icon = Icons.Rounded.SwapHoriz,
+            confirmText = stringResource(R.string.profile_switch_confirm),
+            dismissText = stringResource(R.string.profile_cancel),
+            onDismiss = { switchTarget = null },
+            onConfirm = {
+                switchTarget = null
+                com.critetiontech.ctvitalio.utils.MemberSwitch.switchTo(context, target)
+            },
         )
     }
 

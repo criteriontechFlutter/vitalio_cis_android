@@ -5,8 +5,11 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import com.critetiontech.ctvitalio.BuildConfig
 import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.di.AppDependencies
+import com.critetiontech.ctvitalio.digidoctor.DigiDoctorConfig
 import com.critetiontech.ctvitalio.utils.Patient
 import com.google.firebase.remoteconfig.ConfigUpdate
 import com.google.firebase.remoteconfig.ConfigUpdateListener
@@ -36,6 +39,7 @@ enum class AppFeature(val key: String, @StringRes val label: Int, @StringRes val
     VOICE_ASSISTANT("cis_feature_voice_assistant", R.string.ff_voice_assistant, R.string.ff_group_home),
     ACTIVITY("cis_feature_activity", R.string.ff_activity, R.string.ff_group_tabs),
     SMART_RING("cis_feature_smart_ring", R.string.ff_smart_ring, R.string.ff_group_tabs),
+    CHAT("cis_feature_chat", R.string.ff_chat, R.string.ff_group_tabs),
     ALLERGIES("cis_feature_allergies", R.string.ff_allergies, R.string.ff_group_profile),
     EMERGENCY_CONTACTS("cis_feature_emergency_contacts", R.string.ff_emergency_contacts, R.string.ff_group_profile),
     FAMILY_HEALTH_HISTORY("cis_feature_family_health_history", R.string.ff_family_health_history, R.string.ff_group_profile),
@@ -58,7 +62,9 @@ object FeatureFlags {
     private val _enabled = MutableStateFlow(AppFeature.entries.associateWith { true })
     val enabled: StateFlow<Map<AppFeature, Boolean>> = _enabled.asStateFlow()
 
-    fun isEnabled(feature: AppFeature): Boolean = _enabled.value[feature] ?: true
+    fun isEnabled(feature: AppFeature): Boolean =
+        (_enabled.value[feature] ?: true) &&
+            feature !in DigiDoctorConfig.hiddenFeatures(AppDependencies.prefs.getPatient())
 
     fun init() {
         val rc = FirebaseRemoteConfig.getInstance()
@@ -90,9 +96,22 @@ object FeatureFlags {
     }
 }
 
-/** Live feature switches for Compose; recomposes when an admin flips one. */
+/**
+ * Live feature switches for the signed-in patient; recomposes when an admin flips one.
+ * Modules the patient's client never gets (see [DigiDoctorConfig.hiddenFeatures]) read as off.
+ */
 @Composable
 fun rememberFeatureFlags(): Map<AppFeature, Boolean> {
+    val flags = rememberGlobalFeatureFlags()
+    val hidden = remember { DigiDoctorConfig.hiddenFeatures(AppDependencies.prefs.getPatient()) }
+    return remember(flags, hidden) {
+        if (hidden.isEmpty()) flags else flags.mapValues { (feature, on) -> on && feature !in hidden }
+    }
+}
+
+/** The Remote Config switches as set for everyone, without per-client overrides (admin page). */
+@Composable
+fun rememberGlobalFeatureFlags(): Map<AppFeature, Boolean> {
     val flags by FeatureFlags.enabled.collectAsState()
     return flags
 }

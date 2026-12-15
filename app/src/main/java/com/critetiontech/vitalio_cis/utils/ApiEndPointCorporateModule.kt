@@ -86,4 +86,10 @@ class ApiEndPointCorporateModule {
     val consultationJoin = "api/consultation/join"
     val consultationDecline = "api/consultation/decline"
     val consultationEnd = "api/consultation/end"
+
+    // Care-team chat (ApiClients.chat). Routes sit at the server root, no "api/" prefix.
+    val saveUserChat = "SaveUserChat"
+    val getUserChat = "GetUserChat"
+    /** SignalR hub path, appended to ApiConfig.MODULE_7100. */
+    val chatHub = "ChatHubService"
 }

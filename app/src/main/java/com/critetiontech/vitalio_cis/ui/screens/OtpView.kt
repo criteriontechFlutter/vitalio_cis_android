@@ -68,6 +68,7 @@ import com.critetiontech.myapplication.utils.LocalNavController
 import com.critetiontech.ctvitalio.viewmodel.OTPViewModel
 import kotlinx.coroutines.delay
 import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.ui.components.MemberPickerSheet
 @Composable
 fun OtpScreen(mobile: String = "", viewModel: OTPViewModel = viewModel()) {
     val navController = LocalNavController.current
@@ -79,6 +80,19 @@ fun OtpScreen(mobile: String = "", viewModel: OTPViewModel = viewModel()) {
     var timerSeconds by remember { mutableIntStateOf(30) }
     val isVerifying by viewModel.loading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    val patients by viewModel.patients.collectAsState()
+    val pendingOtp by viewModel.pendingOtp.collectAsState()
+    val isResending by viewModel.resending.collectAsState()
+
+    if (pendingOtp != null && patients.size > 1) {
+        MemberPickerSheet(
+            members = patients,
+            title = stringResource(R.string.auth_otp_pick_patient_title),
+            subtitle = stringResource(R.string.auth_otp_pick_patient_subtitle, patients.size),
+            onSelect = viewModel::onPatientSelected,
+            onDismiss = viewModel::dismissPatientPicker,
+        )
+    }
 
     // Digit boxes breathe while the OTP is being verified
     val verifyPulse by rememberInfiniteTransition(label = "verifyPulse").animateFloat(
@@ -155,7 +169,7 @@ fun OtpScreen(mobile: String = "", viewModel: OTPViewModel = viewModel()) {
 
     LaunchedEffect(otpValue) {
         if (otpValue.length == 6) {
-            viewModel.verifyOtp(uhid = mobile, otp = otpValue)
+            viewModel.submit(mobile, otpValue)
         }
     }
 
@@ -250,7 +264,7 @@ fun OtpScreen(mobile: String = "", viewModel: OTPViewModel = viewModel()) {
                         keyboardActions = KeyboardActions(
                             onDone = {
                                 if (otpValue.length == 6) {
-                                    viewModel.verifyOtp(uhid = mobile, otp = otpValue)
+                                    viewModel.submit(mobile, otpValue)
                                 }
                             }
                         )
@@ -301,7 +315,7 @@ fun OtpScreen(mobile: String = "", viewModel: OTPViewModel = viewModel()) {
 
                     HapticButton(
                         onClick = {
-                            viewModel.verifyOtp(uhid = mobile, otp = otpValue)
+                            viewModel.submit(mobile, otpValue)
                         },
                         enabled = otpValue.length == 6 && !isVerifying,
                         modifier = Modifier
@@ -349,11 +363,18 @@ fun OtpScreen(mobile: String = "", viewModel: OTPViewModel = viewModel()) {
                         )
                     } else {
                         Text(
-                            text = stringResource(R.string.auth_otp_resend),
+                            text = stringResource(if (isResending) R.string.auth_login_sending_otp else R.string.auth_otp_resend),
                             fontSize = 14.sp,
                             color = Color(0xFF1E63D5),
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clickable { resendTrigger++ }
+                            modifier = Modifier.clickable(enabled = !isResending && !isVerifying) {
+                                viewModel.resendOtp(mobile) { sent ->
+                                    if (sent) {
+                                        otpValue = ""
+                                        resendTrigger++
+                                    }
+                                }
+                            }
                         )
                     }
 
