@@ -39,6 +39,7 @@ class ChatRepositoryImpl(
             "sendFrom" to peer.patientId,
             "sendTo" to peer.peerId,
             "groupId" to 0,
+            "pConversionType" to "",
         )
         // Never cached: an old copy would hide the nurse's newest replies.
         val response = ApiHelper().callApi(context, endpoints.getUserChat, showNoConnectionToast = false) { url ->
@@ -78,6 +79,7 @@ class ChatRepositoryImpl(
             "GroupId" to "0",
             "IsContact" to "false",
             "IsPatient" to "true",
+            "pConversionType" to "",
         )
         val parts = fields.map { (name, value) -> MultipartBody.Part.createFormData(name, value) }
         val response = ApiHelper().callApi(context, endpoints.saveUserChat, showNoConnectionToast = false) { url ->
