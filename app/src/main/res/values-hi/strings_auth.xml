@@ -32,6 +32,7 @@
     <string name="auth_login_privacy_link">प्राइवेसी पॉलिसी</string>
     <string name="auth_legal_terms_title">उपयोग की शर्तें</string>
     <string name="auth_legal_privacy_title">प्राइवेसी पॉलिसी</string>
+    <string name="auth_login_error_use_mobile">कृपया अपने रजिस्टर्ड मोबाइल नंबर से लॉगिन करें</string>
     <string name="auth_login_error_not_registered">आप अभी किसी भी क्लिनिक में रजिस्टर्ड नहीं हैं</string>
 
     <!-- OTP -->

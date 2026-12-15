@@ -27,7 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,7 +61,11 @@ import com.critetiontech.ctvitalio.ui.feedback.bounceClick
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 import com.critetiontech.ctvitalio.utils.PrefsManager
 import com.critetiontech.myapplication.utils.LocalNavController
+import android.widget.Toast
+import com.critetiontech.ctvitalio.reminder.AlarmSetup
+import com.critetiontech.ctvitalio.reminder.LocalMedicineReminders
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /** One visit's prescription: vitals, medicines, the doctor's notes and diet advice. */
@@ -80,6 +86,9 @@ fun PrescriptionDetailScreen(
     val adult = remember { isAdult(PrefsManager(context).getPatient()?.dob) }
     LaunchedEffect(visitId) { viewModel.load(visitId) }
     val state by viewModel.details.collectAsState()
+    // HIS medicines aren't in Vitalio's medicine master, so their reminders are kept on the device
+    var reminderFor by remember { mutableStateOf<Medicine?>(null) }
+    var reminders by remember { mutableStateOf(LocalMedicineReminders.all(context)) }
 
     CommonAppBar(title = stringResource(R.string.dd_rx_detail_title)) {
         Box(Modifier.fillMaxSize().background(colors.dashboardBackgroundColor)) {
@@ -95,9 +104,10 @@ fun PrescriptionDetailScreen(
                     if (details.medicines.isNotEmpty()) item {
                         MedicinesCard(
                             details.medicines,
-                            onAddReminder = if (canRemind) {
-                                { med -> navController.navigate(Routes.addMedicineReminder(med.name, med.dosesPerDay, med.reminderNote())) }
-                            } else null,
+                            onAddReminder = if (canRemind) { med -> reminderFor = med } else null,
+                            reminderTimes = { med ->
+                                reminders.firstOrNull { it.id == med.name.trim().lowercase() }?.localTimes().orEmpty()
+                            },
                         )
                     }
                     if (details.notes.isNotEmpty()) item { NotesCard(details.notes) }
@@ -106,13 +116,26 @@ fun PrescriptionDetailScreen(
             }
         }
     }
-}
 
-/** Reminder instructions from the doctor's line, e.g. "Tablet · 650 mg · BD · for 5 days · after food". */
-private fun Medicine.reminderNote(): String =
-    listOf(form, frequency, duration.takeIf { it.isNotBlank() }?.let { "for $it" }.orEmpty(), remark)
-        .filter { it.isNotBlank() }
-        .joinToString(" · ")
+    reminderFor?.let { med ->
+        RxReminderSheet(
+            medicine = med,
+            onDismiss = { reminderFor = null },
+            onDone = { saved ->
+                reminderFor = null
+                reminders = LocalMedicineReminders.all(context)
+                if (saved && !AlarmSetup.isComplete(context)) {
+                    // Without notifications / exact alarms it would never ring: send them to the setup screen
+                    Toast.makeText(context, context.getString(R.string.dd_rem_saved_setup), Toast.LENGTH_LONG).show()
+                    navController.navigate(Routes.MEDICINE_REMINDER_SETTINGS)
+                } else {
+                    val msg = if (saved) R.string.dd_rem_saved else R.string.dd_rem_removed
+                    Toast.makeText(context, context.getString(msg), Toast.LENGTH_SHORT).show()
+                }
+            },
+        )
+    }
+}
 
 private fun PrescriptionDetails.isEmpty() =
     vitals.isEmpty() && notes.isEmpty() && medicines.isEmpty() && diet == null
@@ -214,7 +237,12 @@ private fun VitalTile(vital: VitalReading, adult: Boolean, modifier: Modifier) {
 }
 
 @Composable
-private fun MedicinesCard(medicines: List<Medicine>, onAddReminder: ((Medicine) -> Unit)?) {
+private fun MedicinesCard(
+    medicines: List<Medicine>,
+    onAddReminder: ((Medicine) -> Unit)?,
+    /** The device-only reminder's times for a medicine; empty when it has none. */
+    reminderTimes: (Medicine) -> List<LocalTime>,
+) {
     val colors = LocalMyColorScheme.current
     InvestigationCard {
         SectionTitle(stringResource(R.string.dd_rx_medicines))
@@ -253,6 +281,7 @@ private fun MedicinesCard(medicines: List<Medicine>, onAddReminder: ((Medicine) 
                         Text(med.remark, color = colors.textGreyColor, fontSize = 13.sp)
                     }
                     if (onAddReminder != null) {
+                        val times = reminderTimes(med)
                         Spacer(Modifier.height(10.dp))
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -270,7 +299,11 @@ private fun MedicinesCard(medicines: List<Medicine>, onAddReminder: ((Medicine) 
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                stringResource(R.string.dd_rx_add_reminder),
+                                if (times.isEmpty()) stringResource(R.string.dd_rx_add_reminder)
+                                else stringResource(
+                                    R.string.dd_rem_set_at,
+                                    times.joinToString(", ") { it.format(DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.getDefault())) },
+                                ),
                                 color = colors.primaryBlueColor,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,

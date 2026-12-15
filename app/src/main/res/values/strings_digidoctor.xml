@@ -69,4 +69,24 @@
     <string name="dd_rx_diet_recommended">Recommended</string>
     <string name="dd_rx_diet_avoid">Avoid</string>
     <string name="dd_rx_diet_other">Other advice</string>
+    <!-- Device-only reminder for a prescribed medicine -->
+    <string name="dd_rem_title">Medicine reminder</string>
+    <string name="dd_rem_times">Remind me at</string>
+    <string name="dd_rem_add_time">Add time</string>
+    <string name="dd_rem_remove_time">Remove time</string>
+    <string name="dd_rem_ongoing">Keep reminding</string>
+    <string name="dd_rem_ongoing_hint">Until you turn it off</string>
+    <string name="dd_rem_days">For</string>
+    <plurals name="dd_rem_day_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="dd_rem_until">Last reminder on %1$s</string>
+    <string name="dd_rem_device_only">This reminder is saved on this phone only.</string>
+    <string name="dd_rem_save">Save reminder</string>
+    <string name="dd_rem_delete">Remove reminder</string>
+    <string name="dd_rem_saved">Reminder set</string>
+    <string name="dd_rem_removed">Reminder removed</string>
+    <string name="dd_rem_saved_setup">Reminder set. Allow these so it can ring on time.</string>
+    <string name="dd_rem_set_at">Reminder · %1$s</string>
 </resources>

@@ -57,6 +57,11 @@ object IntakeRecorder {
         if (dose.isTest) return Outcome.Recorded
         val app = context.applicationContext
         rememberTaken(app, dose)
+        // Device-only reminder: the server has no such dose, so taken is recorded here only
+        if (dose.isLocal) {
+            MedicineIntakeEvents.notifyChanged()
+            return Outcome.Recorded
+        }
 
         val confirmed = withTimeoutOrNull(CALL_TIMEOUT_MS) { sendAndVerify(dose) } == true
         return if (confirmed) {

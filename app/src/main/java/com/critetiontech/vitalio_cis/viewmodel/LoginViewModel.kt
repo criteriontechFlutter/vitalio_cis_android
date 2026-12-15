@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.critetiontech.ctvitalio.di.AppDependencies
+import com.critetiontech.ctvitalio.digidoctor.DigiDoctorConfig
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +43,9 @@ class LoginViewModel : ViewModel() {
             _errorMessage.value = null
             when (val result = sendOtpUseCase(mobile)) {
                 is DomainResult.Success -> {
-                    if (result.data.isNotEmpty()) {
+                    if (DigiDoctorConfig.blocksUhidLogin(mobile, result.data)) {
+                        _errorMessage.value = MyApplication.appContext.getString(R.string.auth_login_error_use_mobile)
+                    } else if (result.data.isNotEmpty()) {
                         LoginSession.patients = result.data
                         _navigationEvent.emit("otp/$mobile")
                     } else _errorMessage.value = MyApplication.appContext.getString(R.string.auth_login_error_not_registered)

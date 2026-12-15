@@ -63,8 +63,12 @@ internal object PrescriptionMapper {
             form = listOf(meaningful(dto.dosageForm), strength).filter { it.isNotEmpty() }.joinToString(" · "),
             frequency = meaningful(dto.doseFrequency),
             dosesPerDay = dosesPerDay(dto.doseFrequency),
-            duration = meaningful(dto.duration).takeUnless { it.substringBefore(' ').toDoubleOrNull() == 0.0 }.orEmpty(),
+            // The HIS sometimes holds a clock time here ("7:54 am"): not a duration, so not shown
+            duration = meaningful(dto.duration)
+                .takeUnless { it.substringBefore(' ').toDoubleOrNull() == 0.0 || CLOCK_TIME.containsMatchIn(it) }.orEmpty(),
             remark = meaningful(dto.remark),
+            // Some doctors write the course into the frequency instead: "TDS FOR 7 DAYS"
+            durationDays = durationDays(dto.duration) ?: durationDays(dto.doseFrequency),
         )
     }
 
@@ -75,13 +79,38 @@ internal object PrescriptionMapper {
         if ('-' in f && f.split('-').all { p -> p.isNotEmpty() && p.all(Char::isDigit) }) {
             return f.split('-').count { it.toInt() > 0 }
         }
-        return when (f) {
+        fun code(c: String) = when (c) {
             "OD", "QD", "HS", "ONCEADAY", "ONCEDAILY", "DAILY" -> 1
             "BD", "BID", "TWICEADAY", "TWICEDAILY" -> 2
             "TDS", "TID", "THRICEADAY" -> 3
             "QID", "QDS" -> 4
             else -> 0
         }
+        // Whole text first, then its first word, for lines like "TDS FOR 7 DAYS"
+        return code(f).takeIf { it > 0 }
+            ?: code(raw.orEmpty().trim().uppercase().substringBefore(' ').filter { it.isLetterOrDigit() })
+    }
+
+    private val CLOCK_TIME = Regex("""\d{1,2}:\d{2}""")
+    private val COURSE = Regex("""(\d+(?:\.\d+)?)\s*(days?|d|weeks?|wks?|w|months?|mon|m|years?|yrs?|y)\b""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Days in a course such as "5 Days", "2 Weeks", "for 1 month" or a bare "5"; null when the
+     * text holds none, or holds a clock time ("7:54 am") rather than a duration.
+     */
+    fun durationDays(raw: String?): Int? {
+        val text = raw?.trim().orEmpty()
+        if (text.isEmpty() || CLOCK_TIME.containsMatchIn(text)) return null
+        text.toDoubleOrNull()?.let { n -> return n.takeIf { it > 0 }?.let { it.toInt().coerceIn(1, 365) } }
+        val match = COURSE.find(text) ?: return null
+        val n = match.groupValues[1].toDoubleOrNull()?.takeIf { it > 0 } ?: return null
+        val perUnit = when (match.groupValues[2].lowercase().first()) {
+            'w' -> 7
+            'm' -> 30
+            'y' -> 365
+            else -> 1
+        }
+        return (n * perUnit).toInt().coerceIn(1, 365)
     }
 
     /** A reading the doctor actually entered: blank and "0" mean not taken. */

@@ -66,6 +66,8 @@ data class Medicine(
     val dosesPerDay: Int,
     val duration: String,
     val remark: String,
+    /** The course in days, from the duration or the frequency ("TDS FOR 7 DAYS"); null when not given. */
+    val durationDays: Int? = null,
 )
 
 data class DietAdvice(val recommended: String, val avoid: String, val other: String)

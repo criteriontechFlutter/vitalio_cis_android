@@ -38,4 +38,24 @@
     <string name="dd_inv_images_title">रेडियोलॉजी इमेज</string>
     <string name="dd_inv_image_link">इमेज सेट %1$d</string>
     <string name="dd_inv_no_app">यह लिंक खोलने के लिए कोई ऐप नहीं मिला</string>
+    <!-- Device-only reminder for a prescribed medicine -->
+    <string name="dd_rem_title">दवा रिमाइंडर</string>
+    <string name="dd_rem_times">इस समय याद दिलाएं</string>
+    <string name="dd_rem_add_time">समय जोड़ें</string>
+    <string name="dd_rem_remove_time">समय हटाएं</string>
+    <string name="dd_rem_ongoing">याद दिलाते रहें</string>
+    <string name="dd_rem_ongoing_hint">जब तक आप बंद न करें</string>
+    <string name="dd_rem_days">कितने दिन</string>
+    <plurals name="dd_rem_day_count">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <string name="dd_rem_until">आखिरी रिमाइंडर %1$s को</string>
+    <string name="dd_rem_device_only">यह रिमाइंडर सिर्फ इसी फोन में सेव होगा।</string>
+    <string name="dd_rem_save">रिमाइंडर सेव करें</string>
+    <string name="dd_rem_delete">रिमाइंडर हटाएं</string>
+    <string name="dd_rem_saved">रिमाइंडर सेट हो गया</string>
+    <string name="dd_rem_removed">रिमाइंडर हटा दिया गया</string>
+    <string name="dd_rem_saved_setup">रिमाइंडर सेट हो गया। समय पर बजने के लिए ये अनुमतियां दें।</string>
+    <string name="dd_rem_set_at">रिमाइंडर · %1$s</string>
 </resources>

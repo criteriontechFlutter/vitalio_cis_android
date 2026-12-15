@@ -32,6 +32,7 @@
     <string name="auth_login_privacy_link">Privacy Policy</string>
     <string name="auth_legal_terms_title">Terms of Use</string>
     <string name="auth_legal_privacy_title">Privacy Policy</string>
+    <string name="auth_login_error_use_mobile">Please log in with your registered mobile number</string>
     <string name="auth_login_error_not_registered">You are not registered in any clinic yet</string>
 
     <!-- OTP -->
