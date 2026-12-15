@@ -1,0 +1,187 @@
+package com.critetiontech.ctvitalio.viewmodel
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.di.AppDependencies
+import com.critetiontech.ctvitalio.domain.model.ChatLiveEvent
+import com.critetiontech.ctvitalio.domain.model.ChatMessage
+import com.critetiontech.ctvitalio.domain.model.ChatMessageStatus
+import com.critetiontech.ctvitalio.domain.model.ChatPeer
+import com.critetiontech.ctvitalio.domain.model.DomainResult
+import com.critetiontech.ctvitalio.ui.feedback.Haptics
+import com.critetiontech.ctvitalio.utils.MyApplication
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+data class ChatUiState(
+    /** Waiting for the dashboard (nurse id) or the first history load. */
+    val loading: Boolean = true,
+    val messages: List<ChatMessage> = emptyList(),
+    /** Set when the dashboard has no active member: there is nobody to chat with yet. */
+    val noCareTeam: Boolean = false,
+    /** The history couldn't be loaded and nothing is shown. */
+    val loadError: String? = null,
+    /** Live updates are connected; false while (re)connecting. */
+    val live: Boolean = false,
+)
+
+class ChatViewModel : ViewModel() {
+
+    private val deps = AppDependencies
+    private val getHistory = deps.getChatHistory()
+    private val sendMessage = deps.sendChatMessage()
+    private val observeChat = deps.observeChat()
+
+    private val _state = MutableStateFlow(ChatUiState())
+    val state: StateFlow<ChatUiState> = _state.asStateFlow()
+
+    private var peer: ChatPeer? = null
+    private var liveJob: Job? = null
+
+    /**
+     * Called with the dashboard's nurse id. Opens the conversation the first time, and again only
+     * if the nurse changes.
+     */
+    fun bind(nurseId: Int?, dashboardLoaded: Boolean) {
+        if (nurseId == null || nurseId <= 0) {
+            if (peer == null) _state.update { it.copy(loading = !dashboardLoaded, noCareTeam = dashboardLoaded) }
+            return
+        }
+        if (peer?.peerId == nurseId) return
+        val patient = deps.prefs.getPatient() ?: run {
+            _state.update {
+                it.copy(loading = false, loadError = MyApplication.appContext.getString(R.string.profile_session_expired_long))
+            }
+            return
+        }
+        val newPeer = ChatPeer(
+            patientId = patient.pid,
+            patientName = listOfNotNull(patient.firstName, patient.lastName).joinToString(" ").trim(),
+            clientId = patient.clientId,
+            peerId = nurseId,
+            peerName = PEER_NAME,
+        )
+        peer = newPeer
+        _state.value = ChatUiState(loading = true)
+        loadHistory(newPeer, showSpinner = true)
+        listen(newPeer)
+    }
+
+    fun retryLoad() {
+        val p = peer ?: return
+        _state.update { it.copy(loadError = null) }
+        loadHistory(p, showSpinner = true)
+    }
+
+    fun send(text: String) {
+        val p = peer ?: return
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return
+        val local = ChatMessage(
+            id = 0,
+            key = "local-${UUID.randomUUID()}",
+            text = trimmed,
+            isMine = true,
+            sentAtMillis = System.currentTimeMillis(),
+            serverDate = null,
+            serverTime = null,
+            status = ChatMessageStatus.SENDING,
+        )
+        _state.update { it.copy(messages = it.messages + local) }
+        deliver(p, local)
+    }
+
+    /** Sends a message that failed again. */
+    fun retry(key: String) {
+        val p = peer ?: return
+        val failed = _state.value.messages.firstOrNull { it.key == key && it.status == ChatMessageStatus.FAILED } ?: return
+        replace(key) { it.copy(status = ChatMessageStatus.SENDING) }
+        deliver(p, failed)
+    }
+
+    private fun deliver(p: ChatPeer, local: ChatMessage) {
+        viewModelScope.launch {
+            when (val r = sendMessage(p, local.text)) {
+                is DomainResult.Success -> {
+                    Haptics.success()
+                    // Keep the local key so the bubble doesn't jump in the list.
+                    replace(local.key) {
+                        r.data.copy(key = local.key, sentAtMillis = r.data.sentAtMillis ?: local.sentAtMillis)
+                    }
+                }
+                is DomainResult.Error -> {
+                    Log.e(TAG, "send failed: ${r.exception.message}")
+                    replace(local.key) { it.copy(status = ChatMessageStatus.FAILED) }
+                }
+            }
+        }
+    }
+
+    private fun loadHistory(p: ChatPeer, showSpinner: Boolean) {
+        viewModelScope.launch {
+            if (showSpinner) _state.update { it.copy(loading = true) }
+            when (val r = getHistory(p)) {
+                is DomainResult.Success -> _state.update { s ->
+                    // Messages still on their way (or failed) aren't on the server yet: keep them at the end.
+                    val unsent = s.messages.filter { it.status != ChatMessageStatus.SENT }
+                    s.copy(loading = false, loadError = null, messages = r.data + unsent)
+                }
+                is DomainResult.Error -> {
+                    Log.e(TAG, "history failed: ${r.exception.message}")
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            // A quiet refresh failing keeps what is already on screen.
+                            loadError = if (it.messages.isEmpty())
+                                MyApplication.appContext.getString(R.string.chat_load_failed) else null,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun listen(p: ChatPeer) {
+        liveJob?.cancel()
+        liveJob = viewModelScope.launch {
+            var connectedBefore = false
+            // The repository reconnects by itself; "live" drops while it does.
+            observeChat(p).collect { event ->
+                when (event) {
+                    ChatLiveEvent.Connected -> {
+                        _state.update { it.copy(live = true) }
+                        // After a drop, fetch whatever arrived while we were away.
+                        if (connectedBefore) loadHistory(p, showSpinner = false)
+                        connectedBefore = true
+                    }
+                    ChatLiveEvent.Disconnected -> _state.update { it.copy(live = false) }
+                    is ChatLiveEvent.NewMessage -> {
+                        _state.update { s ->
+                            if (s.messages.any { it.key == event.message.key }) s
+                            else s.copy(messages = s.messages + event.message)
+                        }
+                    }
+                }
+            }
+        }
+        // Mark not-live whenever the connection is being (re)established.
+        _state.update { it.copy(live = false) }
+    }
+
+    private fun replace(key: String, transform: (ChatMessage) -> ChatMessage) {
+        _state.update { s -> s.copy(messages = s.messages.map { if (it.key == key) transform(it) else it }) }
+    }
+
+    private companion object {
+        const val TAG = "ChatViewModel"
+        /** SendToName for now; the dashboard gives the nurse's id but not their name. */
+        const val PEER_NAME = "Nurse"
+    }
+}
