@@ -5,6 +5,7 @@ import com.critetiontech.ctvitalio.utils.AppGson
 import com.critetiontech.ctvitalio.config.ApiConfig
 
 import com.critetiontech.ctvitalio.network.RetryInterceptor
+import com.critetiontech.ctvitalio.network.ServerReachability
 import com.critetiontech.ctvitalio.utils.MyApplication
 import com.critetiontech.ctvitalio.utils.NetworkUtils
 import com.critetiontech.ctvitalio.BuildConfig
@@ -73,7 +74,8 @@ object RetrofitInstance {
 //            .cache(httpCache)
 //            .addInterceptor(offlineCacheInterceptor)   // offline: serve cache
             .addInterceptor(perRequestTimeoutInterceptor)   // before Retry so every attempt gets it
-            .addInterceptor(RetryInterceptor(maxRetries = 3))
+            .addInterceptor(RetryInterceptor())
+            .addInterceptor(ServerReachability.interceptor) // inside Retry: sees every attempt
             .addInterceptor(loggingInterceptor)
             .addNetworkInterceptor(onlineCacheInterceptor) // online: write cache headers
             .connectTimeout(10, TimeUnit.SECONDS)   // was 60 s — fail fast on no route

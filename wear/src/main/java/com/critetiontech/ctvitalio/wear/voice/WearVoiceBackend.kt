@@ -4,6 +4,7 @@ import android.util.Log
 import com.critetiontech.ctvitalio.voice.ScheduledMedicineRef
 import com.critetiontech.ctvitalio.voice.VoiceBackend
 import com.critetiontech.ctvitalio.voice.VoicePatient
+import com.critetiontech.ctvitalio.sync.WatchSessionContract
 import com.critetiontech.ctvitalio.wear.session.WatchSessionStore
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
@@ -25,8 +26,11 @@ object WearVoiceBackend : VoiceBackend {
 
     private const val TAG = "WearVoiceBackend"
 
-    private const val BASE_4082 = "https://vitaliocis.vitalio.care:4082/"
-    private const val BASE_4096 = "https://vitaliocis.vitalio.care:4096/"
+    /** The phone's server: ids in the synced session only mean something there. */
+    private val host: String
+        get() = (WatchSessionStore.session.value?.apiHost ?: WatchSessionContract.DEFAULT_API_HOST).trimEnd('/')
+    private val BASE_4082 get() = "$host:4082/"
+    private val BASE_4096 get() = "$host:4096/"
 
     private const val FETCH_LAST_VITAL = "api/PatientVital/FetchLastVital"
     private const val ADD_VITAL = "api/PatientVital/AddVital"

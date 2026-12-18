@@ -25,7 +25,7 @@ class AllergyRepositoryImpl @Inject constructor(
 
     override suspend fun fetchAllergies(uhid: String, clientId: Int, typeAllergy: String): DomainResult<List<AllergyItem>> = try {
         val params = mapOf("uhid" to uhid, "clientId" to clientId.toString(), "typeAllergy" to typeAllergy)
-        val json = prefs.getData(key = "${endpoints.fetchAllergies}_$typeAllergy", shouldSave = false) {
+        val json = prefs.getData(key = "${endpoints.fetchAllergies}_$typeAllergy", shouldSave = true) {
             val response = ApiHelper().callApi(context, endpoints.fetchAllergies, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }

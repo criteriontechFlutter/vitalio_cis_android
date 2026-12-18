@@ -110,6 +110,7 @@ fun FluidDataInputScreen(viewModel: IntakeOutputViewModel = viewModel()) {
     val effectiveQuantity = selectedPreset ?: glassQuantity
 
     val manualFoodList by viewModel.manualFoodList.collectAsState()
+    val foodTypesFailed by viewModel.foodTypesFailed.collectAsState()
     val isLoading by viewModel.intakeLoading.collectAsState()
 
     val colors = LocalMyColorScheme.current
@@ -223,7 +224,10 @@ fun FluidDataInputScreen(viewModel: IntakeOutputViewModel = viewModel()) {
 
                 // Grid slides up
                 FluidSection(delayMillis = 240) {
-                    FluidTypeGrid(
+                    if (foodTypesFailed) com.critetiontech.ctvitalio.ui.components.LoadFailedMessage(
+                        title = stringResource(R.string.load_failed_fluid_types),
+                        onRetry = { viewModel.getManualFoodAssignList() },
+                    ) else FluidTypeGrid(
                         items = manualFoodList,
                         selectedFoodId = selectedItem?.foodID,
                         isLoading = isLoading && manualFoodList.isEmpty(),

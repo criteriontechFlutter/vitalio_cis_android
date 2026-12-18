@@ -398,7 +398,11 @@ fun FindDoctorsScreen(
                 }
             },
             empty = {
-                Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) {
+                val loadFailed by viewModel.loadFailed.collectAsState()
+                if (loadFailed && viewModel.searchText.isBlank()) com.critetiontech.ctvitalio.ui.components.LoadFailedMessage(
+                    title = stringResource(R.string.load_failed_doctors),
+                    onRetry = viewModel::retryDoctors,
+                ) else Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) {
                     Text(
                         if (viewModel.searchText.isNotBlank()) stringResource(R.string.consult_no_doctors_match, viewModel.searchText.trim()) else stringResource(R.string.consult_no_doctors_found),
                         color = colors.textGreyColor,

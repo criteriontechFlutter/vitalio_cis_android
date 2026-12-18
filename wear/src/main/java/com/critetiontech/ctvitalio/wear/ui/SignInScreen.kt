@@ -135,6 +135,59 @@ fun SignInOnPhoneScreen() {
     }
 }
 
+/**
+ * Shown when the signed-in patient's client has no voice assistant (Digi Doctor, client 1346).
+ * The watch app is that assistant, so there is nothing to offer here.
+ */
+@Composable
+fun NotAvailableScreen() {
+    val listState = rememberScalingLazyListState()
+    val colors = MaterialTheme.colorScheme
+    ScreenScaffold(scrollState = listState) { contentPadding ->
+        ScalingLazyColumn(
+            state = listState,
+            contentPadding = contentPadding,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            item {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .padding(bottom = 6.dp)
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(colors.surfaceContainer)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_phone),
+                        contentDescription = null,
+                        tint = colors.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+            item {
+                Text(
+                    text = stringResource(R.string.not_available_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            item {
+                Text(
+                    text = stringResource(R.string.not_available_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                )
+            }
+        }
+    }
+}
+
 /** Watch ··· phone, with dots travelling toward the phone and a gentle float. */
 @Composable
 private fun PairingIllustration(modifier: Modifier = Modifier) {

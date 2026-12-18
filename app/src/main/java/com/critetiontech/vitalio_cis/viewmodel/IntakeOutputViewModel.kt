@@ -92,6 +92,10 @@ class IntakeOutputViewModel : ViewModel() {
     private val _manualFoodList = MutableStateFlow<List<ManualFoodAssignItem>>(emptyList())
     val manualFoodList: StateFlow<List<ManualFoodAssignItem>> = _manualFoodList
 
+    /** Drink types couldn't load and none are saved: nothing can be logged until they do. */
+    private val _foodTypesFailed = MutableStateFlow(false)
+    val foodTypesFailed: StateFlow<Boolean> = _foodTypesFailed
+
     // Both calls below take ~20 s on the server: show the cached copy right away and only show the
     // spinner when there's nothing cached yet. The network result replaces it when it arrives.
     fun getManualFoodAssignList() {
@@ -100,10 +104,13 @@ class IntakeOutputViewModel : ViewModel() {
             val cached = deps.fluidRepository.cachedManualFoodList(patient.uhId)
             if (cached.isNotEmpty()) _manualFoodList.value = cached
             _intakeLoading.value = cached.isEmpty()
-            when (val r = deps.getManualFoodList()(patient.uhId)) {
+            _foodTypesFailed.value = false
+            val r = deps.getManualFoodList()(patient.uhId)
+            when (r) {
                 is DomainResult.Success -> _manualFoodList.value = r.data
                 is DomainResult.Error -> Log.e("IntakeOutputVM", r.exception.message.orEmpty())
             }
+            _foodTypesFailed.value = _manualFoodList.value.isEmpty() && r is DomainResult.Error
             _intakeLoading.value = false
         }
     }

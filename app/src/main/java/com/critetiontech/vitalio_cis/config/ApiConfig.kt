@@ -120,6 +120,6 @@ object ApiConfig {
     const val DICTATION_WS = VoiceEndpoints.DICTATION_WS
     const val NUTRI_ANALYSER = "https://nutrianalyser.com:313/api"
     /** Smart ring token storage and vitals. */
-    const val RING_TOKENS = "https://vitalioapi.medvantage.tech:5082/"
+    const val RING_TOKENS = "https://vitalioservice.vitalio.care/callback"
     const val RING_VITALS = "https://demo.vitalio.care:5082/"
 }

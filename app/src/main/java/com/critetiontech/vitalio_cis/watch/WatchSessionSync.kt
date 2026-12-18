@@ -3,7 +3,10 @@ package com.critetiontech.ctvitalio.watch
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import com.critetiontech.ctvitalio.config.ApiConfig
+import com.critetiontech.ctvitalio.config.AppFeature
 import com.critetiontech.ctvitalio.di.AppDependencies
+import com.critetiontech.ctvitalio.digidoctor.DigiDoctorConfig
 import com.critetiontech.ctvitalio.sync.WatchSessionContract
 import com.critetiontech.ctvitalio.utils.PrefsManager
 import com.google.android.gms.tasks.Tasks
@@ -51,6 +54,12 @@ object WatchSessionSync {
                 dataMap.putString(
                     WatchSessionContract.KEY_NAME,
                     listOfNotNull(patient.firstName, patient.lastName).joinToString(" ").trim()
+                )
+                dataMap.putString(WatchSessionContract.KEY_API_HOST, ApiConfig.host)
+                // The watch app is the voice assistant; off wherever the phone hides it (Digi Doctor)
+                dataMap.putBoolean(
+                    WatchSessionContract.KEY_VOICE_ALLOWED,
+                    AppFeature.VOICE_ASSISTANT !in DigiDoctorConfig.hiddenFeatures(patient)
                 )
             }
         }.asPutDataRequest().setUrgent()

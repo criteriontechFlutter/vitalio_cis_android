@@ -31,6 +31,10 @@ class UploadReportViewModel : ViewModel() {
     private val _uploadSuccess = MutableStateFlow(false)
     val uploadSuccess: StateFlow<Boolean> = _uploadSuccess
 
+    /** The last load failed with nothing saved, so an empty list doesn't mean "no reports". */
+    private val _loadFailed = MutableStateFlow(false)
+    val loadFailed: StateFlow<Boolean> = _loadFailed
+
     private val _mediaList = MutableStateFlow<List<MediaItem>>(emptyList())
     val mediaList: StateFlow<List<MediaItem>> = _mediaList
 
@@ -63,8 +67,8 @@ class UploadReportViewModel : ViewModel() {
             _loading.value = true
             val patient = prefs.getPatient() ?: run { _loading.value = false; return@launch }
             when (val r = deps.fetchMedia()(patient.uhId, patient.clientId.toString())) {
-                is DomainResult.Success -> _mediaList.value = r.data
-                is DomainResult.Error -> Log.e("UploadReportVM", r.exception.message.orEmpty())
+                is DomainResult.Success -> { _loadFailed.value = false; _mediaList.value = r.data }
+                is DomainResult.Error -> { _loadFailed.value = true; Log.e("UploadReportVM", r.exception.message.orEmpty()) }
             }
             _loading.value = false
         }

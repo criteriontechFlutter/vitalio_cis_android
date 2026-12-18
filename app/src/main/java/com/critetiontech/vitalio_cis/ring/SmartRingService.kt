@@ -31,7 +31,7 @@ object SmartRingService {
     const val SCOPE = "profile ring_data cgm_data ring_extended_data"
     private const val TOKEN_EXCHANGE_URL = "https://partner.ultrahuman.com/oauth/token"
     private const val INSERT_TOKEN_URL = "${ApiConfig.RING_TOKENS}api/APITokens/InsertAPITokens"
-    private const val VITALS_URL = "${ApiConfig.RING_VITALS}api/UltrahumanVitals/GetUltrahumanVitalsByPid"
+    private const val VITALS_URL = "${ApiConfig.RING_VITALS}api/UltrahumanVitals/Ge39752tUltrahumanVitalsByPid"
 
     private val gson = AppGson
     private val client = OkHttpClient.Builder()

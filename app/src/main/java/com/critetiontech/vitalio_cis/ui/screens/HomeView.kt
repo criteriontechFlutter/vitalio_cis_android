@@ -127,6 +127,7 @@ fun DashboardScreen(
     // Chat goes to the nurse in the dashboard's activeMember
     val careNurseId by homeViewModel.careNurseId.collectAsState()
     val dashboardLoaded by homeViewModel.dashboardLoaded.collectAsState()
+    val dashboardFailed by homeViewModel.dashboardFailed.collectAsState()
     val colors = LocalMyColorScheme.current
     val context = LocalContext.current
     val resources = androidx.compose.ui.platform.LocalResources.current
@@ -311,7 +312,7 @@ fun DashboardScreen(
                                 0 -> HomeView()
                                 1 -> AddActivityScreen()
                                 2 -> SmartRingScreen()
-                                CHAT_TAB -> ChatView(careNurseId, dashboardLoaded)
+                                CHAT_TAB -> ChatView(careNurseId, dashboardLoaded, dashboardFailed, onRetryDashboard = { homeViewModel.fetchDashboard(force = true) })
                             }
                         }
                         Box(
@@ -349,7 +350,7 @@ fun DashboardScreen(
                         0 -> HomeView()
                         1 -> AddActivityScreen()
                         2 -> SmartRingScreen()
-                        CHAT_TAB -> ChatView(careNurseId, dashboardLoaded)
+                        CHAT_TAB -> ChatView(careNurseId, dashboardLoaded, dashboardFailed, onRetryDashboard = { homeViewModel.fetchDashboard(force = true) })
                     }
                 }
 
@@ -1411,7 +1412,7 @@ fun VitalsCard(vitals: List<Vital>, onUpdateClick: () -> Unit = {}) {
                             )
                             Spacer(Modifier.width(2.dp))
                             Text(
-                                text = displayUnit(vital.unit),
+                                text = displayUnit(vital.unit, vital.vitalValue),
                                 style = AppTextStyles.style12BCN().copy(color = colors.textGreyColor),
                                 modifier = Modifier.alignByBaseline()
                             )

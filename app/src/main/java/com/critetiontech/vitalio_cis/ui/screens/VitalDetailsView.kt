@@ -192,6 +192,7 @@ fun VitalsScreen(viewModel: VitalDetailViewModel = viewModel()) {
         ) {
             val vitals  by viewModel.vitalList.collectAsState()
             val loading by viewModel.loading.collectAsState()
+            val loadFailed by viewModel.loadFailed.collectAsState()
 
             ContentStateCrossfade(
                 state = contentStateOf(loading = loading, empty = vitals.isEmpty()),
@@ -199,7 +200,13 @@ fun VitalsScreen(viewModel: VitalDetailViewModel = viewModel()) {
                     VitalListShimmer()
                 },
                 empty = {
-                    Box(
+                    if (loadFailed) {
+                        com.critetiontech.ctvitalio.ui.components.LoadFailedMessage(
+                            title = stringResource(R.string.load_failed_vitals),
+                            onRetry = { viewModel.fetchLastVital() },
+                            modifier = Modifier.padding(vertical = 24.dp),
+                        )
+                    } else Box(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -227,7 +234,7 @@ fun VitalsScreen(viewModel: VitalDetailViewModel = viewModel()) {
                         VitalCard(
                             title    = getVitalDisplayName(vital.vitalName),
                             value    = formatValue(vital.vitalValue),
-                            unit     = displayUnit(vital.unit),
+                            unit     = displayUnit(vital.unit, vital.vitalValue),
                             color    = getVitalValueColor(vital.vitalName, vital.vitalValue),
                             time     = formatTimeAgo(vital.vitalDateTime),
                             vitalIds = "${vital.vitalID}"
@@ -300,9 +307,12 @@ fun ColorLegendRow(color: Color, label: String, description: String) {
 /**
  * The backend's unit as shown to people. It sends temperature as both "°F" and "F", so a bare
  * "F"/"C" gets its degree sign; everything else is shown exactly as sent.
+ *
+ * Some readings are saved in Celsius but labelled °F (a 37 shown as "37 °F"). No body temperature
+ * is under 50 °F, so a [value] below that is shown as °C, as the Digi Doctor screens already do.
  */
-fun displayUnit(raw: String): String = when (val u = raw.trim()) {
-    "F", "f" -> "°F"
+fun displayUnit(raw: String, value: Double? = null): String = when (val u = raw.trim()) {
+    "F", "f", "°F", "°f" -> if (value != null && value > 0 && value < 50) "°C" else "°F"
     "C", "c" -> "°C"
     else -> u
 }

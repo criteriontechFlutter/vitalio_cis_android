@@ -23,6 +23,10 @@ class ApiHelper {
      */
     private fun cacheKey(endpoint: String) = "api_cache|$endpoint"
 
+    /** The last body saved for [endpoint] with cacheResponse = true, to show before the network answers. */
+    fun cachedBody(context: Context, endpoint: String): String? =
+        PrefsManager(context).getString(context, cacheKey(endpoint))
+
     suspend fun callApi(
         context: Context,
         endpoint: String,

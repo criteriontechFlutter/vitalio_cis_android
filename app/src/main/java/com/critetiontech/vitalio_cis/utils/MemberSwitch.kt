@@ -24,6 +24,14 @@ object MemberSwitch {
         val prefs = PrefsManager(app)
         val current = prefs.getPatient()
         if (current?.uhId == member.uhId) return
+        // Switching drops the saved data of the current member; offline that leaves both members
+        // with empty screens until the network returns, so wait for it.
+        val online = NetworkUtils.isConnected(app) &&
+            com.critetiontech.ctvitalio.network.ServerReachability.reachable.value
+        if (!online) {
+            android.widget.Toast.makeText(app, app.getString(com.critetiontech.ctvitalio.R.string.offline_switch_member), android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
 
         // Keep the outgoing patient's latest local copy (photo, edits) for switching back
         val members = prefs.getLinkedMembers().map { if (current != null && it.uhId == current.uhId) current else it }

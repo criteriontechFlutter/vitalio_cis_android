@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import com.critetiontech.ctvitalio.voice.VoiceNavigationManager
 import com.critetiontech.ctvitalio.wear.session.WatchSession
 import com.critetiontech.ctvitalio.wear.session.WatchSessionStore
+import com.critetiontech.ctvitalio.wear.ui.NotAvailableScreen
 import com.critetiontech.ctvitalio.wear.ui.SignInOnPhoneScreen
 import com.critetiontech.ctvitalio.wear.ui.VoiceAssistantFlow
 import androidx.wear.compose.material3.AppScaffold
@@ -31,6 +32,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private enum class WatchScreen { SIGNED_OUT, NOT_AVAILABLE, VOICE }
+
 @Composable
 fun WearApp() {
     val session by WatchSessionStore.session.collectAsState()
@@ -41,10 +44,19 @@ fun WearApp() {
 private fun WearAppContent(session: WatchSession?) {
     VitalioWearTheme {
         AppScaffold {
-            // Key on signed-in state only, so a session refresh doesn't restart the voice flow
-            Crossfade(targetState = session != null, animationSpec = tween(400), label = "auth") { signedIn ->
+            // Key on the screen only, so a session refresh doesn't restart the voice flow
+            val screen = when {
+                session == null -> WatchScreen.SIGNED_OUT
+                !session.voiceAllowed -> WatchScreen.NOT_AVAILABLE
+                else -> WatchScreen.VOICE
+            }
+            Crossfade(targetState = screen, animationSpec = tween(400), label = "auth") { target ->
                 val s = session
-                if (signedIn && s != null) VoiceAssistantFlow(s) else SignInOnPhoneScreen()
+                when {
+                    target == WatchScreen.VOICE && s != null -> VoiceAssistantFlow(s)
+                    target == WatchScreen.NOT_AVAILABLE -> NotAvailableScreen()
+                    else -> SignInOnPhoneScreen()
+                }
             }
         }
     }

@@ -663,7 +663,7 @@ private fun RxError(message: String, onRetry: () -> Unit) {
     RxCenteredMessage(
         icon = Icons.Default.ErrorOutline,
         tint = Color(0xFFEF4444),
-        title = stringResource(R.string.report_something_went_wrong),
+        title = stringResource(R.string.load_failed_prescriptions),
         body = message.take(160),
         button = stringResource(R.string.report_try_again),
         onClick = onRetry

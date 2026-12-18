@@ -40,6 +40,10 @@ class VitalDetailViewModel : ViewModel() {
     private val _vitalList = MutableStateFlow<List<Vital>>(emptyList())
     val vitalList: StateFlow<List<Vital>> = _vitalList
 
+    /** The last load failed with nothing saved, so an empty list doesn't mean "no vitals". */
+    private val _loadFailed = MutableStateFlow(false)
+    val loadFailed: StateFlow<Boolean> = _loadFailed
+
     private val _analyticsData = MutableStateFlow<List<VitalGraphEntry>>(emptyList())
     val analyticsData: StateFlow<List<VitalGraphEntry>> = _analyticsData
 
@@ -51,8 +55,9 @@ class VitalDetailViewModel : ViewModel() {
             _loading.value = true
             val patient = prefs.getPatient() ?: run { _loading.value = false; return@launch }
             when (val r = fetchLastVitalUseCase(patient.uhId, patient.clientId.toString(), patient.pid.toString())) {
-                is DomainResult.Success -> _vitalList.value = PendingEntries.overlayVitals(r.data)
+                is DomainResult.Success -> { _loadFailed.value = false; _vitalList.value = PendingEntries.overlayVitals(r.data) }
                 is DomainResult.Error -> {
+                    _loadFailed.value = true
                     _vitalList.value = PendingEntries.overlayVitals(_vitalList.value)
                     Log.e("VitalDetailVM", r.exception.message.orEmpty())
                 }

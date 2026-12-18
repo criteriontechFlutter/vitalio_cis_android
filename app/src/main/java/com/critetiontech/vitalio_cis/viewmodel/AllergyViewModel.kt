@@ -37,6 +37,10 @@ class AllergyViewModel : ViewModel() {
     private val _foodAllergies = MutableStateFlow<List<AllergyItem>>(emptyList())
     val foodAllergies: StateFlow<List<AllergyItem>> = _foodAllergies
 
+    /** The last load failed (offline or server error); the lists may be incomplete or empty. */
+    private val _loadFailed = MutableStateFlow(false)
+    val loadFailed: StateFlow<Boolean> = _loadFailed
+
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage
 
@@ -62,15 +66,22 @@ class AllergyViewModel : ViewModel() {
             try {
                 val medJob = async { fetchAllergiesUseCase(patient.uhId, patient.clientId, "MedicineAllergy") }
                 val foodJob = async { fetchAllergiesUseCase(patient.uhId, patient.clientId, "FoodAllergy") }
+                var failed = false
                 when (val med = medJob.await()) {
                     is DomainResult.Success -> _medicineAllergies.value = med.data
-                    is DomainResult.Error -> Log.e("AllergyVM", med.exception.message.orEmpty())
+                    is DomainResult.Error -> { failed = true; Log.e("AllergyVM", med.exception.message.orEmpty()) }
                 }
                 when (val food = foodJob.await()) {
                     is DomainResult.Success -> _foodAllergies.value = food.data
-                    is DomainResult.Error -> Log.e("AllergyVM", food.exception.message.orEmpty())
+                    is DomainResult.Error -> { failed = true; Log.e("AllergyVM", food.exception.message.orEmpty()) }
+                }
+                // Never let a failed load pass for "no allergies": that is a safety statement
+                _loadFailed.value = failed
+                if (failed && (_medicineAllergies.value.isNotEmpty() || _foodAllergies.value.isNotEmpty())) {
+                    _errorMessage.value = MyApplication.appContext.getString(R.string.profile_allergies_load_failed)
                 }
             } catch (e: Exception) {
+                _loadFailed.value = true
                 _errorMessage.value = MyApplication.appContext.getString(R.string.profile_allergies_load_failed)
             } finally {
                 busy.value = false

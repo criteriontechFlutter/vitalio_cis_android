@@ -27,6 +27,13 @@ class FindDoctorViewModel : ViewModel() {
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading
 
+    /** The last load failed with nothing saved, so an empty list doesn't mean "no doctors". */
+    private val _loadFailed = MutableStateFlow(false)
+    val loadFailed: StateFlow<Boolean> = _loadFailed
+
+    /** Department of the last list load, for Try again. */
+    private var lastDepartmentId = 0
+
     private val _doctorList = MutableStateFlow<List<Doctor>>(emptyList())
     val doctorList: StateFlow<List<Doctor>> = _doctorList
 
@@ -54,16 +61,20 @@ class FindDoctorViewModel : ViewModel() {
         }
     }
 
+    fun retryDoctors() = fetchDoctorsAvalability(lastDepartmentId)
+
     fun fetchDoctorsAvalability(departmentId: Int = 0) {
+        lastDepartmentId = departmentId
         viewModelScope.launch {
             _loading.value = true
             val patient = prefs.getPatient() ?: run { _loading.value = false; return@launch }
             when (val r = deps.fetchDoctors()(patient.clientId.toString(), departmentId.toString())) {
                 is DomainResult.Success -> {
+                    _loadFailed.value = false
                     _doctorList.value = r.data
                     fetchDoctorProfiles(r.data, patient.clientId.toString())
                 }
-                is DomainResult.Error -> Log.e("FindDoctorVM", r.exception.message.orEmpty())
+                is DomainResult.Error -> { _loadFailed.value = true; Log.e("FindDoctorVM", r.exception.message.orEmpty()) }
             }
             _loading.value = false
         }
