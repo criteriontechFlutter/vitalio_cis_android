@@ -30,13 +30,15 @@ data class ChatPeer(
     val peerName: String,
 )
 
-/** The patient details sent as `userInfo` with the first chat request. */
+/** The patient details sent as `userInfo` when the chat group is created. */
 data class ChatPatientInfo(
     val name: String,
     val age: Int,
     val gender: String,
     /** The patient's UHID. */
     val id: String,
+    /** The rest of the patient's profile (photo, contact, address, …), blank fields left out. */
+    val profile: Map<String, Any> = emptyMap(),
 )
 
 /** What the live connection reports. */

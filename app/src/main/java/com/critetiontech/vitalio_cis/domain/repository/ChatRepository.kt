@@ -14,8 +14,8 @@ interface ChatRepository {
     /** Sends a text message; returns it as the server saved it. */
     suspend fun sendText(peer: ChatPeer, text: String): DomainResult<ChatMessage>
 
-    /** POST api/chat/requests: opens the conversation with [peer], carrying the patient's details. */
-    suspend fun requestChat(peer: ChatPeer, patient: ChatPatientInfo, notes: String): DomainResult<Unit>
+    /** POST CreateGroup: the patient and [peer]'s group, carrying the patient's details as userInfo. */
+    suspend fun createChatGroup(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Unit>
 
     /**
      * Live messages from [peer] while collected. Reconnects by itself after a drop and emits

@@ -42,7 +42,7 @@ class ChatViewModel : ViewModel() {
     private val getHistory = deps.getChatHistory()
     private val sendMessage = deps.sendChatMessage()
     private val observeChat = deps.observeChat()
-    private val requestChat = deps.requestChat()
+    private val createChatGroup = deps.createChatGroup()
 
     private val _state = MutableStateFlow(ChatUiState())
     val state: StateFlow<ChatUiState> = _state.asStateFlow()
@@ -52,12 +52,12 @@ class ChatViewModel : ViewModel() {
     private var patientInfo: ChatPatientInfo? = null
 
     /**
-     * True while the conversation has no messages on the server: the first message then goes
-     * with a chat request (api/chat/requests) carrying the patient's details. Set from the
-     * history load, cleared once the request succeeds.
+     * True until the chat group (CreateGroup, with the patient's details) has been made. The
+     * repository makes it once per patient and nurse, when the chat is first started; later
+     * messages and visits skip it.
      */
-    private var needsChatRequest = false
-    private val chatRequestLock = Mutex()
+    private var needsChatGroup = true
+    private val chatGroupLock = Mutex()
 
     /**
      * Called with the dashboard's nurse id. Opens the conversation the first time, and again only
@@ -88,8 +88,9 @@ class ChatViewModel : ViewModel() {
             age = patient.age.orEmpty().takeWhile { it.isDigit() }.toIntOrNull() ?: 0,
             gender = patient.genderName.takeUnless { it.isNullOrBlank() } ?: genderNameFor(patient.genderId),
             id = patient.uhId.orEmpty(),
+            profile = chatProfile(patient),
         )
-        needsChatRequest = false
+        needsChatGroup = true
         _state.value = ChatUiState(loading = true)
         loadHistory(newPeer, showSpinner = true)
         listen(newPeer)
@@ -129,7 +130,7 @@ class ChatViewModel : ViewModel() {
 
     private fun deliver(p: ChatPeer, local: ChatMessage) {
         viewModelScope.launch {
-            sendChatRequestIfFirst(p, local.text)
+            createGroupIfFirst(p)
             when (val r = sendMessage(p, local.text)) {
                 is DomainResult.Success -> {
                     Haptics.success()
@@ -147,16 +148,16 @@ class ChatViewModel : ViewModel() {
     }
 
     /**
-     * Sends the chat request before the conversation's first message. Best effort: a failure
+     * Creates the chat group before the chat's first message. Best effort: a failure
      * doesn't stop the message, and the request is tried again with the next one.
      */
-    private suspend fun sendChatRequestIfFirst(p: ChatPeer, firstMessage: String) {
-        chatRequestLock.withLock {
-            if (!needsChatRequest || peer != p) return
+    private suspend fun createGroupIfFirst(p: ChatPeer) {
+        chatGroupLock.withLock {
+            if (!needsChatGroup || peer != p) return
             val info = patientInfo ?: return
-            when (val r = requestChat(p, info, firstMessage)) {
-                is DomainResult.Success -> needsChatRequest = false
-                is DomainResult.Error -> Log.e(TAG, "chat request failed: ${r.exception.message}")
+            when (val r = createChatGroup(p, info)) {
+                is DomainResult.Success -> needsChatGroup = false
+                is DomainResult.Error -> Log.e(TAG, "create chat group failed: ${r.exception.message}")
             }
         }
     }
@@ -166,10 +167,6 @@ class ChatViewModel : ViewModel() {
             if (showSpinner) _state.update { it.copy(loading = true) }
             when (val r = getHistory(p)) {
                 is DomainResult.Success -> {
-                    if (p == peer) {
-                        needsChatRequest = r.data.isEmpty() &&
-                            _state.value.messages.none { it.status == ChatMessageStatus.SENT }
-                    }
                     _state.update { s ->
                         // Messages still on their way (or failed) aren't on the server yet: keep them at the end.
                         val unsent = s.messages.filter { it.status != ChatMessageStatus.SENT }
@@ -224,6 +221,44 @@ class ChatViewModel : ViewModel() {
 
     private companion object {
         const val TAG = "ChatViewModel"
+
+        /** Everything else the app knows about the patient, for CreateGroup's userInfo. Blank fields are left out. */
+        @Suppress("USELESS_ELVIS", "SENSELESS_COMPARISON") // Gson can leave "non-null" fields null.
+        fun chatProfile(p: com.critetiontech.ctvitalio.utils.Patient): Map<String, Any> {
+            val fields = linkedMapOf<String, Any?>(
+                "pid" to p.pid,
+                "uhid" to p.uhId,
+                "crNo" to p.crNo,
+                "clientId" to p.clientId,
+                "firstName" to p.firstName,
+                "lastName" to p.lastName,
+                "profileImage" to p.imageUrl,
+                "dob" to p.dob,
+                "genderId" to p.genderId,
+                "mobileNo" to p.mobileNo,
+                "countryCallingCode" to p.countryCallingCode,
+                "email" to p.emailAddress,
+                "bloodGroup" to (p.bloodGroupName ?: com.critetiontech.ctvitalio.utils.bloodGroupNameFor(p.bloodGroupId)),
+                "height" to p.height,
+                "weight" to p.weight,
+                "address" to p.address,
+                "city" to p.cityName,
+                "state" to p.stateName,
+                "country" to p.countryName,
+                "zip" to p.zip,
+                "guardianName" to p.guardianName,
+                "guardianRelation" to p.guardianRelationName,
+                "department" to p.departmentName,
+            )
+            return fields.filterValues { v ->
+                when (v) {
+                    null -> false
+                    is String -> v.isNotBlank()
+                    is Int -> v > 0
+                    else -> true
+                }
+            }.mapValues { (_, v) -> if (v is String) v.trim() else v!! }
+        }
         /** SendToName for now; the dashboard gives the nurse's id but not their name. */
         const val PEER_NAME = "Nurse"
     }
