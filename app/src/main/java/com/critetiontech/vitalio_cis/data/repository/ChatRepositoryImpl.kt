@@ -11,6 +11,7 @@ import com.critetiontech.ctvitalio.data.remote.network.ApiClients
 import com.critetiontech.ctvitalio.data.remote.network.ApiHelper
 import com.critetiontech.ctvitalio.domain.model.ChatLiveEvent
 import com.critetiontech.ctvitalio.domain.model.ChatMessage
+import com.critetiontech.ctvitalio.domain.model.ChatPatientInfo
 import com.critetiontech.ctvitalio.domain.model.ChatPeer
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import com.critetiontech.ctvitalio.domain.repository.ChatRepository
@@ -100,6 +101,40 @@ class ChatRepositoryImpl(
         DomainResult.Error(e)
     }
 
+    override suspend fun requestChat(
+        peer: ChatPeer,
+        patient: ChatPatientInfo,
+        notes: String,
+    ): DomainResult<Unit> = try {
+        val body = mapOf<String, Any>(
+            "requestedFrom" to peer.patientId,
+            "requestTo" to peer.peerId,
+            "requestedFromName" to peer.patientName,
+            "requestToName" to peer.peerName,
+            "requestedFromTypeId" to PATIENT_TYPE_ID,
+            "requestToTypeId" to CARE_TEAM_TYPE_ID,
+            "groupId" to 0,
+            "deptId" to 0,
+            "notes" to notes,
+            "userInfo" to mapOf(
+                "name" to patient.name,
+                "age" to patient.age,
+                "gender" to patient.gender,
+                "id" to patient.id,
+            ),
+        )
+        val response = ApiHelper().callApi(context, endpoints.chatRequests, showNoConnectionToast = false) { url ->
+            ApiClients.chat.dynamicRawPost(url = url, body = body)
+        }
+        val json = response.parseJson()
+        if (response.isSuccessful && json?.status() != 0) DomainResult.Success(Unit)
+        else DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        DomainResult.Error(e)
+    }
+
     override fun liveEvents(peer: ChatPeer): Flow<ChatLiveEvent> =
         hub.events(clientId = peer.clientId, userId = peer.patientId)
             .mapNotNull { event ->
@@ -161,5 +196,9 @@ class ChatRepositoryImpl(
 
     private companion object {
         const val TAG = "ChatRepository"
+        /** requestedFromTypeId. TODO: confirm the patient's type id with ChatService. */
+        const val PATIENT_TYPE_ID = 0
+        /** requestToTypeId: the nurse's type id is 0. */
+        const val CARE_TEAM_TYPE_ID = 0
     }
 }

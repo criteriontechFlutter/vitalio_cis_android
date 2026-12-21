@@ -91,5 +91,9 @@ object Routes {
     const val MEDICINE_REMINDER_SETTINGS = "MedicineReminderSettingsScreen"
     const val FEATURE_FLAGS_ADMIN = "FeatureFlagsAdminScreen"
     const val MY_SUBSCRIPTION = "MySubscriptionScreen"
+    const val UPGRADE_PLAN = "UpgradePlanScreen"
+    /** Upgrade Plan's nav pattern; mode=renew opens it as Renew Plan. */
+    const val UPGRADE_PLAN_PATTERN = "$UPGRADE_PLAN?mode={mode}"
+    fun upgradePlan(renew: Boolean = false) = if (renew) "$UPGRADE_PLAN?mode=renew" else UPGRADE_PLAN
 
 }

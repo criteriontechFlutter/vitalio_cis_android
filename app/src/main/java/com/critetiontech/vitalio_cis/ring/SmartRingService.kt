@@ -53,7 +53,7 @@ object SmartRingService {
                     Log.w(TAG, "Non-200 HTTP status: ${response.code}")
                     return@withContext UltrahumanDashboardData()
                 }
-                response.body?.string()
+                response.body.string()
             } ?: return@withContext UltrahumanDashboardData()
 
             val value = gson.fromJson(body, UltrahumanVitalsApiResponse::class.java)?.responseValue
@@ -93,7 +93,7 @@ object SmartRingService {
                 .url(TOKEN_EXCHANGE_URL)
                 .post(payload.toString().toRequestBody(jsonType))
                 .build()
-            val body = client.newCall(request).execute().use { it.body?.string() } ?: return@withContext null
+            val body = client.newCall(request).execute().use { it.body.string() } ?: return@withContext null
             if (BuildConfig.DEBUG) Log.d(TAG, "Token response: $body")
             val json = JSONObject(body)
             val accessToken = json.optString("access_token").takeIf { it.isNotEmpty() } ?: return@withContext null

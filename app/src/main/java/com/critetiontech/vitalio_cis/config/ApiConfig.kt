@@ -100,6 +100,8 @@ object ApiConfig {
     val MODULE_4090 = service(4090)
     /** Fluid intake. */
     val MODULE_4096 = service(4096)
+    /** Billing: Billing/AddBill. */
+    val MODULE_4088 = service(4088)
     /** Masters: country, state, city. */
     val MODULE_4119 = service(4119)
     val MODULE_44374 = service(44374)

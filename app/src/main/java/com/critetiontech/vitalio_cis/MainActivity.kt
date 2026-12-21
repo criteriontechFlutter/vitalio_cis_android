@@ -218,6 +218,10 @@ class MainActivity : ComponentActivity() {
                             composable(Routes.PRESCRIPTION) { FeatureGate(AppFeature.PRESCRIPTIONS) { PrescriptionScreen() } }
                             composable(Routes.MY_SUBSCRIPTION) { FeatureGate(AppFeature.SUBSCRIPTION) { com.critetiontech.ctvitalio.ui.screens.SubscriptionScreen() } }
                             composable(
+                                Routes.UPGRADE_PLAN_PATTERN,
+                                arguments = listOf(navArgument("mode") { type = NavType.StringType; defaultValue = "" }),
+                            ) { FeatureGate(AppFeature.SUBSCRIPTION) { com.critetiontech.ctvitalio.ui.screens.UpgradePlanScreen() } }
+                            composable(
                                 Routes.PRESCRIPTION_DETAIL,
                                 arguments = listOf(
                                     navArgument("pmId") { type = NavType.IntType },
