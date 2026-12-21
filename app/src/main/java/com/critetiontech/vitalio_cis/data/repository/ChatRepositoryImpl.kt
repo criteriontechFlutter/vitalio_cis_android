@@ -101,39 +101,49 @@ class ChatRepositoryImpl(
         DomainResult.Error(e)
     }
 
-    override suspend fun requestChat(
-        peer: ChatPeer,
-        patient: ChatPatientInfo,
-        notes: String,
-    ): DomainResult<Unit> = try {
+    override suspend fun createChatGroup(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Unit> {
+        val key = groupKey(peer)
+        // Only once per patient and nurse: after that the saved group stands.
+        if (groupPrefs.contains(key)) return DomainResult.Success(Unit)
+        return postGroup(peer, patient, key)
+    }
+
+    private suspend fun postGroup(peer: ChatPeer, patient: ChatPatientInfo, key: String): DomainResult<Unit> = try {
+        // ChatService GroupModel: a new group (id 0) of the patient and their nurse.
         val body = mapOf<String, Any>(
-            "requestedFrom" to peer.patientId,
-            "requestTo" to peer.peerId,
-            "requestedFromName" to peer.patientName,
-            "requestToName" to peer.peerName,
-            "requestedFromTypeId" to PATIENT_TYPE_ID,
-            "requestToTypeId" to CARE_TEAM_TYPE_ID,
-            "groupId" to 0,
-            "deptId" to 0,
-            "notes" to notes,
-            "userInfo" to mapOf(
+            "id" to 0,
+            "groupName" to peer.patientName.ifBlank { patient.name },
+            "memberIdList" to listOf(peer.patientId, peer.peerId),
+            "userID" to peer.patientId,
+            "userInfo" to patient.profile + mapOf(
                 "name" to patient.name,
                 "age" to patient.age,
                 "gender" to patient.gender,
                 "id" to patient.id,
             ),
         )
-        val response = ApiHelper().callApi(context, endpoints.chatRequests, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.chatCreateGroup, showNoConnectionToast = false) { url ->
             ApiClients.chat.dynamicRawPost(url = url, body = body)
         }
         val json = response.parseJson()
-        if (response.isSuccessful && json?.status() != 0) DomainResult.Success(Unit)
-        else DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+        if (response.isSuccessful && json?.status() != 0) {
+            val groupId = json?.get("responseValue")?.takeIf { it.isJsonObject }?.asJsonObject
+                ?.get("groupId")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asLong }.getOrNull() } ?: 0L
+            groupPrefs.edit().putLong(key, groupId).apply()
+            DomainResult.Success(Unit)
+        } else {
+            DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         DomainResult.Error(e)
     }
+
+    /** Chat groups this device has created, by patient and nurse, with the server's groupId. */
+    private val groupPrefs by lazy { context.getSharedPreferences(GROUP_PREFS, Context.MODE_PRIVATE) }
+
+    private fun groupKey(peer: ChatPeer) = "group_${peer.clientId}_${peer.patientId}_${peer.peerId}"
 
     override fun liveEvents(peer: ChatPeer): Flow<ChatLiveEvent> =
         hub.events(clientId = peer.clientId, userId = peer.patientId)
@@ -196,9 +206,6 @@ class ChatRepositoryImpl(
 
     private companion object {
         const val TAG = "ChatRepository"
-        /** requestedFromTypeId. TODO: confirm the patient's type id with ChatService. */
-        const val PATIENT_TYPE_ID = 0
-        /** requestToTypeId: the nurse's type id is 0. */
-        const val CARE_TEAM_TYPE_ID = 0
+        const val GROUP_PREFS = "chat_groups"
     }
 }

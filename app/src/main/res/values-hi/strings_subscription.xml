@@ -74,4 +74,16 @@
     <string name="up_cycle_quarter">तिमाही</string>
     <string name="up_cycle_half_year">6 महीने</string>
     <string name="up_cycle_year">साल</string>
+    <!-- Payment History -->
+    <string name="ph_title">भुगतान इतिहास</string>
+    <string name="ph_subscription_payment">सदस्यता प्लान</string>
+    <string name="ph_paid">भुगतान हुआ</string>
+    <string name="ph_due">बाकी %1$s</string>
+    <string name="ph_invoice">इनवॉइस</string>
+    <string name="ph_invoice_title">इनवॉइस</string>
+    <string name="ph_bill_no">बिल नं.</string>
+    <string name="ph_date">तारीख</string>
+    <string name="ph_balance">बकाया</string>
+    <string name="ph_empty">अभी कोई भुगतान नहीं है।</string>
+    <string name="ph_load_failed">आपके भुगतान लोड नहीं हो सके। कृपया फिर कोशिश करें।</string>
 </resources>

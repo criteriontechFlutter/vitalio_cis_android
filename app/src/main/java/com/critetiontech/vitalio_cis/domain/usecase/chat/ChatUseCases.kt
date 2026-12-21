@@ -20,9 +20,9 @@ class SendChatMessageUseCase(private val repository: ChatRepository) {
     }
 }
 
-class RequestChatUseCase(private val repository: ChatRepository) {
-    suspend operator fun invoke(peer: ChatPeer, patient: ChatPatientInfo, notes: String): DomainResult<Unit> =
-        repository.requestChat(peer, patient, notes)
+class CreateChatGroupUseCase(private val repository: ChatRepository) {
+    suspend operator fun invoke(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Unit> =
+        repository.createChatGroup(peer, patient)
 }
 
 class ObserveChatUseCase(private val repository: ChatRepository) {
