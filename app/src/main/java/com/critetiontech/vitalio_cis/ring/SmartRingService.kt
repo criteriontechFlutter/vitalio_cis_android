@@ -31,7 +31,7 @@ object SmartRingService {
     const val SCOPE = "profile ring_data cgm_data ring_extended_data"
     private const val TOKEN_EXCHANGE_URL = "https://partner.ultrahuman.com/oauth/token"
     private const val INSERT_TOKEN_URL = "${ApiConfig.RING_TOKENS}api/APITokens/InsertAPITokens"
-    private const val VITALS_URL = "${ApiConfig.RING_VITALS}api/UltrahumanVitals/GetUltrahumanVitalsByPid"
+    private const val VITALS_URL = "${ApiConfig.RING_VITALS}api/UltrahumanVitals/Ge39752tUltrahumanVitalsByPid"
 
     private val gson = AppGson
     private val client = OkHttpClient.Builder()
@@ -53,7 +53,7 @@ object SmartRingService {
                     Log.w(TAG, "Non-200 HTTP status: ${response.code}")
                     return@withContext UltrahumanDashboardData()
                 }
-                response.body?.string()
+                response.body.string()
             } ?: return@withContext UltrahumanDashboardData()
 
             val value = gson.fromJson(body, UltrahumanVitalsApiResponse::class.java)?.responseValue
@@ -93,7 +93,7 @@ object SmartRingService {
                 .url(TOKEN_EXCHANGE_URL)
                 .post(payload.toString().toRequestBody(jsonType))
                 .build()
-            val body = client.newCall(request).execute().use { it.body?.string() } ?: return@withContext null
+            val body = client.newCall(request).execute().use { it.body.string() } ?: return@withContext null
             if (BuildConfig.DEBUG) Log.d(TAG, "Token response: $body")
             val json = JSONObject(body)
             val accessToken = json.optString("access_token").takeIf { it.isNotEmpty() } ?: return@withContext null

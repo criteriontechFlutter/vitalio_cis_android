@@ -72,6 +72,8 @@ private val FailedRed = Color(0xFFD64545)
 fun ChatView(
     nurseId: Int?,
     dashboardLoaded: Boolean,
+    dashboardFailed: Boolean = false,
+    onRetryDashboard: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ChatViewModel = viewModel(),
 ) {
@@ -81,7 +83,13 @@ fun ChatView(
     Column(modifier.fillMaxSize().imePadding()) {
         ChatHeader(live = state.live, showStatus = !state.noCareTeam)
         Box(Modifier.weight(1f).fillMaxWidth()) {
+            // Offline before the nurse was ever known: say so instead of "no nurse assigned"
+            val cantTell = (nurseId == null || nurseId <= 0) && dashboardFailed
             when {
+                cantTell -> com.critetiontech.ctvitalio.ui.components.LoadFailedMessage(
+                    title = stringResource(R.string.load_failed_chat),
+                    onRetry = onRetryDashboard,
+                )
                 state.noCareTeam -> ChatPlaceholder(
                     title = stringResource(R.string.chat_no_care_team_title),
                     body = stringResource(R.string.chat_no_care_team_body),
@@ -103,7 +111,7 @@ fun ChatView(
                 )
             }
         }
-        if (!state.noCareTeam) ChatInputBar(enabled = !state.loading || state.messages.isNotEmpty(), onSend = viewModel::send)
+        if (!state.noCareTeam && !((nurseId == null || nurseId <= 0) && dashboardFailed)) ChatInputBar(enabled = !state.loading || state.messages.isNotEmpty(), onSend = viewModel::send)
     }
 }
 

@@ -196,6 +196,8 @@ fun VoiceListeningOverlay(
     onRemoveFluidOutput: () -> Unit,
     onRemoveMedicine: (String) -> Unit
 ) {
+    // Back closes the overlay like its Close button; not while a save is on its way
+    androidx.activity.compose.BackHandler(enabled = showListeningOverlay && !isSavingData) { onCancel() }
     AnimatedVisibility(
         visible = showListeningOverlay,
         enter   = fadeIn(tween(300)),

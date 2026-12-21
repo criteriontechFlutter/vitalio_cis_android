@@ -254,16 +254,18 @@ object WearableSync {
                     ?.let { it.exception.message ?: "Couldn't save the vitals. Please try again." }
                 if (failure == null) {
                     vitalsSaved += readings.size
+                    // commit(), not apply(): the marker must be on disk before the process can die
+                    // (worker finished, test ended), or the next run sends these readings again
                     store.edit().apply {
                         readings.forEach { putLong(key("vital_${it.metric}"), it.time.toEpochMilli()) }
-                    }.apply()
+                    }.commit()
                 } else {
                     Log.e(TAG, "addVital failed: $failure")
                     error = failure
                 }
             }
 
-        store.edit().putLong(KEY_LAST_RUN, System.currentTimeMillis()).apply()
+        store.edit().putLong(KEY_LAST_RUN, System.currentTimeMillis()).commit()
         Log.d(TAG, "sync done: vitals=$vitalsSaved error=$error")
         WearableSyncResult(snapshot, vitalsSaved, error)
     }

@@ -300,6 +300,7 @@ object VoiceNavigationManager {
         scope.launch {
             try {
                 if (token != sessionToken) return@launch   // stopped before we got going
+                wsEverConnected = false
                 connectWebSocket()
                 if (token != sessionToken) { closeWebSocket(); return@launch }
 
@@ -529,7 +530,11 @@ object VoiceNavigationManager {
         if (text.length < 2 || !text.any { it.isLetter() }) {
             withContext(Dispatchers.Main) {
                 _isExtractingData.value = false
-                _statusMessage.value = "Didn't catch that. Tap Speak again and say your readings."
+                // Nothing was heard because nothing could be sent: say so, not "didn't catch that"
+                _statusMessage.value = if (!wsEverConnected)
+                    "You're offline. The voice assistant needs internet. Connect and tap Speak again."
+                else
+                    "Didn't catch that. Tap Speak again and say your readings."
             }
             return
         }
@@ -678,6 +683,9 @@ object VoiceNavigationManager {
     // ── WEBSOCKET ─────────────────────────────────────────────────────────────
 
     private var wsReconnectAttempts = 0
+
+    /** The dictation socket opened this session; if it never did, silence means no network. */
+    @Volatile private var wsEverConnected = false
     private const val WS_MAX_RECONNECT = 5   // ✅ Upgraded from 3 → 5 (500, 1000, 2000, 4000, 8000ms)
 
     /**
@@ -717,6 +725,7 @@ object VoiceNavigationManager {
 
                 override fun onOpen(ws: WebSocket, response: Response) {
                     Log.d(TAG, "WebSocket connected")
+                    wsEverConnected = true
                     wsReconnectAttempts = 0  // Reset on successful connect
                 }
 

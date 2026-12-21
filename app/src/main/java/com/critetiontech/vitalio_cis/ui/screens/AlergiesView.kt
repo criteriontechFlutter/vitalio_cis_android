@@ -74,6 +74,7 @@ fun AllergiesScreen(
     val medicineAllergies by viewModel.medicineAllergies.collectAsState()
     val foodAllergies by viewModel.foodAllergies.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    val loadFailed by viewModel.loadFailed.collectAsState()
     val addSuccess by viewModel.addSuccess.collectAsState()
 
     var showSheet by remember { mutableStateOf(false) }
@@ -132,7 +133,13 @@ fun AllergiesScreen(
                 } else {
                     val groups = buildAllergyGroups(LocalContext.current, medicineAllergies, foodAllergies)
 
-                    if (groups.isEmpty()) {
+                    if (groups.isEmpty() && loadFailed) {
+                        com.critetiontech.ctvitalio.ui.components.LoadFailedMessage(
+                            title = stringResource(R.string.load_failed_allergies),
+                            onRetry = { viewModel.fetchAllergies() },
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else if (groups.isEmpty()) {
                         Box(
                             modifier = Modifier
                                 .weight(1f)

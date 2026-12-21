@@ -136,6 +136,7 @@ fun LabReportsScreen(
 
     val mediaList by viewModel.mediaList.collectAsState()
     val isLoading by viewModel.loading.collectAsState()
+    val loadFailed by viewModel.loadFailed.collectAsState()
 
     var query by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf(ALL_CATEGORIES) }
@@ -291,6 +292,13 @@ fun LabReportsScreen(
 
                 when {
                     isLoading && reports.isEmpty() -> items(3) { LabReportCardShimmer() }
+                    loadFailed && reports.isEmpty() -> item {
+                        com.critetiontech.ctvitalio.ui.components.LoadFailedMessage(
+                            title = stringResource(R.string.load_failed_reports),
+                            onRetry = { viewModel.fetchMedia() },
+                            modifier = Modifier.padding(vertical = 24.dp),
+                        )
+                    }
                     filtered.isEmpty() -> item {
                         ReportsEmptyState(
                             searching = query.isNotBlank() || selectedCategory != ALL_CATEGORIES,

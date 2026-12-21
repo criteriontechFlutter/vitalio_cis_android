@@ -8,16 +8,20 @@ import com.critetiontech.ctvitalio.di.AppDependencies
 import com.critetiontech.ctvitalio.domain.model.ChatLiveEvent
 import com.critetiontech.ctvitalio.domain.model.ChatMessage
 import com.critetiontech.ctvitalio.domain.model.ChatMessageStatus
+import com.critetiontech.ctvitalio.domain.model.ChatPatientInfo
 import com.critetiontech.ctvitalio.domain.model.ChatPeer
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import com.critetiontech.ctvitalio.ui.feedback.Haptics
 import com.critetiontech.ctvitalio.utils.MyApplication
+import com.critetiontech.ctvitalio.utils.genderNameFor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
 data class ChatUiState(
@@ -38,12 +42,22 @@ class ChatViewModel : ViewModel() {
     private val getHistory = deps.getChatHistory()
     private val sendMessage = deps.sendChatMessage()
     private val observeChat = deps.observeChat()
+    private val requestChat = deps.requestChat()
 
     private val _state = MutableStateFlow(ChatUiState())
     val state: StateFlow<ChatUiState> = _state.asStateFlow()
 
     private var peer: ChatPeer? = null
     private var liveJob: Job? = null
+    private var patientInfo: ChatPatientInfo? = null
+
+    /**
+     * True while the conversation has no messages on the server: the first message then goes
+     * with a chat request (api/chat/requests) carrying the patient's details. Set from the
+     * history load, cleared once the request succeeds.
+     */
+    private var needsChatRequest = false
+    private val chatRequestLock = Mutex()
 
     /**
      * Called with the dashboard's nurse id. Opens the conversation the first time, and again only
@@ -69,6 +83,13 @@ class ChatViewModel : ViewModel() {
             peerName = PEER_NAME,
         )
         peer = newPeer
+        patientInfo = ChatPatientInfo(
+            name = newPeer.patientName,
+            age = patient.age.orEmpty().takeWhile { it.isDigit() }.toIntOrNull() ?: 0,
+            gender = patient.genderName.takeUnless { it.isNullOrBlank() } ?: genderNameFor(patient.genderId),
+            id = patient.uhId.orEmpty(),
+        )
+        needsChatRequest = false
         _state.value = ChatUiState(loading = true)
         loadHistory(newPeer, showSpinner = true)
         listen(newPeer)
@@ -108,6 +129,7 @@ class ChatViewModel : ViewModel() {
 
     private fun deliver(p: ChatPeer, local: ChatMessage) {
         viewModelScope.launch {
+            sendChatRequestIfFirst(p, local.text)
             when (val r = sendMessage(p, local.text)) {
                 is DomainResult.Success -> {
                     Haptics.success()
@@ -124,14 +146,35 @@ class ChatViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Sends the chat request before the conversation's first message. Best effort: a failure
+     * doesn't stop the message, and the request is tried again with the next one.
+     */
+    private suspend fun sendChatRequestIfFirst(p: ChatPeer, firstMessage: String) {
+        chatRequestLock.withLock {
+            if (!needsChatRequest || peer != p) return
+            val info = patientInfo ?: return
+            when (val r = requestChat(p, info, firstMessage)) {
+                is DomainResult.Success -> needsChatRequest = false
+                is DomainResult.Error -> Log.e(TAG, "chat request failed: ${r.exception.message}")
+            }
+        }
+    }
+
     private fun loadHistory(p: ChatPeer, showSpinner: Boolean) {
         viewModelScope.launch {
             if (showSpinner) _state.update { it.copy(loading = true) }
             when (val r = getHistory(p)) {
-                is DomainResult.Success -> _state.update { s ->
-                    // Messages still on their way (or failed) aren't on the server yet: keep them at the end.
-                    val unsent = s.messages.filter { it.status != ChatMessageStatus.SENT }
-                    s.copy(loading = false, loadError = null, messages = r.data + unsent)
+                is DomainResult.Success -> {
+                    if (p == peer) {
+                        needsChatRequest = r.data.isEmpty() &&
+                            _state.value.messages.none { it.status == ChatMessageStatus.SENT }
+                    }
+                    _state.update { s ->
+                        // Messages still on their way (or failed) aren't on the server yet: keep them at the end.
+                        val unsent = s.messages.filter { it.status != ChatMessageStatus.SENT }
+                        s.copy(loading = false, loadError = null, messages = r.data + unsent)
+                    }
                 }
                 is DomainResult.Error -> {
                     Log.e(TAG, "history failed: ${r.exception.message}")

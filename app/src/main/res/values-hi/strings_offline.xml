@@ -25,4 +25,15 @@
         <item quantity="other">ये %1$d एंट्री आपके हेल्थ रिकॉर्ड में कभी सेव नहीं हुईं और हटा दी जाएंगी।</item>
     </plurals>
     <string name="offline_pending_row">%1$s · सिंक बाकी</string>
+    <string name="load_failed_offline">आप ऑफ़लाइन हैं और इस फ़ोन पर अभी कुछ सेव नहीं है। इंटरनेट से जुड़ें और फिर कोशिश करें।</string>
+    <string name="load_failed_server">सर्वर से जवाब नहीं मिला। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="load_failed_allergies">आपकी एलर्जी लोड नहीं हो सकीं</string>
+    <string name="load_failed_vitals">आपके वाइटल्स लोड नहीं हो सके</string>
+    <string name="load_failed_medicines">आपकी दवाइयाँ लोड नहीं हो सकीं</string>
+    <string name="load_failed_doctors">डॉक्टर लोड नहीं हो सके</string>
+    <string name="load_failed_reports">आपकी रिपोर्ट लोड नहीं हो सकीं</string>
+    <string name="load_failed_chat">चैट नहीं खुल सकी</string>
+    <string name="load_failed_fluid_types">ड्रिंक के प्रकार लोड नहीं हो सके</string>
+    <string name="load_failed_prescriptions">आपके प्रिस्क्रिप्शन लोड नहीं हो सके</string>
+    <string name="offline_switch_member">मेंबर बदलने के लिए इंटरनेट से जुड़ें।</string>
 </resources>

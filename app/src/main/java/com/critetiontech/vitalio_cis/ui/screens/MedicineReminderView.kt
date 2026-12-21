@@ -107,6 +107,7 @@ fun MedicineReminderScreen(
 
     val periods by viewModel.periods.collectAsState()
     val loading by viewModel.loading.collectAsState()
+    val loadFailed by viewModel.loadFailed.collectAsState()
     val toast by viewModel.toast.collectAsState()
 
     var showToast by remember { mutableStateOf(false) }
@@ -191,7 +192,10 @@ fun MedicineReminderScreen(
                         }
                     },
                     empty = {
-                        Column(
+                        if (loadFailed) com.critetiontech.ctvitalio.ui.components.LoadFailedMessage(
+                            title = stringResource(R.string.load_failed_medicines),
+                            onRetry = { viewModel.fetchMedicineIntake() },
+                        ) else Column(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState())

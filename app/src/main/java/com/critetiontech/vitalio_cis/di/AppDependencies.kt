@@ -77,6 +77,7 @@ import com.critetiontech.ctvitalio.data.remote.chat.ChatHubClient
 import com.critetiontech.ctvitalio.data.repository.ChatRepositoryImpl
 import com.critetiontech.ctvitalio.domain.usecase.chat.GetChatHistoryUseCase
 import com.critetiontech.ctvitalio.domain.usecase.chat.ObserveChatUseCase
+import com.critetiontech.ctvitalio.domain.usecase.chat.RequestChatUseCase
 import com.critetiontech.ctvitalio.domain.usecase.chat.SendChatMessageUseCase
 import com.critetiontech.ctvitalio.utils.ApiEndPointCorporateModule
 import com.critetiontech.ctvitalio.utils.MyApplication
@@ -179,4 +180,5 @@ object AppDependencies {
     fun getChatHistory() = GetChatHistoryUseCase(chatRepository)
     fun sendChatMessage() = SendChatMessageUseCase(chatRepository)
     fun observeChat() = ObserveChatUseCase(chatRepository)
+    fun requestChat() = RequestChatUseCase(chatRepository)
 }

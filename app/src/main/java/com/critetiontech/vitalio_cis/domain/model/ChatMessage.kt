@@ -30,6 +30,15 @@ data class ChatPeer(
     val peerName: String,
 )
 
+/** The patient details sent as `userInfo` with the first chat request. */
+data class ChatPatientInfo(
+    val name: String,
+    val age: Int,
+    val gender: String,
+    /** The patient's UHID. */
+    val id: String,
+)
+
 /** What the live connection reports. */
 sealed interface ChatLiveEvent {
     /** Connected, or reconnected after a drop: messages may have been missed meanwhile. */

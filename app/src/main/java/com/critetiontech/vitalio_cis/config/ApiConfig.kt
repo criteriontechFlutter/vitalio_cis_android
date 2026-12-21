@@ -100,6 +100,8 @@ object ApiConfig {
     val MODULE_4090 = service(4090)
     /** Fluid intake. */
     val MODULE_4096 = service(4096)
+    /** Billing: Billing/AddBill. */
+    val MODULE_4088 = service(4088)
     /** Masters: country, state, city. */
     val MODULE_4119 = service(4119)
     val MODULE_44374 = service(44374)
@@ -120,6 +122,6 @@ object ApiConfig {
     const val DICTATION_WS = VoiceEndpoints.DICTATION_WS
     const val NUTRI_ANALYSER = "https://nutrianalyser.com:313/api"
     /** Smart ring token storage and vitals. */
-    const val RING_TOKENS = "https://vitalioapi.medvantage.tech:5082/"
+    const val RING_TOKENS = "https://vitalioservice.vitalio.care/callback"
     const val RING_VITALS = "https://demo.vitalio.care:5082/"
 }

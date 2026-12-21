@@ -31,4 +31,6 @@
     <string name="cancel">Cancel</string>
     <string name="nothing_understood">Couldn’t find any health data. Please try again.</string>
     <string name="mic_permission_needed">Microphone permission is needed for voice logging</string>
+    <string name="not_available_title">Not available</string>
+    <string name="not_available_body">Voice logging on the watch isn\'t part of your care plan. Use the Vitalio app on your phone.</string>
 </resources>

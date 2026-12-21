@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 
 /** One row of api/PatientRegistration/GetSubscriptionDetailsByPid. */
 data class SubscriptionDetails(
+    val planId: Int = 0,
     @SerializedName("pId") val pid: Int = 0,
     val clientId: Int = 0,
     val planTier: String? = null,
@@ -35,6 +36,10 @@ data class SubscriptionDetails(
 ) {
     val isActive: Boolean get() = status.equals("Active", ignoreCase = true)
 
+    /** The plan has run out: no longer usable, renewing is offered. */
+    val isExpired: Boolean
+        get() = status?.trim()?.lowercase() in EXPIRED_STATUSES || (!isActive && (renewsInDays ?: 0) < 0)
+
     val parsedFeatures: List<SubscriptionFeature>
         get() = try {
             if (features.isNullOrBlank()) emptyList()
@@ -44,6 +49,8 @@ data class SubscriptionDetails(
             emptyList()
         }
 }
+
+private val EXPIRED_STATUSES = setOf("expired", "inactive", "ended", "lapsed")
 
 data class SubscriptionFeature(
     @SerializedName("FeatureName", alternate = ["featureName"]) val featureName: String? = null,

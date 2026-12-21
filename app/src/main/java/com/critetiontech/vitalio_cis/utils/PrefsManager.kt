@@ -281,8 +281,15 @@ class PrefsManager(context: Context) {
             localData
         }
     } catch (e: Exception) {
+        if (e is kotlinx.coroutines.CancellationException) throw e
         val localData = get(key, String::class.java)
         Log.d("CACHE", "API failed, fallback to cache for $key: ${e.message}")
+        // Offline with nothing saved: the failure must reach the screen. Returning null here read
+        // as "no records" and showed e.g. "No allergies recorded yet" to a patient who was offline.
+        // A server answer (some lists come back as HTTP 400 "No record found") keeps meaning empty.
+        val offline = !NetworkUtils.isConnected(MyApplication.appContext) ||
+            !com.critetiontech.ctvitalio.network.ServerReachability.reachable.value
+        if (localData.isNullOrEmpty() && offline) throw e
         localData
     }
 

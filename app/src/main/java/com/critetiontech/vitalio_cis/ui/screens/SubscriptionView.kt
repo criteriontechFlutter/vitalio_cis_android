@@ -21,6 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.RemoveCircle
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Refresh
@@ -32,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.Routes
+import com.critetiontech.myapplication.utils.LocalNavController
 import com.critetiontech.ctvitalio.ui.components.CommonAppBar
 import com.critetiontech.ctvitalio.ui.feedback.HapticButton
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
@@ -74,6 +79,14 @@ private val SubAmber = Color(0xFFB7791F)
 private val SubAmberIconBg = Color(0xFFB7791F)
 private val SubAmberBg = Color(0xFFFFF8E6)
 private val SubAmberBorder = Color(0xFFF3D9A4)
+// Expired plan (Subscription-4 mockup): grey card, slate banner.
+private val SubExpiredTop = Color(0xFFB8BEC9)
+private val SubExpiredBottom = Color(0xFFA9B0BC)
+private val SubExpiredPill = Color(0xFF5B6270)
+private val SubExpiredIcon = Color(0xFF4B5260)
+private val SubExpiredBg = Color(0xFFE6EAF1)
+private val SubExpiredBorder = Color(0xFFCBD2DD)
+private val SubExpiredText = Color(0xFF9CA3AF)
 
 private val SubTextDark: Color @Composable get() = LocalMyColorScheme.current.textDarkColor
 private val SubTextMid: Color @Composable get() = LocalMyColorScheme.current.textGreyColor
@@ -90,10 +103,23 @@ private fun formatRupees(amount: Double?): String? {
     return "₹" + nf.format(amount)
 }
 
+/** Set on My Subscription's back-stack entry by Upgrade Plan once the upgrade went through. */
+internal const val PLAN_UPGRADED_KEY = "plan_upgraded"
+
 @Composable
 fun SubscriptionScreen(vm: SubscriptionViewModel = viewModel()) {
     val state by vm.state.collectAsState()
     val refreshing by vm.refreshing.collectAsState()
+    val navController = LocalNavController.current
+
+    // Back from Upgrade Plan after a successful upgrade: reload the plan.
+    val upgraded = navController.currentBackStackEntry?.savedStateHandle?.getStateFlow(PLAN_UPGRADED_KEY, false)?.collectAsState()
+    LaunchedEffect(upgraded?.value) {
+        if (upgraded?.value == true) {
+            navController.currentBackStackEntry?.savedStateHandle?.set(PLAN_UPGRADED_KEY, false)
+            vm.refresh()
+        }
+    }
 
     CommonAppBar(title = stringResource(R.string.sub_title)) {
         Box(Modifier.fillMaxSize().background(LocalMyColorScheme.current.dashboardBackgroundColor)) {
@@ -114,19 +140,27 @@ fun SubscriptionScreen(vm: SubscriptionViewModel = viewModel()) {
                     title = stringResource(R.string.sub_none_title),
                     body = stringResource(R.string.sub_none_body),
                     onRetry = vm::load,
+                    actionText = stringResource(R.string.sub_view_plans),
+                    onAction = { navController.navigate(Routes.upgradePlan()) },
                 )
                 is SubscriptionUiState.Loaded -> com.critetiontech.ctvitalio.ui.feedback.StretchPullRefreshBox(
                     isRefreshing = refreshing,
                     onRefresh = vm::refresh,
                     modifier = Modifier.fillMaxSize(),
-                ) { SubscriptionContent(s.plan) }
+                ) {
+                    SubscriptionContent(
+                        s.plan,
+                        onUpgrade = { navController.navigate(Routes.upgradePlan()) },
+                        onRenew = { navController.navigate(Routes.upgradePlan(renew = true)) },
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SubscriptionContent(plan: SubscriptionDetails) {
+private fun SubscriptionContent(plan: SubscriptionDetails, onUpgrade: () -> Unit, onRenew: () -> Unit) {
     val context = LocalContext.current
     val comingSoon = stringResource(R.string.sub_coming_soon)
 
@@ -137,48 +171,53 @@ private fun SubscriptionContent(plan: SubscriptionDetails) {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        val expired = plan.isExpired
         CurrentPlanCard(plan)
-        if (plan.renewsInDays != null || !plan.nextRenewalDate.isNullOrBlank()) RenewalBanner(plan)
+        when {
+            expired -> ExpiredBanner(plan)
+            plan.renewsInDays != null || !plan.nextRenewalDate.isNullOrBlank() -> RenewalBanner(plan)
+        }
         PlanDetailsCard(plan)
         val features = plan.parsedFeatures
-        if (features.isNotEmpty()) FeaturesCard(plan.planTier, features)
+        if (features.isNotEmpty()) FeaturesCard(plan.planTier, features, paused = expired)
 
-        // No upgrade / payment-history APIs yet — the actions are shown as in the design and say so.
-        HapticButton(
-            onClick = { Toast.makeText(context, comingSoon, Toast.LENGTH_SHORT).show() },
-            colors = ButtonDefaults.buttonColors(containerColor = SubButtonBlue),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth().height(50.dp)
-        ) {
-            Text(stringResource(R.string.sub_upgrade_plan), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White)
+        when {
+            // Expired: renew the same plan (another plan can still be chosen below).
+            expired -> {
+                val price = formatRupees(plan.pricePerMonth)
+                val tier = plan.planTier?.takeIf { it.isNotBlank() } ?: plan.planName.orEmpty()
+                SubPrimaryButton(
+                    text = if (price != null) stringResource(R.string.sub_renew_tier_price, tier, price) else stringResource(R.string.sub_renew_tier, tier),
+                    onClick = onRenew,
+                )
+                SubTextLink(stringResource(R.string.sub_choose_other_plan), onUpgrade)
+            }
+            // While a plan is active it can't be changed: no upgrade option.
+            plan.isActive -> Unit
+            else -> SubPrimaryButton(stringResource(R.string.sub_upgrade_plan), onUpgrade)
         }
-        Text(
-            stringResource(R.string.sub_view_payment_history),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { Toast.makeText(context, comingSoon, Toast.LENGTH_SHORT).show() }
-                .padding(vertical = 8.dp),
-            textAlign = TextAlign.Center,
-            fontSize = 14.sp,
-            color = SubTextMid
-        )
+        // No payment-history API yet: the link is shown as in the design and says so.
+        SubTextLink(stringResource(R.string.sub_view_payment_history)) {
+            Toast.makeText(context, comingSoon, Toast.LENGTH_SHORT).show()
+        }
         Spacer(Modifier.height(8.dp))
     }
 }
 
 @Composable
 private fun CurrentPlanCard(plan: SubscriptionDetails) {
+    val expired = plan.isExpired
+    val ink = if (expired) Color(0xFF1F2937) else Color.White
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Brush.verticalGradient(listOf(SubBlueTop, SubBlueBottom)))
+            .background(Brush.verticalGradient(if (expired) listOf(SubExpiredTop, SubExpiredBottom) else listOf(SubBlueTop, SubBlueBottom)))
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.sub_current_plan),
+                stringResource(if (expired) R.string.sub_last_plan else R.string.sub_current_plan),
                 modifier = Modifier
                     .background(Color.White, RoundedCornerShape(20.dp))
                     .padding(horizontal = 7.dp, vertical = 2.dp),
@@ -190,7 +229,14 @@ private fun CurrentPlanCard(plan: SubscriptionDetails) {
                 Text(
                     status,
                     modifier = Modifier
-                        .background(if (plan.isActive) SubGreenPill else Color(0xFF9CA3AF), RoundedCornerShape(20.dp))
+                        .background(
+                            when {
+                                plan.isActive -> SubGreenPill
+                                expired -> SubExpiredPill
+                                else -> Color(0xFF9CA3AF)
+                            },
+                            RoundedCornerShape(20.dp),
+                        )
                         .padding(horizontal = 9.dp, vertical = 2.dp),
                     fontSize = 11.sp,
                     color = Color.White
@@ -199,26 +245,26 @@ private fun CurrentPlanCard(plan: SubscriptionDetails) {
         }
         Spacer(Modifier.height(10.dp))
         plan.planTier?.takeIf { it.isNotBlank() }?.let {
-            Text(it.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White)
+            Text(it.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = ink)
         }
         plan.planName?.takeIf { it.isNotBlank() }?.let {
-            Text(it.uppercase(), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White)
+            Text(it.uppercase(), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = ink)
         }
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 10.dp),
             thickness = 1.dp,
-            color = Color.White.copy(alpha = 0.2f)
+            color = ink.copy(alpha = 0.2f)
         )
         formatRupees(plan.pricePerMonth)?.let { price ->
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)) { append(price) }
                     append("  ")
-                    withStyle(SpanStyle(fontSize = 11.sp, color = Color.White.copy(alpha = 0.9f))) {
+                    withStyle(SpanStyle(fontSize = 11.sp, color = ink.copy(alpha = 0.9f))) {
                         append(stringResource(R.string.sub_per_patient_month))
                     }
                 },
-                color = Color.White
+                color = ink
             )
         }
     }
@@ -265,6 +311,41 @@ private fun RenewalBanner(plan: SubscriptionDetails) {
     }
 }
 
+/** "Plan expired on …": monitoring is paused, records stay viewable. */
+@Composable
+private fun ExpiredBanner(plan: SubscriptionDetails) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (isAppDark) SubExpiredIcon.copy(alpha = 0.25f) else SubExpiredBg)
+            .border(1.dp, if (isAppDark) SubExpiredIcon else SubExpiredBorder, RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(20.dp)
+                .background(SubExpiredIcon, RoundedCornerShape(4.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Default.RemoveCircle, null, tint = Color.White, modifier = Modifier.size(13.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column {
+            val date = plan.nextRenewalDate?.takeIf { it.isNotBlank() }
+            Text(
+                if (date != null) stringResource(R.string.sub_expired_on, date) else stringResource(R.string.sub_expired),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = SubTextDark
+            )
+            Text(stringResource(R.string.sub_expired_body), fontSize = 12.sp, color = SubTextMid)
+        }
+    }
+}
+
 @Composable
 private fun PlanDetailsCard(plan: SubscriptionDetails) {
     val rows = buildList {
@@ -273,7 +354,11 @@ private fun PlanDetailsCard(plan: SubscriptionDetails) {
             ?.let { add(Triple(R.string.sub_validity, it, null)) }
         plan.nextRenewalDate?.takeIf { it.isNotBlank() }?.let { add(Triple(R.string.sub_next_renewal_date, it, null)) }
         plan.status?.takeIf { it.isNotBlank() }?.let {
-            add(Triple(R.string.sub_status, it, if (plan.isActive) SubGreen else SubRed))
+            add(Triple(R.string.sub_status, it, when {
+                plan.isActive -> SubGreen
+                plan.isExpired -> SubExpiredText
+                else -> SubRed
+            }))
         }
     }
     if (rows.isEmpty()) return
@@ -300,28 +385,30 @@ private fun PlanDetailsCard(plan: SubscriptionDetails) {
 }
 
 @Composable
-private fun FeaturesCard(tier: String?, features: List<SubscriptionFeature>) {
+private fun FeaturesCard(tier: String?, features: List<SubscriptionFeature>, paused: Boolean = false) {
     SubWhiteCard {
+        val tierText = tier?.takeIf { it.isNotBlank() }?.uppercase().orEmpty()
         Text(
-            stringResource(R.string.sub_included_features, tier?.takeIf { it.isNotBlank() }?.uppercase().orEmpty()).trim(),
+            stringResource(if (paused) R.string.sub_paused_features else R.string.sub_included_features, tierText).trim(),
             fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
             color = SubTextDark
         )
         HorizontalDivider(modifier = Modifier.padding(top = 10.dp, bottom = 6.dp), thickness = 1.dp, color = SubDivider)
-        features.forEach { FeatureRow(it) }
+        features.forEach { FeatureRow(it, paused) }
     }
 }
 
 @Composable
-private fun FeatureRow(feature: SubscriptionFeature) {
+private fun FeatureRow(feature: SubscriptionFeature, paused: Boolean = false) {
     val details = buildList {
         if (feature.isFull) add(stringResource(R.string.sub_feature_full))
         else feature.usageLimit?.takeIf { it > 0 }?.let { add(stringResource(R.string.sub_feature_limit, it)) }
         feature.availability?.takeIf { it.isNotBlank() }?.let { add(it) }
     }
     Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Default.Check, null, tint = SubGreen, modifier = Modifier.size(15.dp))
+        if (paused) Icon(Icons.Default.Lock, null, tint = SubExpiredText, modifier = Modifier.size(13.dp))
+        else Icon(Icons.Default.Check, null, tint = SubGreen, modifier = Modifier.size(15.dp))
         Spacer(Modifier.width(6.dp))
         Text(
             buildAnnotatedString {
@@ -331,9 +418,36 @@ private fun FeatureRow(feature: SubscriptionFeature) {
                 }
             },
             fontSize = 13.sp,
-            color = SubTextDark
+            color = if (paused) SubTextMid else SubTextDark
         )
     }
+}
+
+@Composable
+private fun SubPrimaryButton(text: String, onClick: () -> Unit) {
+    HapticButton(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(containerColor = SubButtonBlue),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().height(50.dp)
+    ) {
+        Text(text, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White)
+    }
+}
+
+@Composable
+private fun SubTextLink(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp),
+        textAlign = TextAlign.Center,
+        fontSize = 14.sp,
+        color = SubTextMid
+    )
 }
 
 @Composable
@@ -354,6 +468,8 @@ private fun SubCenteredMessage(
     title: String,
     body: String?,
     onRetry: () -> Unit,
+    actionText: String? = null,
+    onAction: (() -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
@@ -368,14 +484,33 @@ private fun SubCenteredMessage(
                 Text(it, fontSize = 13.sp, color = SubTextMid, textAlign = TextAlign.Center)
             }
             Spacer(Modifier.height(18.dp))
-            HapticButton(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(containerColor = SubButtonBlue),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.sub_retry), fontWeight = FontWeight.SemiBold)
+            if (actionText != null && onAction != null) {
+                // A next step (e.g. View Plans) replaces Retry as the main button.
+                HapticButton(
+                    onClick = onAction,
+                    colors = ButtonDefaults.buttonColors(containerColor = SubButtonBlue),
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text(actionText, fontWeight = FontWeight.SemiBold) }
+                Text(
+                    stringResource(R.string.sub_retry),
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onRetry)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    fontSize = 14.sp,
+                    color = SubTextMid
+                )
+            } else {
+                HapticButton(
+                    onClick = onRetry,
+                    colors = ButtonDefaults.buttonColors(containerColor = SubButtonBlue),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.sub_retry), fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }

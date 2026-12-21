@@ -2,6 +2,7 @@ package com.critetiontech.ctvitalio.domain.repository
 
 import com.critetiontech.ctvitalio.domain.model.ChatLiveEvent
 import com.critetiontech.ctvitalio.domain.model.ChatMessage
+import com.critetiontech.ctvitalio.domain.model.ChatPatientInfo
 import com.critetiontech.ctvitalio.domain.model.ChatPeer
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import kotlinx.coroutines.flow.Flow
@@ -12,6 +13,9 @@ interface ChatRepository {
 
     /** Sends a text message; returns it as the server saved it. */
     suspend fun sendText(peer: ChatPeer, text: String): DomainResult<ChatMessage>
+
+    /** POST api/chat/requests: opens the conversation with [peer], carrying the patient's details. */
+    suspend fun requestChat(peer: ChatPeer, patient: ChatPatientInfo, notes: String): DomainResult<Unit>
 
     /**
      * Live messages from [peer] while collected. Reconnects by itself after a drop and emits

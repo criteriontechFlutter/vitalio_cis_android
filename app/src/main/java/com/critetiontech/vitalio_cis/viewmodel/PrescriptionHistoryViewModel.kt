@@ -131,6 +131,13 @@ private fun isNoRecord(text: String?): Boolean = runCatching {
     v != null && v.isJsonPrimitive && v.asString.contains("no record", ignoreCase = true)
 }.getOrDefault(false)
 
+/** Why a prescription load failed, in words: offline says so instead of "Something went wrong". */
+private fun loadFailedText(): String {
+    val online = com.critetiontech.ctvitalio.network.ServerReachability.reachable.value &&
+        com.critetiontech.ctvitalio.utils.NetworkUtils.isConnected(MyApplication.appContext)
+    return str(if (online) R.string.load_failed_server else R.string.load_failed_offline)
+}
+
 private class ServerError(val code: Int) : Exception("HTTP $code")
 
 /**
@@ -197,12 +204,12 @@ class PrescriptionHistoryViewModel : ViewModel() {
                 path = "api/PatientHistoryByUHID/PatientMedicalSummary",
                 params = mapOf("uhid" to keys.uhid, "clientId" to keys.clientId, "userId" to keys.userId),
                 emptyBody = """{"status":1,"responseValue":[]}""",
-            ) ?: return RxUiState.Error(str(R.string.report_something_went_wrong))
+            ) ?: return RxUiState.Error(loadFailedText())
             val parsed = AppGson.fromJson(body, MedicalSummaryResponse::class.java)
             RxUiState.Success(parsed?.responseValue.orEmpty().sortedByDescending { it.visitDate.orEmpty() })
         } catch (e: Exception) {
             Log.e("PrescriptionHistoryVM", "Summary failed", e)
-            RxUiState.Error(str(R.string.report_something_went_wrong))
+            RxUiState.Error(loadFailedText())
         }
     }
 }
@@ -243,11 +250,11 @@ class PrescriptionDetailViewModel : ViewModel() {
                     params = mapOf("pmId" to pmId, "clientId" to keys.clientId, "userId" to keys.userId),
                     emptyBody = """{"status":1,"responseValue":{}}""",
                 )
-                if (body == null) RxUiState.Error(str(R.string.report_something_went_wrong))
+                if (body == null) RxUiState.Error(loadFailedText())
                 else RxUiState.Success(AppGson.fromJson(body, MedicalDetailsResponse::class.java)?.responseValue ?: MedicalDetailsValue())
             } catch (e: Exception) {
                 Log.e("PrescriptionDetailVM", "Details failed", e)
-                RxUiState.Error(str(R.string.report_something_went_wrong))
+                RxUiState.Error(loadFailedText())
             }
         }
     }

@@ -56,6 +56,10 @@ class HomeViewModel : ViewModel() {
     /** True once the dashboard has answered, so the chat can tell "no nurse" from "still loading". */
     val dashboardLoaded: StateFlow<Boolean> = _dashboardLoaded
 
+    private val _dashboardFailed = MutableStateFlow(false)
+    /** The dashboard couldn't be loaded and nothing was saved: "no nurse" would be a guess. */
+    val dashboardFailed: StateFlow<Boolean> = _dashboardFailed
+
     private val _dailyMedicines = MutableStateFlow<List<com.critetiontech.ctvitalio.model.MedicineItem>>(emptyList())
     val dailyMedicines: StateFlow<List<com.critetiontech.ctvitalio.model.MedicineItem>> = _dailyMedicines
 
@@ -102,6 +106,11 @@ class HomeViewModel : ViewModel() {
     /** Vitals and upcoming appointments. */
     private suspend fun loadDashboard(cache: Boolean) {
         val patient = prefs.getPatient() ?: return
+        // Show the saved dashboard at once; on a weak network the call below can take a while
+        if (cache && _vitalList.value.isEmpty()) {
+            ApiHelper().cachedBody(MyApplication.appContext, endpoints.getPatientDashboardData)
+                ?.let { saved -> runCatching { applyDashboard(saved, patient.pid) } }
+        }
         try {
             val params = mapOf("UHID" to patient.uhId, "clientId" to patient.clientId.toString())
             val response = ApiHelper().callApi(
@@ -111,27 +120,32 @@ class HomeViewModel : ViewModel() {
             ) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
+            _dashboardFailed.value = !response.isSuccessful
             if (response.isSuccessful) {
-                val body = response.body()?.string()
-                val parsed = AppGson.fromJson(body, DashboardResponse::class.java)
-                if (parsed.status == 1) {
-                    _vitalList.value = PendingEntries.overlayVitals(parsed.responseValue.latestVitals)
-                    _appointments.value = parsed.responseValue.upcomingAppointments
-                    // Latest record that has something to show.
-                    _visitInfo.value = parsed.responseValue.patientInfo.orEmpty()
-                        .filter { it.hasContent }
-                        .maxByOrNull { it.pmId }
-                    val members = parsed.responseValue.activeMember.orEmpty().filter { it.activeMemberId > 0 }
-                    _careNurseId.value = (members.firstOrNull { it.pid == patient.pid } ?: members.firstOrNull())
-                        ?.activeMemberId
-                }
+                applyDashboard(response.body()?.string(), patient.pid)
             }
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            _dashboardFailed.value = true
             Log.e("HomeViewModel", "loadDashboard error: ${e.message}")
         } finally {
             // Answered or failed: either way the chat stops waiting for a nurse id.
             _dashboardLoaded.value = true
         }
+    }
+
+    private fun applyDashboard(body: String?, pid: Int) {
+        val parsed = AppGson.fromJson(body, DashboardResponse::class.java) ?: return
+        if (parsed.status != 1) return
+        _vitalList.value = PendingEntries.overlayVitals(parsed.responseValue.latestVitals)
+        _appointments.value = parsed.responseValue.upcomingAppointments
+        // Latest record that has something to show.
+        _visitInfo.value = parsed.responseValue.patientInfo.orEmpty()
+            .filter { it.hasContent }
+            .maxByOrNull { it.pmId }
+        val members = parsed.responseValue.activeMember.orEmpty().filter { it.activeMemberId > 0 }
+        _careNurseId.value = (members.firstOrNull { it.pid == pid } ?: members.firstOrNull())
+            ?.activeMemberId
     }
 
     fun fetchDietOverview() {

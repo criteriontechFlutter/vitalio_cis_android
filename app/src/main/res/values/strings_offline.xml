@@ -25,4 +25,15 @@
         <item quantity="other">These %1$d entries were never saved to your health record and will be deleted.</item>
     </plurals>
     <string name="offline_pending_row">%1$s · Pending sync</string>
+    <string name="load_failed_offline">You\'re offline and nothing is saved on this phone yet. Connect to the internet and try again.</string>
+    <string name="load_failed_server">The server didn\'t answer. Please try again in a moment.</string>
+    <string name="load_failed_allergies">Couldn\'t load your allergies</string>
+    <string name="load_failed_vitals">Couldn\'t load your vitals</string>
+    <string name="load_failed_medicines">Couldn\'t load your medicines</string>
+    <string name="load_failed_doctors">Couldn\'t load doctors</string>
+    <string name="load_failed_reports">Couldn\'t load your reports</string>
+    <string name="load_failed_chat">Couldn\'t open chat</string>
+    <string name="load_failed_fluid_types">Couldn\'t load drink types</string>
+    <string name="load_failed_prescriptions">Couldn\'t load your prescriptions</string>
+    <string name="offline_switch_member">Connect to the internet to switch member.</string>
 </resources>
