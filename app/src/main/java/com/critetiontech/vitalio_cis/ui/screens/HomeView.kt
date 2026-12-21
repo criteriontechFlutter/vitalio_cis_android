@@ -175,7 +175,9 @@ fun DashboardScreen(
 
     // Double-tap back to exit
     var backPressedOnce by remember { mutableStateOf(false) }
-    BackHandler {
+    // While the plan has expired the lock screen handles back (leaves the app at once).
+    val gate by com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.state.collectAsState()
+    BackHandler(enabled = gate !is com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.State.Locked) {
         if (backPressedOnce) {
             (context as? Activity)?.finish()
         } else {

@@ -11,6 +11,7 @@ import com.critetiontech.ctvitalio.R
 import com.critetiontech.ctvitalio.di.AppDependencies
 import com.critetiontech.ctvitalio.digidoctor.DigiDoctorConfig
 import com.critetiontech.ctvitalio.utils.Patient
+import com.critetiontech.ctvitalio.viewmodel.SubscriptionGate
 import com.google.firebase.remoteconfig.ConfigUpdate
 import com.google.firebase.remoteconfig.ConfigUpdateListener
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -64,7 +65,8 @@ object FeatureFlags {
 
     fun isEnabled(feature: AppFeature): Boolean =
         (_enabled.value[feature] ?: true) &&
-            feature !in DigiDoctorConfig.hiddenFeatures(AppDependencies.prefs.getPatient())
+            feature !in DigiDoctorConfig.hiddenFeatures(AppDependencies.prefs.getPatient()) &&
+            PlanFeatures.allows(feature, SubscriptionGate.planFeatureIds.value)
 
     fun init() {
         val rc = FirebaseRemoteConfig.getInstance()
@@ -97,16 +99,25 @@ object FeatureFlags {
 }
 
 /**
- * Live feature switches for the signed-in patient; recomposes when an admin flips one.
- * Modules the patient's client never gets (see [DigiDoctorConfig.hiddenFeatures]) read as off.
+ * Live feature switches for the signed-in patient; recomposes when an admin flips one or the
+ * plan changes. Modules the patient's client never gets (see [DigiDoctorConfig.hiddenFeatures])
+ * and modules their plan doesn't include (see [PlanFeatures]) read as off.
  */
 @Composable
 fun rememberFeatureFlags(): Map<AppFeature, Boolean> {
     val flags = rememberGlobalFeatureFlags()
     val hidden = remember { DigiDoctorConfig.hiddenFeatures(AppDependencies.prefs.getPatient()) }
-    return remember(flags, hidden) {
-        if (hidden.isEmpty()) flags else flags.mapValues { (feature, on) -> on && feature !in hidden }
+    val planIds by SubscriptionGate.planFeatureIds.collectAsState()
+    return remember(flags, hidden, planIds) {
+        flags.mapValues { (feature, on) -> on && feature !in hidden && PlanFeatures.allows(feature, planIds) }
     }
+}
+
+/** False when the patient's plan doesn't include [feature] (an admin switch aside). */
+@Composable
+fun rememberPlanAllows(feature: AppFeature): Boolean {
+    val planIds by SubscriptionGate.planFeatureIds.collectAsState()
+    return PlanFeatures.allows(feature, planIds)
 }
 
 /** The Remote Config switches as set for everyone, without per-client overrides (admin page). */

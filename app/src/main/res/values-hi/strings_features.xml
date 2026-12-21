@@ -5,6 +5,8 @@
     <string name="ff_info">यहाँ के स्विच ऐप के सभी यूज़र्स के लिए मॉड्यूल चालू या बंद करते हैं। बदलाव कुछ सेकंड में खुले ऐप्स तक पहुँच जाते हैं।</string>
     <string name="ff_admin_only">यह पेज सिर्फ़ ऐप एडमिन के लिए है।</string>
     <string name="ff_disabled_message">यह सुविधा अभी उपलब्ध नहीं है।</string>
+    <string name="ff_not_in_plan_message">यह सुविधा आपके प्लान में शामिल नहीं है।</string>
+    <string name="ff_not_in_plan_action">मेरा प्लान देखें</string>
     <string name="ff_load_failed">सेव किए गए स्विच लोड नहीं हो सके (%1$s)। cis_app_config/feature_flags के Firestore rules जाँचें।</string>
     <string name="ff_save_failed">सेव नहीं हो सका: %1$s</string>
     <string name="ff_status_on">सभी यूज़र्स के लिए चालू</string>

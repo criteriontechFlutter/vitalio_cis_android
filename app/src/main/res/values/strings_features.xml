@@ -5,6 +5,8 @@
     <string name="ff_info">Switches here turn a module on or off for every user of the app. Changes reach open apps within a few seconds.</string>
     <string name="ff_admin_only">This page is only for the app admin.</string>
     <string name="ff_disabled_message">This feature is not available right now.</string>
+    <string name="ff_not_in_plan_message">This feature is not included in your plan.</string>
+    <string name="ff_not_in_plan_action">View my plan</string>
     <string name="ff_load_failed">Could not load saved switches (%1$s). Check the Firestore rules for cis_app_config/feature_flags.</string>
     <string name="ff_save_failed">Could not save: %1$s</string>
     <string name="ff_status_on">On for all users</string>

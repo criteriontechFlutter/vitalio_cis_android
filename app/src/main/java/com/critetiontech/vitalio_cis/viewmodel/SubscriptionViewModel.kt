@@ -36,9 +36,14 @@ data class SubscriptionDetails(
 ) {
     val isActive: Boolean get() = status.equals("Active", ignoreCase = true)
 
-    /** The plan has run out: no longer usable, renewing is offered. */
+    /**
+     * The plan has run out: no longer usable, renewing is offered. Besides the server's status,
+     * a renewal date already behind us counts, in case the server has not flipped the status yet.
+     */
     val isExpired: Boolean
-        get() = status?.trim()?.lowercase() in EXPIRED_STATUSES || (!isActive && (renewsInDays ?: 0) < 0)
+        get() = status?.trim()?.lowercase() in EXPIRED_STATUSES ||
+            (renewsInDays ?: 0) < 0 ||
+            SubscriptionRenewalReminder.parseRenewalDate(nextRenewalDate)?.isBefore(java.time.LocalDate.now()) == true
 
     val parsedFeatures: List<SubscriptionFeature>
         get() = try {
@@ -53,6 +58,8 @@ data class SubscriptionDetails(
 private val EXPIRED_STATUSES = setOf("expired", "inactive", "ended", "lapsed")
 
 data class SubscriptionFeature(
+    /** Feature master id: fixed, the key that opens app modules (see [com.critetiontech.ctvitalio.config.PlanFeatures]). */
+    @SerializedName("id", alternate = ["featureId"]) val id: Int = 0,
     @SerializedName("FeatureName", alternate = ["featureName"]) val featureName: String? = null,
     val accessType: String? = null,
     val usageLimit: Int? = null,
@@ -96,19 +103,27 @@ class SubscriptionViewModel : ViewModel() {
         }
     }
 
-    private suspend fun fetch(): SubscriptionUiState {
-        val patient = AppDependencies.prefs.getPatient()
-        if (patient == null || patient.pid <= 0 || patient.clientId <= 0) return SubscriptionUiState.Error
-        return try {
+    private suspend fun fetch(): SubscriptionUiState = loadSubscription()
+}
+
+/**
+ * The signed-in patient's plan from GetSubscriptionDetailsByPid (the saved copy when offline).
+ * Every load also updates [SubscriptionGate], so the app lock follows what the patient sees.
+ */
+internal suspend fun loadSubscription(): SubscriptionUiState {
+    val patient = AppDependencies.prefs.getPatient()
+    val result = run {
+        if (patient == null || patient.pid <= 0 || patient.clientId <= 0) return@run SubscriptionUiState.Error
+        try {
             // Saved copy is shown when offline; "No record found" is cached as an empty list
             val body = fetchCached(
                 cacheKey = "subscription_${patient.pid}",
                 path = "api/PatientRegistration/GetSubscriptionDetailsByPid",
                 params = mapOf("pid" to patient.pid, "ClientId" to patient.clientId),
                 emptyBody = """{"status":1,"responseValue":[]}""",
-            ) ?: return SubscriptionUiState.Error
+            ) ?: return@run SubscriptionUiState.Error
             val value = JsonParser.parseString(body).asJsonObject.get("responseValue")
-            if (value == null || !value.isJsonArray) return SubscriptionUiState.Error
+            if (value == null || !value.isJsonArray) return@run SubscriptionUiState.Error
             val plans = AppGson.fromJson(value, Array<SubscriptionDetails>::class.java).toList()
             // Prefer the active plan if the server ever sends history alongside it.
             val plan = plans.firstOrNull { it.isActive } ?: plans.firstOrNull()
@@ -121,4 +136,6 @@ class SubscriptionViewModel : ViewModel() {
             SubscriptionUiState.Error
         }
     }
+    SubscriptionGate.publish(patient?.pid ?: 0, result)
+    return result
 }

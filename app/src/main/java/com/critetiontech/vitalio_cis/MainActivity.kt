@@ -107,6 +107,7 @@ import com.critetiontech.ctvitalio.healthconnect.WearableSync
 import kotlinx.coroutines.launch
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 
 class MainActivity : ComponentActivity() {
 
@@ -117,8 +118,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Pull new readings from the user's watch/health apps (throttled inside)
-        lifecycleScope.launch { WearableSync.syncIfDue(applicationContext) }
+        // Back in the foreground: has the plan expired (or been renewed) meanwhile?
+        com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.refresh()
+        // Pull new readings from the user's watch/health apps (throttled inside); not while locked
+        if (!com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.isLocked) {
+            lifecycleScope.launch { WearableSync.syncIfDue(applicationContext) }
+        }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -419,6 +424,19 @@ class MainActivity : ComponentActivity() {
                         // login/OTP header. Home sets its own (it changes while pulling down).
                         val backStack by navController.currentBackStackEntryAsState()
                         val route = backStack?.destination?.route
+
+                        // Expired plan: the lock screen covers every page but those needed to renew,
+                        // however the page was reached (drawer, tabs, a notification, voice).
+                        val gate by com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.state.collectAsState()
+                        androidx.compose.runtime.LaunchedEffect(route) {
+                            com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.refresh()
+                        }
+                        val locked = gate as? com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.State.Locked
+                        if (locked != null && route != null &&
+                            route !in com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.allowedRoutes
+                        ) {
+                            com.critetiontech.ctvitalio.ui.screens.SubscriptionLockedScreen(locked.plan)
+                        }
                         val darkTheme = com.critetiontech.ctvitalio.ui.theme.isAppDark
                         val view = androidx.compose.ui.platform.LocalView.current
                         androidx.compose.runtime.LaunchedEffect(route, darkTheme) {
