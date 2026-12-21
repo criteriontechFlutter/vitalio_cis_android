@@ -1,6 +1,5 @@
 package com.critetiontech.ctvitalio.ui.screens
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -152,6 +150,7 @@ fun SubscriptionScreen(vm: SubscriptionViewModel = viewModel()) {
                         s.plan,
                         onUpgrade = { navController.navigate(Routes.upgradePlan()) },
                         onRenew = { navController.navigate(Routes.upgradePlan(renew = true)) },
+                        onPaymentHistory = { navController.navigate(Routes.PAYMENT_HISTORY) },
                     )
                 }
             }
@@ -160,9 +159,12 @@ fun SubscriptionScreen(vm: SubscriptionViewModel = viewModel()) {
 }
 
 @Composable
-private fun SubscriptionContent(plan: SubscriptionDetails, onUpgrade: () -> Unit, onRenew: () -> Unit) {
-    val context = LocalContext.current
-    val comingSoon = stringResource(R.string.sub_coming_soon)
+private fun SubscriptionContent(
+    plan: SubscriptionDetails,
+    onUpgrade: () -> Unit,
+    onRenew: () -> Unit,
+    onPaymentHistory: () -> Unit,
+) {
 
     Column(
         modifier = Modifier
@@ -196,10 +198,7 @@ private fun SubscriptionContent(plan: SubscriptionDetails, onUpgrade: () -> Unit
             plan.isActive -> Unit
             else -> SubPrimaryButton(stringResource(R.string.sub_upgrade_plan), onUpgrade)
         }
-        // No payment-history API yet: the link is shown as in the design and says so.
-        SubTextLink(stringResource(R.string.sub_view_payment_history)) {
-            Toast.makeText(context, comingSoon, Toast.LENGTH_SHORT).show()
-        }
+        SubTextLink(stringResource(R.string.sub_view_payment_history), onPaymentHistory)
         Spacer(Modifier.height(8.dp))
     }
 }

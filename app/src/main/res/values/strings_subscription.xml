@@ -74,4 +74,16 @@
     <string name="up_cycle_quarter">quarter</string>
     <string name="up_cycle_half_year">6 months</string>
     <string name="up_cycle_year">year</string>
+    <!-- Payment History -->
+    <string name="ph_title">Payment History</string>
+    <string name="ph_subscription_payment">Subscription plan</string>
+    <string name="ph_paid">Paid</string>
+    <string name="ph_due">Due %1$s</string>
+    <string name="ph_invoice">Invoice</string>
+    <string name="ph_invoice_title">Invoice</string>
+    <string name="ph_bill_no">Bill No.</string>
+    <string name="ph_date">Date</string>
+    <string name="ph_balance">Balance</string>
+    <string name="ph_empty">No payments yet.</string>
+    <string name="ph_load_failed">Couldn\'t load your payments. Please try again.</string>
 </resources>

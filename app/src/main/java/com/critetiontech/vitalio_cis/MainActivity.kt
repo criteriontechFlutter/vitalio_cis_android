@@ -216,6 +216,7 @@ class MainActivity : ComponentActivity() {
                             }
                             composable(Routes.NUTRITION_ANALYTICS) { FeatureGate(AppFeature.DIET) { com.critetiontech.ctvitalio.ui.screens.NutritionAnalyticsScreen() } }
                             composable(Routes.PRESCRIPTION) { FeatureGate(AppFeature.PRESCRIPTIONS) { PrescriptionScreen() } }
+                            composable(Routes.PAYMENT_HISTORY) { FeatureGate(AppFeature.SUBSCRIPTION) { com.critetiontech.ctvitalio.ui.screens.PaymentHistoryScreen() } }
                             composable(Routes.MY_SUBSCRIPTION) { FeatureGate(AppFeature.SUBSCRIPTION) { com.critetiontech.ctvitalio.ui.screens.SubscriptionScreen() } }
                             composable(
                                 Routes.UPGRADE_PLAN_PATTERN,
