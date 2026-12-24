@@ -1981,7 +1981,7 @@ fun OtherSection() {
             if (showReport) UploadReportCard(Modifier.weight(1f).fillMaxHeight())
             if (showPrescription) UploadPrescriptionCard(Modifier.weight(1f).fillMaxHeight())
         }
-        // Digi Doctor investigations + prescriptions (client 1346 only)
+        // Digi Doctor investigations + prescriptions (ELMCH client only, see DigiDoctorConfig.CLIENT_ID)
         if (showDigiDoctor) {
             if (showReport || showPrescription) Spacer(Modifier.height(12.dp))
             com.critetiontech.ctvitalio.digidoctor.ui.home.DigiDoctorHomeCards()

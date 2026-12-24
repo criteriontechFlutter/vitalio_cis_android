@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.digidoctor
 
+import com.critetiontech.ctvitalio.config.ApiConfig
+import com.critetiontech.ctvitalio.config.ApiEnvironment
 import com.critetiontech.ctvitalio.config.AppFeature
 import com.critetiontech.ctvitalio.domain.model.LoginPatient
 import com.critetiontech.ctvitalio.utils.Patient
@@ -10,8 +12,15 @@ import com.critetiontech.ctvitalio.utils.Patient
  */
 object DigiDoctorConfig {
 
-    /** The only client that sees the Digi Doctor features. */
-    const val CLIENT_ID = 1346
+    /**
+     * The only client that sees the Digi Doctor features: ELMCH, whose id differs per server.
+     * Staging has no ELMCH client, so no one there gets them (its 2344 is another clinic).
+     */
+    val CLIENT_ID: Int = when (ApiConfig.environment) {
+        ApiEnvironment.PRODUCTION -> 1346
+        ApiEnvironment.LOCAL -> 2344
+        ApiEnvironment.STAGING -> 0
+    }
 
     /** Digi Doctor's HIS server (same URL as the Flutter app's `eraBaseUrl`). No valid HTTPS yet. */
     const val HIS_BASE_URL = "http://hisapi.digidoctor.in/api/"
@@ -20,7 +29,7 @@ object DigiDoctorConfig {
     internal const val HIS_USERNAME = "H!\$\$erV!Ce"
     internal const val HIS_PASSWORD = "0785C700-B96C-44DA-A3A7-AD76C58A9FBC"
 
-    fun isEnabledFor(patient: Patient?): Boolean = patient?.clientId == CLIENT_ID
+    fun isEnabledFor(patient: Patient?): Boolean = CLIENT_ID > 0 && patient?.clientId == CLIENT_ID
 
     /**
      * This client signs in with the mobile number only, never the UHID. True when [enteredKey] is
@@ -29,7 +38,7 @@ object DigiDoctorConfig {
     fun blocksUhidLogin(enteredKey: String, patients: List<LoginPatient>): Boolean {
         val key = enteredKey.trim()
         if (MOBILE_NUMBER.matches(key)) return false
-        return patients.any { it.clientId == CLIENT_ID && it.uhid.trim().equals(key, ignoreCase = true) }
+        return CLIENT_ID > 0 && patients.any { it.clientId == CLIENT_ID && it.uhid.trim().equals(key, ignoreCase = true) }
     }
 
     /** A 10-digit Indian mobile number, optionally prefixed by +91, 91 or 0. */
