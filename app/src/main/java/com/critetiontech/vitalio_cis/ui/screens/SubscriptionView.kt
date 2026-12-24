@@ -242,8 +242,7 @@ private fun SubscriptionContent(
                 )
                 SubTextLink(stringResource(R.string.sub_choose_other_plan), onUpgrade)
             }
-            // While a plan is active it can't be changed: no upgrade option.
-            plan.isActive -> Unit
+            // Active or no plan: offer a move to another tier.
             else -> SubPrimaryButton(stringResource(R.string.sub_upgrade_plan), onUpgrade)
         }
         SubTextLink(stringResource(R.string.sub_view_payment_history), onPaymentHistory)
