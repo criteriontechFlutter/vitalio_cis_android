@@ -180,7 +180,7 @@ class MainActivity : ComponentActivity() {
                             composable(Routes.LEGAL + "/{page}") { backStackEntry ->
                                 val page = backStackEntry.arguments?.getString("page")
                                     ?.let { runCatching { com.critetiontech.ctvitalio.ui.screens.LegalPage.valueOf(it) }.getOrNull() }
-                                    ?: com.critetiontech.ctvitalio.ui.screens.LegalPage.TERMS
+                                    ?: com.critetiontech.ctvitalio.ui.screens.LegalPage.PRIVACY
                                 com.critetiontech.ctvitalio.ui.screens.LegalWebViewScreen(page)
                             }
                             composable(Routes.MANAGEMEDICAIONS) { FeatureGate(AppFeature.MEDICINE) { ManageMedicationsPreview() } }
