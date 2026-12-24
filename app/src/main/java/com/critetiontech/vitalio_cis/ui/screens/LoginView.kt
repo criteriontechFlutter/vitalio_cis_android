@@ -351,20 +351,6 @@ fun LoginCard(viewModel: LoginViewModel = viewModel()) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.auth_login_terms_link),
-                    fontSize = 12.sp,
-                    color = AppColors.Primary,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier
-                        .clickable { navController.navigate("${Routes.LEGAL}/${LegalPage.TERMS.name}") }
-                        .padding(vertical = 6.dp, horizontal = 2.dp)
-                )
-                Text(
-                    text = " ${stringResource(R.string.auth_login_terms_and)} ",
-                    fontSize = 12.sp,
-                    color = colors.textGreyColor
-                )
-                Text(
                     text = stringResource(R.string.auth_login_privacy_link),
                     fontSize = 12.sp,
                     color = AppColors.Primary,

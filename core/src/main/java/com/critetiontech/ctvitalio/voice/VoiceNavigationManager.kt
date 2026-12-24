@@ -207,6 +207,9 @@ object VoiceNavigationManager {
     @Volatile private var sessionToken = 0
 
     /** Shown on the listening screen when a turn produced nothing to log. */
+    /** The session whose saved data was already counted against the plan's voice allowance. */
+    @Volatile private var usageCountedSession = -1
+
     private val _statusMessage = MutableStateFlow("")
     val statusMessage: StateFlow<String> = _statusMessage.asStateFlow()
 
@@ -300,6 +303,15 @@ object VoiceNavigationManager {
         scope.launch {
             try {
                 if (token != sessionToken) return@launch   // stopped before we got going
+                // The patient's plan may cap voice entries (e.g. a few a month on Tier 1).
+                val blocked = runCatching { backend.voiceBlockedReason() }.getOrNull()
+                if (blocked != null) {
+                    isStarting.set(false)
+                    finishSession(analyze = false)
+                    withContext(Dispatchers.Main) { _statusMessage.value = blocked }
+                    return@launch
+                }
+                if (token != sessionToken) return@launch
                 wsEverConnected = false
                 connectWebSocket()
                 if (token != sessionToken) { closeWebSocket(); return@launch }
@@ -474,7 +486,13 @@ object VoiceNavigationManager {
 
             val summaries = outcomes.mapNotNull { it.summary }
             val failed    = outcomes.fold(VoiceExtractedData()) { acc, o -> acc.merge(o.failed) }
-            VoiceSessionAnalytics.onItemSaved(outcomes.sumOf { it.savedCount })
+            val savedCount = outcomes.sumOf { it.savedCount }
+            VoiceSessionAnalytics.onItemSaved(savedCount)
+            // Count one use of the plan's voice allowance per session, however many retries.
+            if (savedCount > 0 && usageCountedSession != sessionToken) {
+                usageCountedSession = sessionToken
+                launch { runCatching { backend.onVoiceEntrySaved() } }
+            }
             if (!failed.isEmpty) VoiceSessionAnalytics.onItemFailed(failed.itemCount)
 
             // TTS confirmation — speak what was saved

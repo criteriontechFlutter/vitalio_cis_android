@@ -175,7 +175,9 @@ fun DashboardScreen(
 
     // Double-tap back to exit
     var backPressedOnce by remember { mutableStateOf(false) }
-    BackHandler {
+    // While the plan has expired the lock screen handles back (leaves the app at once).
+    val gate by com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.state.collectAsState()
+    BackHandler(enabled = gate !is com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.State.Locked) {
         if (backPressedOnce) {
             (context as? Activity)?.finish()
         } else {
@@ -1979,7 +1981,7 @@ fun OtherSection() {
             if (showReport) UploadReportCard(Modifier.weight(1f).fillMaxHeight())
             if (showPrescription) UploadPrescriptionCard(Modifier.weight(1f).fillMaxHeight())
         }
-        // Digi Doctor investigations + prescriptions (client 1346 only)
+        // Digi Doctor investigations + prescriptions (ELMCH client only, see DigiDoctorConfig.CLIENT_ID)
         if (showDigiDoctor) {
             if (showReport || showPrescription) Spacer(Modifier.height(12.dp))
             com.critetiontech.ctvitalio.digidoctor.ui.home.DigiDoctorHomeCards()

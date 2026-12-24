@@ -324,6 +324,8 @@ class UpgradePlanViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                 }
                 addBill(patient, s, pricing, paymentMode)
                 _state.update { it.copy(submitting = false, step = UpgradeStep.DONE) }
+                // Paid: unlock the app as soon as the server shows the plan active.
+                SubscriptionGate.refresh(force = true)
             } catch (e: Exception) {
                 Log.e(TAG, "pay failed", e)
                 val msg = e.message?.takeIf { it.isNotBlank() } ?: "Something went wrong. Please try again."

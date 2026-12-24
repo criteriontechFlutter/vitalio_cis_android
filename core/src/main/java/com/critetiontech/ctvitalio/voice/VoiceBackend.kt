@@ -30,6 +30,17 @@ interface VoiceBackend {
     suspend fun addIntake(body: Map<String, Any>): Boolean
     suspend fun addOutput(body: Map<String, Any>): Boolean
     suspend fun markMedicineTaken(scheduleId: Int, scheduledDateTime: String): Boolean
+
+    // ── Plan allowance (subscription caps) ──
+
+    /**
+     * Checked before the mic opens: null lets the session start; otherwise the message to show
+     * instead (e.g. this month's voice entries are used up). Fails open by default.
+     */
+    suspend fun voiceBlockedReason(): String? = null
+
+    /** A session saved data: one use of the patient's voice allowance. Called once per session. */
+    suspend fun onVoiceEntrySaved() {}
 }
 
 object VoiceCore {

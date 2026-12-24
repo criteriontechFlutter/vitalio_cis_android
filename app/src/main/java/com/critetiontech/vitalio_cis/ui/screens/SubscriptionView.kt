@@ -9,6 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -158,12 +164,54 @@ fun SubscriptionScreen(vm: SubscriptionViewModel = viewModel()) {
     }
 }
 
+/**
+ * Shown over the whole app while the plan has expired (see [com.critetiontech.ctvitalio.viewmodel.SubscriptionGate]).
+ * Only renewing, another plan, payment history and signing out lead anywhere; back leaves the app.
+ */
+@Composable
+fun SubscriptionLockedScreen(plan: SubscriptionDetails) {
+    val navController = LocalNavController.current
+    val context = LocalContext.current
+    BackHandler { (context as? android.app.Activity)?.finish() }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LocalMyColorScheme.current.dashboardBackgroundColor)
+            // Nothing underneath may be touched while locked.
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp)) {
+            Text(stringResource(R.string.sub_locked_title), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = SubTextDark)
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.sub_locked_body), fontSize = 14.sp, color = SubTextMid)
+        }
+        Box(Modifier.weight(1f)) {
+            SubscriptionContent(
+                plan,
+                onUpgrade = { navController.navigate(Routes.upgradePlan()) },
+                onRenew = { navController.navigate(Routes.upgradePlan(renew = true)) },
+                onPaymentHistory = { navController.navigate(Routes.PAYMENT_HISTORY) },
+                onLogout = {
+                    com.critetiontech.ctvitalio.utils.PrefsManager(context).clearAll()
+                    com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.reset()
+                    com.critetiontech.ctvitalio.reminder.MedicineReminderScheduler.requestSync(context)
+                    com.critetiontech.ctvitalio.reminder.AppointmentReminders.requestSync(context)
+                    navController.navigate(Routes.LOGIN) { popUpTo(0) { inclusive = true } }
+                },
+            )
+        }
+    }
+}
+
 @Composable
 private fun SubscriptionContent(
     plan: SubscriptionDetails,
     onUpgrade: () -> Unit,
     onRenew: () -> Unit,
     onPaymentHistory: () -> Unit,
+    onLogout: (() -> Unit)? = null,
 ) {
 
     Column(
@@ -194,11 +242,11 @@ private fun SubscriptionContent(
                 )
                 SubTextLink(stringResource(R.string.sub_choose_other_plan), onUpgrade)
             }
-            // While a plan is active it can't be changed: no upgrade option.
-            plan.isActive -> Unit
+            // Active or no plan: offer a move to another tier.
             else -> SubPrimaryButton(stringResource(R.string.sub_upgrade_plan), onUpgrade)
         }
         SubTextLink(stringResource(R.string.sub_view_payment_history), onPaymentHistory)
+        if (onLogout != null) SubTextLink(stringResource(R.string.profile_logout_confirm), onLogout)
         Spacer(Modifier.height(8.dp))
     }
 }

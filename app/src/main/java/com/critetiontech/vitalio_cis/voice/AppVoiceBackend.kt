@@ -2,6 +2,7 @@ package com.critetiontech.ctvitalio.voice
 
 import com.critetiontech.ctvitalio.di.AppDependencies
 import com.critetiontech.ctvitalio.domain.model.DomainResult
+import com.critetiontech.ctvitalio.viewmodel.VoiceAllowance
 
 /** Phone implementation of the shared voice pipeline's [VoiceBackend]. */
 object AppVoiceBackend : VoiceBackend {
@@ -49,4 +50,8 @@ object AppVoiceBackend : VoiceBackend {
 
     override suspend fun markMedicineTaken(scheduleId: Int, scheduledDateTime: String) =
         AppDependencies.markMedicineIntake()(scheduleId, scheduledDateTime) is DomainResult.Success
+
+    override suspend fun voiceBlockedReason(): String? = VoiceAllowance.blockedReason()
+
+    override suspend fun onVoiceEntrySaved() = VoiceAllowance.recordUse()
 }

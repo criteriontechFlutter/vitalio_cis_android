@@ -60,7 +60,7 @@
     <string name="sub_last_plan">Last Plan</string>
     <string name="sub_expired">Plan expired</string>
     <string name="sub_expired_on">Plan expired on %1$s</string>
-    <string name="sub_expired_body">Monitoring, nurse support and tele-consults are paused. Your health records are safe and you can still view them.</string>
+    <string name="sub_expired_body">The app is locked until you renew. Your health records are safe and will be there when you come back.</string>
     <string name="sub_paused_features">Paused features in %1$s</string>
     <string name="sub_renew_tier">Renew %1$s</string>
     <string name="sub_renew_tier_price">Renew %1$s · %2$s</string>
@@ -86,4 +86,10 @@
     <string name="ph_balance">Balance</string>
     <string name="ph_empty">No payments yet.</string>
     <string name="ph_load_failed">Couldn\'t load your payments. Please try again.</string>
+    <string name="sub_locked_title">Your plan has expired</string>
+    <string name="sub_locked_body">Renew your plan to keep using Vitalio.</string>
+
+    <!-- Voice entries allowed by the plan -->
+    <string name="voice_limit_reached">You have used all %1$d voice entries in your plan. Renew or upgrade your plan to keep using voice, or add readings by typing.</string>
+    <string name="voice_not_in_plan">Voice entry is not included in your plan.</string>
 </resources>

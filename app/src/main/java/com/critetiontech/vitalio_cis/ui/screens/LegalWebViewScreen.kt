@@ -26,21 +26,19 @@ import com.critetiontech.ctvitalio.ui.theme.AppColors
 
 /** Which legal page to show; the route argument is the enum name. */
 enum class LegalPage(val url: String) {
-    PRIVACY("https://criteriontech.in/privacy-policy.html"),
-    TERMS("https://criteriontech.in/terms-of-use.html");
+    PRIVACY("https://criteriontech.com/privacy-policy/");
 
     val titleRes: Int
-        get() = if (this == PRIVACY) R.string.auth_legal_privacy_title else R.string.auth_legal_terms_title
+        get() = R.string.auth_legal_privacy_title
 }
 
 /**
- * The criteriontech.in pages carry the whole website (navbar, breadcrumb banner, footer,
- * cookie bar). Hide everything except the policy text in `section.care-content`.
+ * The criteriontech.com page carries the whole website (top bar, header, breadcrumb, footer,
+ * back-to-top button). Hide everything but the policy itself (`.pp-hero` title + `.pp-body`).
  */
 private const val CONTENT_ONLY_CSS =
-    "header,nav,.page-breadcrumb,footer,#cookies,.cookie-wrapper{display:none!important}" +
-        "body{padding-top:0!important;margin-top:0!important}" +
-        ".care-content{padding-top:12px!important;margin-top:0!important}"
+    ".ct-skip-link,.ct-topbar,.ct-header,.ct-mnav,.ct-crumbs,.ct-footer,.ct-back-to-top{display:none!important}" +
+        "body,.ct-main{padding-top:0!important;margin-top:0!important}"
 
 private const val INJECT_CSS_JS =
     "(function(){var id='vitalio-content-only';if(document.getElementById(id))return;" +
@@ -82,7 +80,8 @@ fun LegalWebViewScreen(page: LegalPage) {
                             // Links inside the policy (mailto, other sites) open outside the app.
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                 val uri = request.url
-                                if (uri.toString() == page.url) return false
+                                // The page itself, or a jump to one of its sections, stays in the app.
+                                if (uri.toString().substringBefore('#') == page.url) return false
                                 runCatching {
                                     view.context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri.toString())))
                                 }

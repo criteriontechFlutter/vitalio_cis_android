@@ -60,7 +60,7 @@
     <string name="sub_last_plan">पिछला प्लान</string>
     <string name="sub_expired">प्लान समाप्त हो गया</string>
     <string name="sub_expired_on">प्लान %1$s को समाप्त हो गया</string>
-    <string name="sub_expired_body">मॉनिटरिंग, नर्स सहायता और टेली-कंसल्ट रुके हुए हैं। आपके स्वास्थ्य रिकॉर्ड सुरक्षित हैं और आप उन्हें देख सकते हैं।</string>
+    <string name="sub_expired_body">रिन्यू करने तक ऐप लॉक रहेगा। आपके स्वास्थ्य रिकॉर्ड सुरक्षित हैं और वापस आने पर मिल जाएंगे।</string>
     <string name="sub_paused_features">%1$s की रुकी हुई सुविधाएँ</string>
     <string name="sub_renew_tier">%1$s नवीनीकृत करें</string>
     <string name="sub_renew_tier_price">%1$s नवीनीकृत करें · %2$s</string>
@@ -86,4 +86,10 @@
     <string name="ph_balance">बकाया</string>
     <string name="ph_empty">अभी कोई भुगतान नहीं है।</string>
     <string name="ph_load_failed">आपके भुगतान लोड नहीं हो सके। कृपया फिर कोशिश करें।</string>
+    <string name="sub_locked_title">आपका प्लान समाप्त हो गया है</string>
+    <string name="sub_locked_body">Vitalio इस्तेमाल करते रहने के लिए अपना प्लान रिन्यू करें।</string>
+
+    <!-- प्लान में वॉइस एंट्री -->
+    <string name="voice_limit_reached">आपके प्लान की सभी %1$d वॉइस एंट्री इस्तेमाल हो चुकी हैं। वॉइस इस्तेमाल करते रहने के लिए प्लान रिन्यू या अपग्रेड करें, या रीडिंग टाइप करके जोड़ें।</string>
+    <string name="voice_not_in_plan">वॉइस एंट्री आपके प्लान में शामिल नहीं है।</string>
 </resources>

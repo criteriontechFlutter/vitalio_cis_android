@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.ContactPhone
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.FamilyRestroom
@@ -170,10 +171,40 @@ fun FeatureFlagsAdminScreen(viewModel: FeatureFlagsAdminViewModel = viewModel())
  */
 @Composable
 fun FeatureGate(feature: AppFeature, content: @Composable () -> Unit) {
-    if (rememberFeatureFlags()[feature] != false) {
-        content()
-    } else {
-        CommonAppBar(title = stringResource(feature.label)) { FeatureDisabledContent() }
+    val planAllows = com.critetiontech.ctvitalio.config.rememberPlanAllows(feature)
+    when {
+        rememberFeatureFlags()[feature] != false -> content()
+        !planAllows -> CommonAppBar(title = stringResource(feature.label)) { FeatureNotInPlanContent() }
+        else -> CommonAppBar(title = stringResource(feature.label)) { FeatureDisabledContent() }
+    }
+}
+
+/** Shown in place of a module the patient's plan doesn't include, with the way to their plan. */
+@Composable
+fun FeatureNotInPlanContent() {
+    val colors = LocalMyColorScheme.current
+    val navController = com.critetiontech.myapplication.utils.LocalNavController.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.dashboardBackgroundColor)
+            .padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Rounded.Lock, contentDescription = null, tint = colors.textGreyColor, modifier = Modifier.size(40.dp))
+            Spacer(Modifier.height(12.dp))
+            Text(
+                stringResource(R.string.ff_not_in_plan_message),
+                color = colors.textGreyColor,
+                fontSize = 15.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            androidx.compose.material3.TextButton(onClick = { navController.navigate(com.critetiontech.ctvitalio.Routes.MY_SUBSCRIPTION) }) {
+                Text(stringResource(R.string.ff_not_in_plan_action))
+            }
+        }
     }
 }
 
