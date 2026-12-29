@@ -116,9 +116,35 @@ class LabResultMapperTest {
 
     @Test fun `json is not html-escaped`() {
         val raw = LabResultMapper.buildInsertPayload(
-            """{"response":[{"report":[{"test_name":"LDL","result":"90","normal_values":"< 100"}]}]}""", "U", 1, "Lipid", "2026-10-29 10:41"
+            """{"response":[{"report":[{"test_name":"LDL <calc>","result":"90","normal_values":"0 - 100"}]}]}""", "U", 1, "Lipid", "2026-10-29 10:41"
         )!!["investigationResultJson"] as String
-        assertTrue(raw.contains("< 100"))
+        assertTrue(raw.contains("LDL <calc>"))
         assertFalse(raw.contains("\\u003c"))
+    }
+
+    // ── Ranges InsertResult can store (its procedure needs a "-") ──
+
+    @Test fun `every range sent has a dash`() {
+        assertEquals("19 - 45", LabResultMapper.storableRange("19 - 45"))
+        assertEquals("13.5-17.5", LabResultMapper.storableRange("13.5–17.5"))
+        assertEquals("-", LabResultMapper.storableRange(""))
+        assertEquals("-", LabResultMapper.storableRange(null))
+        assertEquals("90 - ", LabResultMapper.storableRange("> 90"))
+        assertEquals("60 - ", LabResultMapper.storableRange(">= 60"))
+        assertEquals("0 - 200", LabResultMapper.storableRange("< 200"))
+        assertEquals("0 - 1500", LabResultMapper.storableRange("Up to 1,500"))
+        assertEquals("Negative -", LabResultMapper.storableRange("Negative"))
+    }
+
+    @Test fun `the KFT report from 24 Dec 2026 is sent with storable ranges and right flags`() {
+        val kft = """{"response":[{"patient_details":{"lab_name":"Labsmart Software"},"report":[
+            {"test_name":"SERUM UREA","result":"17","unit":"mg/dl","normal_values":"19 - 45"},
+            {"test_name":"EGFR","result":"134.19","unit":"ml/min/1.73m^2","normal_values":"> 90","id":"1634"},
+            {"test_name":"EGFR CATEGORY","result":"G1","normal_values":""}]}]}"""
+        val rows = JsonParser.parseString(
+            LabResultMapper.buildInsertPayload(kft, "U", 45, "KFT", "2026-12-24 11:54")!!["investigationResultJson"] as String
+        ).asJsonArray.map { it.asJsonObject }
+        assertEquals(listOf("19 - 45", "90 - ", "-"), rows.map { it["range"].asString })
+        assertEquals(listOf("0", "1", "1"), rows.map { it["isNormal"].asString })
     }
 }

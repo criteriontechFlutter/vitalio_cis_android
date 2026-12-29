@@ -48,6 +48,31 @@ object LabResultMapper {
         }
     }
 
+    /**
+     * The range as InsertResult can store it. Its stored procedure (proc_investigationResultByPatient,
+     * opcode 11) splits the range at "-" and fails the WHOLE report ("Invalid length parameter passed
+     * to the LEFT or SUBSTRING function") for any range without one: empty, "> 90", "Negative".
+     * Until the procedure is fixed, every range sent has a "-":
+     *  - blank -> "-"
+     *  - "> 90", ">= 90", "above 90" -> "90 - "
+     *  - "< 200", "<= 200", "up to 200" -> "0 - 200"
+     *  - en/em dashes -> "-"
+     *  - any other text -> "<text> -"
+     * The isNormal flag is still worked out from the range as the report printed it.
+     */
+    fun storableRange(range: String?): String {
+        val r = range?.trim().orEmpty().replace('–', '-').replace('—', '-').replace('−', '-')
+        if (r.isEmpty()) return "-"
+        if ('-' in r) return r
+        val text = r.lowercase()
+        val bound = Regex("""\d+(?:\.\d+)?""").find(r.replace(Regex("""(\d),(\d{3})\b"""), "$1$2"))?.value
+        if (bound != null) {
+            if (Regex("""^(>=|≥|>|min|more than|greater than|above)""").containsMatchIn(text)) return "$bound - "
+            if (Regex("""^(<=|≤|<|up\s*to|upto|max|less than|below)""").containsMatchIn(text)) return "0 - $bound"
+        }
+        return "$r -"
+    }
+
     /** "4.8 H" -> 4.8, "1,200" -> 1200.0, "<0.5" -> 0.5, "Negative" -> null */
     private fun firstNumber(s: String): Double? =
         Regex("""\d+(?:\.\d+)?""").find(s.replace(Regex("""(\d),(\d{3})\b"""), "$1$2"))?.value?.toDoubleOrNull()
@@ -87,7 +112,7 @@ object LabResultMapper {
                 "resultDateTime" to when_,
                 "subTestId" to o.str("id"),
                 "unit" to o.str("unit"),
-                "range" to range,
+                "range" to storableRange(range),
                 // Backend takes "1"/"0"; a value we can't judge is sent as normal, as before.
                 "isNormal" to if (isWithinRange(result, range) == false) "0" else "1",
                 "subTestName" to name,
