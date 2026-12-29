@@ -32,10 +32,17 @@ data class ChatMessageDto(
     val isPatient: Boolean? = null,
     @SerializedName(value = "isGroupChating", alternate = ["IsGroupChating", "isGroupChatting"])
     val isGroupChating: Boolean? = null,
+    @SerializedName(value = "groupId", alternate = ["GroupId"])
+    val groupId: Long? = null,
 )
 
-/** True when this message is between the patient and [peer] (either direction), not a group. */
-internal fun ChatMessageDto.belongsTo(peer: ChatPeer): Boolean {
+/**
+ * True when this message is part of the patient's chat with [peer]: sent in their chat group
+ * ([chatGroupId], 0 when there is none yet), or directly between the two in either direction.
+ */
+internal fun ChatMessageDto.belongsTo(peer: ChatPeer, chatGroupId: Long): Boolean {
+    val group = groupId ?: 0L
+    if (group > 0L) return group == chatGroupId
     if (isGroupChating == true) return false
     val from = sendFrom ?: return false
     val to = sendTo ?: return false
@@ -57,6 +64,8 @@ internal fun ChatMessageDto.toDomain(peer: ChatPeer, key: String, fallbackMillis
     // GetUserChat may echo the request's isPatient on every row.
     val mine = when {
         sendFrom == patient && sendTo != patient -> true
+        // Also covers group messages, whose sendTo is 0.
+        sendFrom != null && sendFrom != patient -> false
         sendTo == patient && sendFrom != patient -> false
         else -> isPatient ?: true
     }

@@ -40,8 +40,11 @@ class ChatHubClient(private val hubUrl: String) {
         // Blocking calls: this flow runs on IO (flowOn below).
         connection.start().blockingAwait()
         // The hub keys connections by user id; without this, nurse messages never reach us.
-        connection.invoke(Any::class.java, ADD_USER, clientId, userId).blockingGet()
-        Log.d(TAG, "Connected to chat hub as $userId")
+        val reply = connection.invoke(JsonElement::class.java, ADD_USER, clientId, userId).blockingGet()
+        // A refusal comes back as status 0, not as an exception. Only status and message are
+        // logged: responseValue holds the user's chat list.
+        val envelope = reply?.takeIf { it.isJsonObject }?.asJsonObject
+        Log.w(TAG, "AddUser($clientId, $userId): status=${envelope?.get("status")}, message=${envelope?.get("message")}")
         trySend(Event.Connected)
 
         awaitClose { runCatching { connection.stop() } }

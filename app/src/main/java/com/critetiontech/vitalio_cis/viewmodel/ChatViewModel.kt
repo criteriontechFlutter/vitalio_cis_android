@@ -156,7 +156,11 @@ class ChatViewModel : ViewModel() {
             if (!needsChatGroup || peer != p) return
             val info = patientInfo ?: return
             when (val r = createChatGroup(p, info)) {
-                is DomainResult.Success -> needsChatGroup = false
+                is DomainResult.Success -> {
+                    needsChatGroup = false
+                    // The hub joins a user to their groups in AddUser: reconnect to join the new one.
+                    if (r.data) listen(p)
+                }
                 is DomainResult.Error -> Log.e(TAG, "create chat group failed: ${r.exception.message}")
             }
         }

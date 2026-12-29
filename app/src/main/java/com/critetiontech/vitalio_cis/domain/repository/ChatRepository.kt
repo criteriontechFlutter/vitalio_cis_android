@@ -14,8 +14,11 @@ interface ChatRepository {
     /** Sends a text message; returns it as the server saved it. */
     suspend fun sendText(peer: ChatPeer, text: String): DomainResult<ChatMessage>
 
-    /** POST CreateGroup: the patient and [peer]'s group, carrying the patient's details as userInfo. */
-    suspend fun createChatGroup(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Unit>
+    /**
+     * POST CreateGroup: the patient and [peer]'s group, carrying the patient's details as userInfo.
+     * True when it was made now, false when this device already had it.
+     */
+    suspend fun createChatGroup(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Boolean>
 
     /**
      * Live messages from [peer] while collected. Reconnects by itself after a drop and emits

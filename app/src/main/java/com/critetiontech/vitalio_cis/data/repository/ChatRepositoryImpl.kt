@@ -22,6 +22,8 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
@@ -35,11 +37,35 @@ class ChatRepositoryImpl(
 ) : ChatRepository {
     private val endpoints = ApiEndPointCorporateModule()
 
-    override suspend fun getHistory(peer: ChatPeer): DomainResult<List<ChatMessage>> = try {
+    override suspend fun getHistory(peer: ChatPeer): DomainResult<List<ChatMessage>> = coroutineScope {
+        val groupId = groupIdOf(peer)
+        if (groupId <= 0L) return@coroutineScope fetchHistory(peer, groupId = 0L)
+        // Messages sent before the app used the group sit outside it: show both as one chat.
+        val direct = async { fetchHistory(peer, groupId = 0L) }
+        when (val group = fetchHistory(peer, groupId)) {
+            is DomainResult.Error -> {
+                direct.cancel()
+                group
+            }
+            is DomainResult.Success -> {
+                val older = when (val d = direct.await()) {
+                    is DomainResult.Success -> d.data
+                    is DomainResult.Error -> {
+                        Log.w(TAG, "direct messages not loaded: ${d.exception.message}")
+                        emptyList()
+                    }
+                }
+                DomainResult.Success((older + group.data).distinctBy { it.key }.sortedWith(oldestFirst))
+            }
+        }
+    }
+
+    /** One GetUserChat: the group's messages, or the direct ones when [groupId] is 0. */
+    private suspend fun fetchHistory(peer: ChatPeer, groupId: Long): DomainResult<List<ChatMessage>> = try {
         val params = mapOf<String, Any>(
             "sendFrom" to peer.patientId,
-            "sendTo" to peer.peerId,
-            "groupId" to 0,
+            "sendTo" to if (groupId > 0L) 0 else peer.peerId,
+            "groupId" to groupId,
             "pConversionType" to "",
         )
         // Never cached: an old copy would hide the nurse's newest replies.
@@ -54,7 +80,7 @@ class ChatRepositoryImpl(
                     .filter { it.isText }
                     .map { it.toDomain(peer, key = keyFor(it), fallbackMillis = null) }
                     // Served newest first; the chat reads oldest to newest.
-                    .sortedWith(compareBy<ChatMessage>({ it.sentAtMillis ?: 0L }, { it.id }))
+                    .sortedWith(oldestFirst)
             )
             // A conversation that hasn't started yet.
             response.isSuccessful && json?.get("responseValue")?.isJsonNull != false -> DomainResult.Success(emptyList())
@@ -69,15 +95,18 @@ class ChatRepositoryImpl(
 
     override suspend fun sendText(peer: ChatPeer, text: String): DomainResult<ChatMessage> = try {
         // Field names (typo included) as the deployed ChatService (port 7100) documents them.
+        // In the group, as the nurse's web chat reads it; a group message has no single receiver.
+        val groupId = groupIdOf(peer)
+        val inGroup = groupId > 0L
         val fields = linkedMapOf(
             "SendFrom" to peer.patientId.toString(),
             "SendFromName" to peer.patientName,
-            "SendTo" to peer.peerId.toString(),
+            "SendTo" to if (inGroup) "0" else peer.peerId.toString(),
             "SendToName" to peer.peerName,
             "Message" to text,
             "MessageType" to "1",
-            "IsGroupChating" to "false",
-            "GroupId" to "0",
+            "IsGroupChating" to inGroup.toString(),
+            "GroupId" to groupId.toString(),
             "IsContact" to "false",
             "IsPatient" to "true",
             "pConversionType" to "",
@@ -101,14 +130,14 @@ class ChatRepositoryImpl(
         DomainResult.Error(e)
     }
 
-    override suspend fun createChatGroup(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Unit> {
+    override suspend fun createChatGroup(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Boolean> {
         val key = groupKey(peer)
         // Only once per patient and nurse: after that the saved group stands.
-        if (groupPrefs.contains(key)) return DomainResult.Success(Unit)
+        if (groupPrefs.contains(key)) return DomainResult.Success(false)
         return postGroup(peer, patient, key)
     }
 
-    private suspend fun postGroup(peer: ChatPeer, patient: ChatPatientInfo, key: String): DomainResult<Unit> = try {
+    private suspend fun postGroup(peer: ChatPeer, patient: ChatPatientInfo, key: String): DomainResult<Boolean> = try {
         // ChatService GroupModel: a new group (id 0) of the patient and their nurse.
         val body = mapOf<String, Any>(
             "id" to 0,
@@ -130,7 +159,7 @@ class ChatRepositoryImpl(
             val groupId = json?.get("responseValue")?.takeIf { it.isJsonObject }?.asJsonObject
                 ?.get("groupId")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asLong }.getOrNull() } ?: 0L
             groupPrefs.edit().putLong(key, groupId).apply()
-            DomainResult.Success(Unit)
+            DomainResult.Success(true)
         } else {
             DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
         }
@@ -142,6 +171,9 @@ class ChatRepositoryImpl(
 
     /** Chat groups this device has created, by patient and nurse, with the server's groupId. */
     private val groupPrefs by lazy { context.getSharedPreferences(GROUP_PREFS, Context.MODE_PRIVATE) }
+
+    /** The chat group shared with [peer], or 0 when none has been made yet. */
+    private fun groupIdOf(peer: ChatPeer): Long = groupPrefs.getLong(groupKey(peer), 0L)
 
     private fun groupKey(peer: ChatPeer) = "group_${peer.clientId}_${peer.patientId}_${peer.peerId}"
 
@@ -171,7 +203,7 @@ class ChatRepositoryImpl(
         val value = (takeIf { it.isJsonObject }?.asJsonObject?.get("responseValue") ?: this)
             .takeIf { it.isJsonObject } ?: return null
         val dto = runCatching { AppGson.fromJson(value, ChatMessageDto::class.java) }.getOrNull() ?: return null
-        if (!dto.belongsTo(peer) || !dto.isText) return null
+        if (!dto.belongsTo(peer, groupIdOf(peer)) || !dto.isText) return null
         val message = dto.toDomain(peer, key = keyFor(dto), fallbackMillis = System.currentTimeMillis())
         return if (message.isMine) null else ChatLiveEvent.NewMessage(message)
     }
@@ -207,5 +239,6 @@ class ChatRepositoryImpl(
     private companion object {
         const val TAG = "ChatRepository"
         const val GROUP_PREFS = "chat_groups"
+        val oldestFirst = compareBy<ChatMessage>({ it.sentAtMillis ?: 0L }, { it.id })
     }
 }
