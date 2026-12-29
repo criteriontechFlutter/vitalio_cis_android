@@ -60,7 +60,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-// --- Status sealed class ------------------------------------------------------
+// Status sealed class
 
 private sealed class MedicineStatus {
     object Taken   : MedicineStatus()
@@ -95,7 +95,7 @@ private fun formatScheduledTime(dt: String): String = try {
     LocalDateTime.parse(dt).format(DateTimeFormatter.ofPattern("hh:mm a"))
 } catch (e: Exception) { dt }
 
-// --- Main Screen --------------------------------------------------------------
+// Main Screen
 
 @Composable
 fun MedicineReminderScreen(
@@ -277,7 +277,7 @@ fun MedicineReminderScreen(
     }
 }
 
-// --- Period Section -----------------------------------------------------------
+// Period Section
 
 /** Display label for the server's day period; unknown values are shown as sent. */
 @Composable
@@ -331,7 +331,7 @@ fun MedicinePeriodSection(period: MedicinePeriod, viewModel: MedicineReminderVie
     }
 }
 
-// --- Medicine Card ------------------------------------------------------------
+// Medicine Card
 
 @Composable
 fun MedicineCard(item: MedicineItem, viewModel: MedicineReminderViewModel) {
@@ -426,7 +426,7 @@ fun MedicineCard(item: MedicineItem, viewModel: MedicineReminderViewModel) {
     }
 }
 
-// --- Status Badge -------------------------------------------------------------
+// Status Badge
 
 @Composable
 private fun StatusBadge(status: MedicineStatus, onClick: () -> Unit) {
@@ -491,7 +491,7 @@ private fun StatusTag(icon: ImageVector, text: String, color: Color) {
     }
 }
 
-// --- Shimmer loading ----------------------------------------------------------
+// Shimmer loading
 
 @Composable
 private fun shimmerBrush(): Brush {

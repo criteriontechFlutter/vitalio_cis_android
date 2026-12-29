@@ -43,7 +43,7 @@ import com.critetiontech.ctvitalio.ui.feedback.AnimatedEnter
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 import com.critetiontech.ctvitalio.utils.ReportDownloader
 
-// ── Radiology ─────────────────────────────────────────────────────────────────
+// Radiology
 
 /** A radiology bill: its written findings, or links to its images in PACS. */
 @Composable
@@ -122,7 +122,7 @@ private fun PacsLinkCard(number: Int, link: String) {
     }
 }
 
-// ── Microbiology ──────────────────────────────────────────────────────────────
+// Microbiology
 
 /** The culture / smear results of a microbiology bill. */
 @Composable
@@ -186,7 +186,7 @@ private fun MicrobiologyTestCard(test: MicrobiologyTest) {
     }
 }
 
-// ── Shared result text ────────────────────────────────────────────────────────
+// Shared result text
 
 @Composable
 private fun ResultText(html: String, topSpacing: Int = 12) {

@@ -65,9 +65,7 @@ fun FluidIntakeDetailsScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        /// =========================
-        /// TOP BAR
-        /// =========================
+        // TOP BAR
 
         Text(
             text = stringResource(R.string.auth_onb_create_account),
@@ -78,9 +76,7 @@ fun FluidIntakeDetailsScreen() {
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        /// =========================
-        /// PROGRESS CARD
-        /// =========================
+        // PROGRESS CARD
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -137,9 +133,7 @@ fun FluidIntakeDetailsScreen() {
 
         Spacer(modifier = Modifier.height(26.dp))
 
-        /// =========================
-        /// IMAGE
-        /// =========================
+        // IMAGE
 
         Image(
             painter = painterResource(id = R.drawable.dobgif),
@@ -155,9 +149,7 @@ fun FluidIntakeDetailsScreen() {
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        /// =========================
-        /// TITLE
-        /// =========================
+        // TITLE
 
         Text(
             text = stringResource(R.string.auth_onb_fluid_title),
@@ -187,9 +179,7 @@ fun FluidIntakeDetailsScreen() {
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        /// =========================
-        /// LABEL
-        /// =========================
+        // LABEL
 
         Text(
             text = stringResource(R.string.auth_onb_fluid_goal_label),
@@ -199,16 +189,14 @@ fun FluidIntakeDetailsScreen() {
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        /// =========================
-        /// INPUT + DROPDOWN
-        /// =========================
+        // INPUT + DROPDOWN
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            /// TEXTFIELD
+            // TEXTFIELD
 
             OutlinedTextField(
                 value = fluidGoal,
@@ -235,7 +223,7 @@ fun FluidIntakeDetailsScreen() {
 
             Spacer(modifier = Modifier.width(10.dp))
 
-            /// DROPDOWN
+            // DROPDOWN
 
             ExposedDropdownMenuBox(
                 expanded = expanded,
@@ -300,9 +288,7 @@ fun FluidIntakeDetailsScreen() {
 
         Spacer(modifier = Modifier.weight(1f))
 
-        /// =========================
-        /// BUTTON
-        /// =========================
+        // BUTTON
 
         HapticButton(
             onClick = {

@@ -61,7 +61,7 @@ import java.util.Locale
 import com.critetiontech.ctvitalio.viewmodel.HealthConnectViewModel
 import com.critetiontech.ctvitalio.viewmodel.SyncState
 
-// ─── Main Screen ──────────────────────────────────────────────────────────────
+// Main Screen
 
 @Composable
 fun HealthConnectSyncScreen(
@@ -80,7 +80,7 @@ fun HealthConnectSyncScreen(
     val autoSync     by viewModel.autoSync.collectAsState()
     val background   by viewModel.backgroundSync.collectAsState()
 
-    // ── Detect Health Connect SDK status ───────────────────────────────
+    // Detect Health Connect SDK status
     val sdkStatus = remember {
         try { HealthConnectClient.getSdkStatus(context) }
         catch (e: Exception) { Log.e("HealthConnect", "getSdkStatus error: ${e.message}"); -1 }
@@ -251,7 +251,7 @@ fun HealthConnectSyncScreen(
     }
 }
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+// Sub-components
 
 private val timeFormat = DateTimeFormatter.ofPattern("d MMM, h:mm a", Locale.getDefault())
 
@@ -393,7 +393,7 @@ private fun MissingPermissionsNote(count: Int, onAllow: () -> Unit) {
     }
 }
 
-// ── Permissions Denied Card ────────────────────────────────────────────────────
+// Permissions Denied Card
 
 @Composable
 private fun PermissionsDeniedCard(
@@ -438,7 +438,7 @@ private fun PermissionsDeniedCard(
     )
 }
 
-// ── How-to-connect guide card ─────────────────────────────────────────────────
+// How-to-connect guide card
 
 @Composable
 private fun HowToConnectCard() {

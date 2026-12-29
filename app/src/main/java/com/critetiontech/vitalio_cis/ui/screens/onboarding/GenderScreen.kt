@@ -61,7 +61,7 @@ fun GenderScreen( ) {
             .padding(16.dp)
     ) {
 
-        // 🔙 Top Bar
+        // Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -89,7 +89,7 @@ fun GenderScreen( ) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = viewModel.perc,
             title = stringResource(R.string.auth_onb_progress_getting_started_title),
@@ -106,7 +106,7 @@ fun GenderScreen( ) {
         )
         Spacer(modifier = Modifier.height(24.dp))
 
-        // 🧾 Title
+        // Title
         Text(
             stringResource(R.string.auth_onb_gender_title),
             fontSize = 32.sp,
@@ -124,7 +124,7 @@ fun GenderScreen( ) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // 👇 Options Row
+        // Options Row
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -154,7 +154,7 @@ fun GenderScreen( ) {
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // 🔘 Next Button
+        // Next Button
         HapticButton(
             onClick = { navController.navigate("dob")
 
@@ -208,10 +208,10 @@ fun GenderItem(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-                /// 🔹 ICON AREA
+                // ICON AREA
                 Box(
                     modifier = Modifier
-                        .weight(1f) // 👈 takes upper space
+                        .weight(1f)  // takes upper space
                         .fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
@@ -223,7 +223,7 @@ fun GenderItem(
                     )
                 }
 
-                /// 🔹 TEXT AREA
+                // TEXT AREA
                 Text(
                     text = title,
                     fontSize = 12.sp,

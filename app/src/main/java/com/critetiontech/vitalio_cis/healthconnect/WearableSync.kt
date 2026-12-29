@@ -26,7 +26,7 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.reflect.KClass
 
-// ─── Models ───────────────────────────────────────────────────────────────────
+// Models
 
 /**
  * Vitals read from wearables and saved to the patient's health record.
@@ -62,7 +62,7 @@ data class WearableSyncResult(
     val error: String?
 )
 
-// ─── Permissions & sources ────────────────────────────────────────────────────
+// Permissions & sources
 
 object WearableData {
 
@@ -110,7 +110,7 @@ object WearableData {
 
 private fun Record.source() = WearableData.sourceName(metadata.dataOrigin.packageName)
 
-// ─── Reader ───────────────────────────────────────────────────────────────────
+// Reader
 
 /** Reads whatever the granted permissions allow; types without permission are skipped. */
 class WearableReader(private val client: HealthConnectClient) {
@@ -172,7 +172,7 @@ class WearableReader(private val client: HealthConnectClient) {
     companion object { private const val TAG = "WearableReader" }
 }
 
-// ─── Sync ─────────────────────────────────────────────────────────────────────
+// Sync
 
 /**
  * Pushes new wearable vitals to the server.

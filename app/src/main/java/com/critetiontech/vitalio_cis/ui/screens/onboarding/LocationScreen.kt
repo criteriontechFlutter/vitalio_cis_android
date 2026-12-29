@@ -67,7 +67,7 @@ fun LocationScreen() {
     ) {
 
 
-        // 🔙 Top Bar
+        // Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -95,7 +95,7 @@ fun LocationScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = 0f,
             title = stringResource(R.string.auth_onb_progress_near_halfway_title),
@@ -128,7 +128,7 @@ fun LocationScreen() {
 
 
         Spacer(modifier = Modifier.height(30.dp))
-        // 🔹 Street Address
+        // Street Address
         Label(stringResource(R.string.auth_onb_street_address))
         CustomTextField(
             value = street,
@@ -138,7 +138,7 @@ fun LocationScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 🔹 Zip + City
+        // Zip + City
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 
             Column(modifier = Modifier.weight(1f)) {
@@ -162,7 +162,7 @@ fun LocationScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 🔹 State + Country
+        // State + Country
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 
             Column(modifier = Modifier.weight(1f)) {

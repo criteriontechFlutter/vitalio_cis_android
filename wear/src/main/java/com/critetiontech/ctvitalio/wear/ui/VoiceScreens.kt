@@ -224,7 +224,7 @@ fun VoiceAssistantFlow(session: WatchSession) {
     }
 }
 
-// ── Screens ───────────────────────────────────────────────────────────────────
+// Screens
 
 @Composable
 internal fun HomeScreen(session: WatchSession, onMicClick: () -> Unit) {
@@ -493,7 +493,7 @@ internal fun ResultScreen(result: SessionResult) {
     }
 }
 
-// ── Components ────────────────────────────────────────────────────────────────
+// Components
 
 /** Fades and lifts a list row in, offset by its position for a cascading entrance. */
 @Composable

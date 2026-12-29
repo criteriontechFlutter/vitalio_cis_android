@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 
-// ─── Navigation Item Model ───────────────────────────────────────────────────
+// Navigation Item Model
 
 data class AdaptiveNavItem(
     val label: String,
@@ -31,7 +31,7 @@ data class AdaptiveNavItem(
     val selectedIcon: Painter? = null
 )
 
-// ─── Adaptive Scaffold ───────────────────────────────────────────────────────
+// Adaptive Scaffold
 
 /**
  * A scaffold that automatically switches between:
@@ -65,7 +65,7 @@ fun AdaptiveNavigationScaffold(
     val colors = LocalMyColorScheme.current
 
     if (windowSize == WindowWidthSizeClass.Compact) {
-        // ── Phone: bottom navigation bar ──
+        // Phone: bottom navigation bar
         Scaffold(
             modifier = modifier,
             topBar = topBar,
@@ -104,7 +104,7 @@ fun AdaptiveNavigationScaffold(
             }
         }
     } else {
-        // ── Tablet: navigation rail on the start side ──
+        // Tablet: navigation rail on the start side
         Scaffold(
             modifier = modifier,
             topBar = topBar,

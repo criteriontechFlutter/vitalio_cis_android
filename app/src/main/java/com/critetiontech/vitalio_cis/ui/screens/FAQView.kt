@@ -24,7 +24,7 @@ import com.critetiontech.ctvitalio.ui.components.CommonAppBar
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 
 
-// ✅ Data Model
+// Data Model
 data class FAQItem(
     val question: String,
     val answer: String
@@ -61,12 +61,12 @@ fun FAQScreen() {
                 onValueChange = {search = it },
                 placeholderText = stringResource(R.string.profile_faq_search_hint)
             )
-            // 🔹 Search Box
+            // Search Box
 
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // 🔹 FAQ List
+            // FAQ List
             faqList.forEachIndexed { i, faq ->
                 AnimatedEnter(index = i) {
                     FAQItemView(faq)
@@ -77,7 +77,7 @@ fun FAQScreen() {
     }
 }
 
-// ✅ Single FAQ Item
+// Single FAQ Item
 @Composable
 fun FAQItemView(item: FAQItem) {
     var expanded by remember { mutableStateOf(false) }

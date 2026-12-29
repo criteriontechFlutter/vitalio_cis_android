@@ -2,18 +2,16 @@ package com.critetiontech.ctvitalio.voice
 
 import android.util.Log
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  VitalUnitNormalizer
 //  Detects and converts units spoken by users into the canonical units
 //  expected by the Vitalio API.
 //  Handles Hindi + English mixed speech.
-// ═══════════════════════════════════════════════════════════════════════════════
 
 private const val TAG = "UnitNormalizer"
 
 object VitalUnitNormalizer {
 
-    // ── Temperature ──────────────────────────────────────────────────────────
+    // Temperature
 
     /**
      * Normalizes temperature to Fahrenheit (API stores in °F).
@@ -35,7 +33,7 @@ object VitalUnitNormalizer {
         }
     }
 
-    // ── Blood Sugar ───────────────────────────────────────────────────────────
+    // Blood Sugar
 
     /**
      * Normalizes blood sugar to mg/dL (API standard).
@@ -57,7 +55,7 @@ object VitalUnitNormalizer {
         }
     }
 
-    // ── Fluid Volume ──────────────────────────────────────────────────────────
+    // Fluid Volume
 
     /**
      * Converts spoken fluid quantity words into ml.
@@ -91,7 +89,7 @@ object VitalUnitNormalizer {
         }
     }
 
-    // ── Weight ────────────────────────────────────────────────────────────────
+    // Weight
 
     /**
      * Normalizes weight to kg (API standard).

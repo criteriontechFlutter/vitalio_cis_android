@@ -260,7 +260,7 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, color = LocalMyColorScheme.current.textDarkColor, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = modifier)
 }
 
-// -------------------- Slots --------------------
+// Slots
 
 /** "14:30:00" or "14:30" as minutes since midnight. */
 private fun minutesOfDay(raw: String): Int? {
@@ -554,7 +554,7 @@ fun SlotItem(
     )
 }
 
-// -------------------- Header --------------------
+// Header
 @Composable
 fun DoctorTopSection(doc: DoctorDetails, days: String) {
     val colors = LocalMyColorScheme.current
@@ -608,7 +608,7 @@ fun InfoCard(
     }
 }
 
-// -------------------- Date --------------------
+// Date
 
 /**
  * Weekdays the doctor works, from the "Mon, Tue" text passed by Find Doctors.

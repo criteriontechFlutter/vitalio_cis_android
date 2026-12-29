@@ -1,11 +1,9 @@
 package com.critetiontech.ctvitalio.voice
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  VoiceSessionContext
 //  Patient context passed to EchoAI each session for smarter extraction.
 //  Includes recent vitals (for trend comparison), known conditions, and
 //  current scheduled medicines (for NLP medicine matching).
-// ═══════════════════════════════════════════════════════════════════════════════
 
 /**
  * Snapshot of patient state loaded once at voice session start.

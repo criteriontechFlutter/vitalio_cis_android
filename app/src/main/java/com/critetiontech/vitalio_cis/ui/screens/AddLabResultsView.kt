@@ -71,9 +71,7 @@ import com.critetiontech.ctvitalio.viewmodel.UploadReportViewModel
 import java.io.File
 import androidx.core.graphics.toColorInt
 
-  // ─────────────────────────────────────────────────────────
 // SCREEN
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun AddLabResultsScreen(
@@ -98,7 +96,7 @@ fun AddLabResultsScreen(
         }
     }
 
-    // ── Form state ───────────────────────────────────────
+    // Form state
     val testTypeList = listOf("Investigation", "Radiology", "Imaging", "Lab")
     var expanded     by remember { mutableStateOf(false) }
     var testType     by remember { mutableStateOf("Investigation") }
@@ -111,7 +109,7 @@ fun AddLabResultsScreen(
     var fromCamera   by remember { mutableStateOf(false) }
     val isPdf        = selectedFile?.extension.equals("pdf", ignoreCase = true)
 
-    // ── Crop launcher ────────────────────────────────────
+    // Crop launcher
     val cropLauncher = rememberLauncherForActivityResult(CropImageContract()) { result ->
         if (result.isSuccessful) {
             result.uriContent?.let { selectedFile = FileUtils.getFile(context, it) }
@@ -171,7 +169,7 @@ fun AddLabResultsScreen(
         }
     }
 
-    // ── UI ───────────────────────────────────────────────
+    // UI
     Box(modifier = Modifier.fillMaxSize()) {
 
         CommonAppBar(title = stringResource(R.string.report_add_lab_report_title)) {
@@ -183,7 +181,7 @@ fun AddLabResultsScreen(
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
 
-                // ─── Report Details section ───────────────
+                // Report Details section
                 LabSectionHeader(title = stringResource(R.string.report_report_details), colors = colors)
                 Spacer(Modifier.height(14.dp))
 
@@ -270,7 +268,7 @@ fun AddLabResultsScreen(
 
                 Spacer(Modifier.height(26.dp))
 
-                // ─── Attach Report section ────────────────
+                // Attach Report section
                 LabSectionHeader(title = stringResource(R.string.report_attach_report), colors = colors)
                 Spacer(Modifier.height(14.dp))
 
@@ -402,16 +400,14 @@ fun AddLabResultsScreen(
             }
         }
 
-        // ── Analyzing overlay ────────────────────────────
+        // Analyzing overlay
         if (isAnalyzing) {
             AnalyzingOverlay(colors = colors)
         }
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // ANALYZING OVERLAY
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun AnalyzingOverlay(colors: MyColorScheme, message: String? = null) {
@@ -606,9 +602,7 @@ fun AnalyzingOverlay(colors: MyColorScheme, message: String? = null) {
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // HELPERS
-// ─────────────────────────────────────────────────────────
 
 /** Display label for a test type; the English value itself is what the upload API receives. */
 @Composable
@@ -786,9 +780,7 @@ fun UploadOptionCard(
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // FILE UTILS
-// ─────────────────────────────────────────────────────────
 
 object FileUtils {
     fun getFile(context: Context, uri: Uri, extension: String = "jpg"): File {

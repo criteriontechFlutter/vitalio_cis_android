@@ -68,7 +68,7 @@ import com.critetiontech.ctvitalio.yonker.YonkerKind
 import com.critetiontech.ctvitalio.yonker.YonkerReading
 import java.time.ZoneId
 
-// ─── Screen ───────────────────────────────────────────────────────────────────
+// Screen
 
 @Composable
 fun YonkerDeviceScreen(kindCode: String, viewModel: YonkerDeviceViewModel = viewModel()) {
@@ -206,7 +206,7 @@ fun YonkerDeviceScreen(kindCode: String, viewModel: YonkerDeviceViewModel = view
     }
 }
 
-// ─── States ───────────────────────────────────────────────────────────────────
+// States
 
 /** Before connecting: a friendly nudge and one clear action. */
 @Composable

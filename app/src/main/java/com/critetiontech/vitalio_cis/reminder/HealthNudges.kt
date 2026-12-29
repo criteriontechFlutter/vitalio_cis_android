@@ -174,7 +174,7 @@ object HealthNudges {
     }
 }
 
-// ── Water ──────────────────────────────────────────────────────────────────────
+// Water
 
 /** Water reminders are only sent between these hours. */
 private val FLUID_DAY_START: LocalTime = LocalTime.of(8, 0)
@@ -243,7 +243,7 @@ class HealthNudgeWorker(context: Context, params: WorkerParameters) : CoroutineW
     }
 }
 
-// ── Water quick-add from the notification ──────────────────────────────────────
+// Water quick-add from the notification
 
 object WaterQuickAdd {
 
@@ -339,7 +339,7 @@ class WaterQuickAddWorker(context: Context, params: WorkerParameters) : Coroutin
     }
 }
 
-// ── Missed medicine ────────────────────────────────────────────────────────────
+// Missed medicine
 
 object MissedDoseCheck {
 
@@ -395,7 +395,7 @@ class MissedDoseWorker(context: Context, params: WorkerParameters) : CoroutineWo
     }
 }
 
-// ── Appointments ───────────────────────────────────────────────────────────────
+// Appointments
 
 /** One appointment notification and when it should show. */
 data class AppointmentAlert(

@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.viewModelScope
 
-// ─── Digital Twin Logic Engine ─────────────────────────────────────────────
+// Digital Twin Logic Engine
 
 enum class TwinState {
     PERFECT,
@@ -66,7 +66,7 @@ class DigitalTwinViewModel : ViewModel() {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), TwinState.PERFECT)
 }
 
-// ─── Screen UI ─────────────────────────────────────────────────────────────
+// Screen UI
 
 @Composable
 fun DigitalTwinScreen(viewModel: DigitalTwinViewModel = viewModel()) {
@@ -191,7 +191,7 @@ fun DigitalTwinScreen(viewModel: DigitalTwinViewModel = viewModel()) {
     }
 }
 
-// ─── Visualizer ────────────────────────────────────────────────────────────
+// Visualizer
 
 @Composable
 fun AvatarVisualizer(state: TwinState) {

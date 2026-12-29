@@ -66,7 +66,7 @@ fun BloodScreen() {
             .padding(20.dp)
     ) {
 
-        // 🔙 Top Bar
+        // Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -94,7 +94,7 @@ fun BloodScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = 0f,
             title = stringResource(R.string.auth_onb_progress_one_third_title),
@@ -130,7 +130,7 @@ fun BloodScreen() {
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        // 🔥 Grid Layout
+        // Grid Layout
         LazyVerticalGrid(
             columns = GridCells.Fixed(4),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

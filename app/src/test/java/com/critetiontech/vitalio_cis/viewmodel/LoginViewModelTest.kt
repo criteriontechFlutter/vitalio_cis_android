@@ -38,10 +38,8 @@ class LoginViewModelTest {
         Dispatchers.resetMain()
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // Lightweight state container that mirrors LoginViewModel's logic
     // Uses explicit TestScope so coroutines are fully controllable
-    // ─────────────────────────────────────────────────────────────────
 
     private class TestLoginState(private val sendOtpUseCase: SendOtpUseCase) {
         var mobile = ""
@@ -85,9 +83,7 @@ class LoginViewModelTest {
             DomainResult.Error(Exception("Not implemented"))
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // Tests — advanceUntilIdle() drains all pending coroutines
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `initial loading state is false`() = runTest {

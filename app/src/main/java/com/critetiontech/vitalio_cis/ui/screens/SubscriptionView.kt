@@ -72,7 +72,7 @@ import com.critetiontech.ctvitalio.viewmodel.SubscriptionViewModel
 import java.text.NumberFormat
 import java.util.Locale
 
-// ─── Design tokens (from the My Subscription mockup) ──────────────────────────
+// Design tokens (from the My Subscription mockup)
 private val SubBlueTop = Color(0xFF1E5FE0)
 private val SubBlueBottom = Color(0xFF1544B8)
 private val SubButtonBlue = Color(0xFF2563EB)

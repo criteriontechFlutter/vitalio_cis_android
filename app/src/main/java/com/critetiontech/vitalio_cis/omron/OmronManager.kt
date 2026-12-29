@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-// ─── Models ───────────────────────────────────────────────────────────────────
+// Models
 
 enum class OmronKind(val label: String) { BP("BP Machine"), SCALE("Weight Scale") }
 
@@ -130,7 +130,7 @@ data class OmronProfile(val heightCm: Double?, val dateOfBirth: LocalDate?, val 
 
 class OmronException(val code: Int, message: String) : Exception(message)
 
-// ─── Manager ──────────────────────────────────────────────────────────────────
+// Manager
 
 /**
  * Wraps the OMRON Connectivity Library: pairing, reading stored measurements and saving them.
@@ -213,7 +213,7 @@ object OmronManager {
     fun userCount(config: Map<String, String>?): Int =
         config?.get(OmronConstants.OMRONBLEConfigDevice.Users)?.toIntOrNull()?.coerceIn(1, 4) ?: 1
 
-    // ── Paired devices ───────────────────────────────────────────────────
+    // Paired devices
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -233,7 +233,7 @@ object OmronManager {
     fun removeDevice(context: Context, code: String) =
         savePaired(context, pairedDevices(context).filterNot { it.code == code })
 
-    // ── Library configuration ────────────────────────────────────────────
+    // Library configuration
 
     /** Same value for pairing and every transfer, or the BP monitor refuses to talk (encryption key). */
     private fun userHash(patient: Patient) = patient.uhId
@@ -293,7 +293,7 @@ object OmronManager {
 
     private fun OmronErrorInfo.toException() = OmronException(resultCode, messageFor(resultCode, messageInfo))
 
-    // ── Pairing ──────────────────────────────────────────────────────────
+    // Pairing
 
     /**
      * Finds whichever supported [kind] device is in pairing mode ("P" blinking), works out its model
@@ -448,7 +448,7 @@ object OmronManager {
         cont.invokeOnCancellation { if (done.compareAndSet(false, true)) runCatching { m.stopScanPeripherals { } } }
     }
 
-    // ── Transfer ─────────────────────────────────────────────────────────
+    // Transfer
 
     /** Reads the measurements stored on a paired device and returns the newest one; saving is up to the user. */
     suspend fun sync(context: Context, device: PairedOmronDevice, profile: OmronProfile?): OmronSyncResult = mutex.withLock {
@@ -483,7 +483,7 @@ object OmronManager {
         OmronSyncResult(latest, latest != null && latest.key in savedKeys(context, device))
     }
 
-    // ── Saving ───────────────────────────────────────────────────────────
+    // Saving
 
     private fun savedKeys(context: Context, device: PairedOmronDevice): Set<String> =
         prefs(context).getStringSet("${KEY_SAVED}_${device.code}", emptySet()).orEmpty()
@@ -504,7 +504,7 @@ object OmronManager {
         prefs(context).edit().putStringSet("${KEY_SAVED}_${device.code}", keep).apply()
     }
 
-    // ── Parsing ──────────────────────────────────────────────────────────
+    // Parsing
 
     private fun Any?.asInt(): Int? = when (this) {
         is Number -> toInt()
@@ -561,7 +561,7 @@ object OmronManager {
         return bp + weight
     }
 
-    // ── Errors ───────────────────────────────────────────────────────────
+    // Errors
 
     /** User-facing messages for the library's error codes (Implementation Guide, Appendix 3). */
     fun messageFor(code: Int, fallback: String?): String = when (code) {

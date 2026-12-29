@@ -44,9 +44,7 @@ fun ReminderPreferenceScreen() {
             .padding(16.dp)
     ) {
 
-        /// =========================
-        /// TOP BAR
-        /// =========================
+        // TOP BAR
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -70,13 +68,11 @@ fun ReminderPreferenceScreen() {
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        /// =========================
-        /// PROGRESS CARD
-        /// =========================
+        // PROGRESS CARD
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = 0f,
             title = stringResource(R.string.auth_onb_progress_final_stretch_title),
@@ -94,16 +90,12 @@ fun ReminderPreferenceScreen() {
         )
 
 
-        /// =========================
-        /// ICON
-        /// =========================
+        // ICON
 
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        /// =========================
-        /// TITLE
-        /// =========================
+        // TITLE
 
         Text(
             text = stringResource(R.string.auth_onb_vital_reminder_title),
@@ -126,9 +118,7 @@ fun ReminderPreferenceScreen() {
 
         Spacer(modifier = Modifier.height(28.dp))
 
-        /// =========================
-        /// DROPDOWNS
-        /// =========================
+        // DROPDOWNS
 
         ReminderDropDown(
             title = stringResource(R.string.auth_onb_vital_blood_pressure)
@@ -148,9 +138,7 @@ fun ReminderPreferenceScreen() {
 
         Spacer(modifier = Modifier.weight(1f))
 
-        /// =========================
-        /// BUTTON
-        /// =========================
+        // BUTTON
 
         HapticButton(
             onClick = {

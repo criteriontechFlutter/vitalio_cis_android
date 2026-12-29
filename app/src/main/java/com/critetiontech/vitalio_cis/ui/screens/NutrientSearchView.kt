@@ -108,7 +108,7 @@ fun NutrientSearchScreen(viewModel: NutrientViewModel = viewModel()) {
     }
 }
 
-// ── Search ────────────────────────────────────────────────────────────────────
+// Search
 
 @Composable
 private fun SearchPage(viewModel: NutrientViewModel) {
@@ -217,7 +217,7 @@ private fun FoodImage(food: NutriFood, modifier: Modifier) {
     }
 }
 
-// ── Detail ────────────────────────────────────────────────────────────────────
+// Detail
 
 @Composable
 private fun DetailPage(food: NutriFood, viewModel: NutrientViewModel) {

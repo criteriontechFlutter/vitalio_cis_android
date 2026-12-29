@@ -33,7 +33,7 @@ class AddMedicineReminderViewModel : ViewModel() {
     private val insertMedicineUseCase = AppDependencies.insertMedicine()
     private val prefs = AppDependencies.prefs
 
-    // ── Search ────────────────────────────────────────────────────────────────
+    // Search
     var medicineName by mutableStateOf("")
     var searchResults by mutableStateOf<List<SearchMedicineItem>>(emptyList())
     var selectedMedicine by mutableStateOf<SearchMedicineItem?>(null)
@@ -81,7 +81,7 @@ class AddMedicineReminderViewModel : ViewModel() {
         }
     }
 
-    // ── Frequency ─────────────────────────────────────────────────────────────
+    // Frequency
     var frequency by mutableStateOf("")
     var frequencyValue by mutableStateOf(2)
     var selectedDays by mutableStateOf<Set<String>>(emptySet())
@@ -115,10 +115,10 @@ class AddMedicineReminderViewModel : ViewModel() {
         return "$n$suffix"
     }
 
-    // ── Instructions ──────────────────────────────────────────────────────────
+    // Instructions
     var instructions by mutableStateOf("")
 
-    // ── Dates ─────────────────────────────────────────────────────────────────
+    // Dates
     var startDate by mutableStateOf(Date())
     var endDate by mutableStateOf(Date())
 
@@ -127,7 +127,7 @@ class AddMedicineReminderViewModel : ViewModel() {
     val startDateFormatted: String get() = dateFormatter.format(startDate)
     val endDateFormatted: String get() = dateFormatter.format(endDate)
 
-    // ── Time Slots ────────────────────────────────────────────────────────────
+    // Time Slots
     var timeSlots by mutableStateOf(listOf(TimeSlot()))
     var showTimePicker by mutableStateOf(false)
     var activeSlotIndex by mutableStateOf(0)
@@ -143,7 +143,7 @@ class AddMedicineReminderViewModel : ViewModel() {
         }
     }
 
-    // ── Insert ────────────────────────────────────────────────────────────────
+    // Insert
     private val _isInserting = MutableStateFlow(false)
     val isInserting: StateFlow<Boolean> = _isInserting
 
@@ -210,7 +210,7 @@ class AddMedicineReminderViewModel : ViewModel() {
         }
     }
 
-    // ── Pre-fill ──────────────────────────────────────────────────────────────
+    // Pre-fill
     private var prefilled = false
 
     /**

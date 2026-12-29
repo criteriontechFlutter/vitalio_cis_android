@@ -8,9 +8,7 @@ import org.junit.Test
  */
 class AppointmentAndMedicineModelTest {
 
-    // ─────────────────────────────────────────────────────────────────
     // AppointmentResponse model tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `UpcomingAppointment default values are correct`() {
@@ -62,9 +60,7 @@ class AppointmentAndMedicineModelTest {
         assertEquals(10, copy.appointmentId)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // PendingMedicine model tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `PendingMedicine default values are correct`() {
@@ -91,9 +87,7 @@ class AppointmentAndMedicineModelTest {
         assertTrue(taken.isTaken)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // MedicineIntakeResponse model (from model/MedicineIntakeResponse.kt)
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `DashboardData with all populated lists`() {

@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
-// ── location data models ──────────────────────────────────────────────────
+// location data models
 data class LocationState(
     val countries: List<LocationItem> = emptyList(),
     val states: List<LocationItem> = emptyList(),
@@ -46,7 +46,7 @@ class EditProfileViewModel : ViewModel() {
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
-    // ── location state ────────────────────────────────────────────────────
+    // location state
     private val _locationState = MutableStateFlow(LocationState())
     val locationState: StateFlow<LocationState> = _locationState.asStateFlow()
 
@@ -58,7 +58,7 @@ class EditProfileViewModel : ViewModel() {
         _errorMessage.value = null
     }
 
-    // ── load country list from assets + pre-select saved values ──────────
+    // load country list from assets + pre-select saved values
     fun loadLocationData(countryId: Int, stateId: Int, cityId: Int) {
         viewModelScope.launch {
             try {
@@ -166,7 +166,7 @@ class EditProfileViewModel : ViewModel() {
         viewModelScope.launch { completePatient() }
     }
 
-    // ── photo only ────────────────────────────────────────────────────────
+    // photo only
     /** Outcome of [updatePhoto]; the UI shows it once and calls [clearPhotoResult]. */
     sealed interface PhotoResult {
         data object Updated : PhotoResult
@@ -224,7 +224,7 @@ class EditProfileViewModel : ViewModel() {
         }
     }
 
-    // ── update profile ────────────────────────────────────────────────────
+    // update profile
     fun updateProfile(
         firstName: String,
         lastName: String,

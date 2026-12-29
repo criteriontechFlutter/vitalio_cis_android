@@ -84,7 +84,7 @@ fun FamilyHistoryScreen() {
             .padding(20.dp)
     ) {
 
-        // 🔙 Top Bar
+        // Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -112,7 +112,7 @@ fun FamilyHistoryScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = 0f,
             title = stringResource(R.string.auth_onb_progress_final_push_title),
@@ -129,7 +129,7 @@ fun FamilyHistoryScreen() {
         )
         Spacer(modifier = Modifier.height(6.dp))
 
-        /// TITLE
+        // TITLE
 
         Text(
             text = stringResource(R.string.auth_onb_family_title),
@@ -158,7 +158,7 @@ fun FamilyHistoryScreen() {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        /// SELECT DISEASE FIELD
+        // SELECT DISEASE FIELD
 
         OutlinedTextField(
             value = diseaseLabels[selectedDisease] ?: selectedDisease,
@@ -189,7 +189,7 @@ fun FamilyHistoryScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        /// SELECTED CARD
+        // SELECTED CARD
 
         if (selectedDisease.isNotEmpty()) {
 
@@ -225,7 +225,7 @@ fun FamilyHistoryScreen() {
 
         Spacer(modifier = Modifier.weight(1f))
 
-        /// NEXT BUTTON
+        // NEXT BUTTON
 
         HapticButton(
             onClick = {
@@ -246,7 +246,7 @@ fun FamilyHistoryScreen() {
         Spacer(modifier = Modifier.height(10.dp))
     }
 
-    /// DISEASE DIALOG
+    // DISEASE DIALOG
 
     if (showDiseaseDialog) {
 
@@ -284,7 +284,7 @@ fun FamilyHistoryScreen() {
                         (diseaseLabels[it] ?: it).contains(search, ignoreCase = true)
                     }
 
-                    /// SEARCH
+                    // SEARCH
 
                     OutlinedTextField(
                         value = search,
@@ -307,7 +307,7 @@ fun FamilyHistoryScreen() {
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    /// LIST
+                    // LIST
 
                     LazyColumn(
                         modifier = Modifier.height(250.dp)
@@ -341,7 +341,7 @@ fun FamilyHistoryScreen() {
         }
     }
 
-    /// RELATION DIALOG
+    // RELATION DIALOG
 
     if (showRelationDialog) {
 

@@ -111,12 +111,10 @@ private fun AnimatedSection(delayMillis: Int = 0, content: @Composable () -> Uni
     AnimatedEnter(delayMillis = delayMillis, content = content)
 
 
-// ─────────────────────────────────────────────────────────────────────────────
 //  DashboardScreen
 //  Root composable that owns the Scaffold, bottom nav, and voice-assistant state.
 //  Placing the FAB and VoiceAssistantSheet here (rather than inside HomeView)
 //  makes the mic button persistent across all three bottom-nav tabs.
-// ─────────────────────────────────────────────────────────────────────────────
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun DashboardScreen(
@@ -143,7 +141,7 @@ fun DashboardScreen(
     // First visit after sign-in: explain notifications, then ask once
     com.critetiontech.ctvitalio.notification.RequestNotificationPermission()
 
-    // ── VoiceNavigationManager state ──────────────────────────────────────────
+    // VoiceNavigationManager state
     val isListening          by VoiceNavigationManager.isListening.collectAsState()
     val transcript           by VoiceNavigationManager.transcript.collectAsState()
     val showListeningOverlay by VoiceNavigationManager.showListeningOverlay.collectAsState()
@@ -268,7 +266,7 @@ fun DashboardScreen(
         ) { padding ->
 
             if (useNavRail) {
-                // ── Tablet: Navigation Rail on the left ──
+                // Tablet: Navigation Rail on the left
                 Row(modifier = Modifier.padding(padding).fillMaxSize()) {
                     NavigationRail(
                         modifier = Modifier.fillMaxHeight(),
@@ -333,7 +331,7 @@ fun DashboardScreen(
                     }
                 }
             } else {
-                // ── Phone: existing layout ──
+                // Phone: existing layout
             Box(modifier = Modifier.padding(padding)) {
 
                 Column(Modifier.graphicsLayer { translationY = stretchPx() }) {
@@ -411,11 +409,9 @@ fun DashboardScreen(
 
 private val DashboardCardGrey = Color(0xFFF3F5F8)
 
-// ─────────────────────────────────────────────────────────────────────────────
 //  HomeView  (tab 0 content)
 //  Pure content composable – no FAB, no dialogs.
 //  The voice FAB lives in DashboardScreen so it stays visible on every tab.
-// ─────────────────────────────────────────────────────────────────────────────
 @Composable
 fun HomeView(viewModel: HomeViewModel = viewModel()) {
     val colors = LocalMyColorScheme.current
@@ -490,9 +486,7 @@ fun HomeView(viewModel: HomeViewModel = viewModel()) {
 
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  Voice Assistant UI  –  Modern AI-style components
-// ═══════════════════════════════════════════════════════════════════════════════
 
 /**
  * Compact waveform rendered inside the orb while the mic is active.
@@ -675,7 +669,7 @@ fun VoiceAssistantSheet(
     val matchedLabel by voiceViewModel.matchedLabel.collectAsState()
     val matchedRoute by voiceViewModel.matchedRoute.collectAsState()
 
-    // ── SpeechRecognizer setup ─────────────────────────────────────────────────
+    // SpeechRecognizer setup
     // remember keeps the same instance across recompositions
     val speechRecognizer = remember { SpeechRecognizer.createSpeechRecognizer(context) }
     val recognizerIntent = remember {
@@ -718,7 +712,7 @@ fun VoiceAssistantSheet(
         }
     }
 
-    // ── TTS setup ─────────────────────────────────────────────────────────────────
+    // TTS setup
     // Provides audio confirmation so the user gets feedback without watching the screen.
     // Stored as MutableState so the async init callback (fires on main thread) can update it.
     val ttsEngine = remember { mutableStateOf<TextToSpeech?>(null) }
@@ -787,7 +781,7 @@ fun VoiceAssistantSheet(
         }
     }
 
-    // ── Sheet UI ─────────────────────────────────────────────────────────────────
+    // Sheet UI
     // Dark background regardless of app theme – standard for AI voice interfaces
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -812,7 +806,7 @@ fun VoiceAssistantSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            // ── Brand label ───────────────────────────────────────────────────
+            // Brand label
             Text(
                 text = stringResource(R.string.home_voice_brand_label),
                 fontSize = 11.sp,
@@ -823,12 +817,12 @@ fun VoiceAssistantSheet(
 
             Spacer(Modifier.height(20.dp))
 
-            // ── Animated orb – the main visual focal point ────────────────────
+            // Animated orb – the main visual focal point
             VoiceOrb(state = listeningState)
 
             Spacer(Modifier.height(20.dp))
 
-            // ── Primary state text ────────────────────────────────────────────
+            // Primary state text
             Text(
                 text = when (listeningState) {
                     ListeningState.IDLE       -> stringResource(R.string.home_voice_tap_to_speak)
@@ -849,7 +843,7 @@ fun VoiceAssistantSheet(
                 textAlign = TextAlign.Center
             )
 
-            // ── Live partial transcript ───────────────────────────────────────
+            // Live partial transcript
             if (spokenText.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -872,7 +866,7 @@ fun VoiceAssistantSheet(
 
             Spacer(Modifier.height(16.dp))
 
-            // ── Hint section header ───────────────────────────────────────────
+            // Hint section header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -894,7 +888,7 @@ fun VoiceAssistantSheet(
 
             Spacer(Modifier.height(10.dp))
 
-            // ── Hint chips in rows of 4 ───────────────────────────────────────
+            // Hint chips in rows of 4
             voiceViewModel.hintCommands.chunked(4).forEach { rowItems ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -913,7 +907,7 @@ fun VoiceAssistantSheet(
 
             Spacer(Modifier.height(16.dp))
 
-            // ── Cancel button ─────────────────────────────────────────────────
+            // Cancel button
             HapticOutlinedButton(
                 onClick = onDismiss,
                 border = BorderStroke(1.dp, Color(0xFF2D3748)),
@@ -931,7 +925,7 @@ fun VoiceAssistantSheet(
     }
 }
 
-// ------------------- Bottom Navigation -------------------
+// Bottom Navigation
 @Composable
 fun BottomNavigationBar(selectedIndex: Int, onItemSelected: (Int) -> Unit) {
 
@@ -969,7 +963,7 @@ fun BottomNavigationBar(selectedIndex: Int, onItemSelected: (Int) -> Unit) {
     }
 }
 
-// ------------------- Header -------------------
+// Header
 @Composable
 fun Header() {
     val navController = LocalNavController.current
@@ -1087,7 +1081,7 @@ private fun TimeOfDayIcon() {
     )
 }
 
-// ------------------- To Take Card -------------------
+// To Take Card
 @Composable
 fun ToTakeCard() {
 
@@ -1171,7 +1165,7 @@ fun mergeVitals(vitals: List<Vital>): List<Vital> {
 
     return otherVitals
 }
-// ------------------- Shimmer -------------------
+// Shimmer
 @Composable
 fun shimmerBrush(): Brush {
     val shimmerBase = LocalMyColorScheme.current.borderGreyLightColor
@@ -1281,7 +1275,7 @@ fun AppointmentCardShimmer() {
     }
 }
 
-// ------------------- Vitals Card -------------------
+// Vitals Card
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun VitalsCard(vitals: List<Vital>, onUpdateClick: () -> Unit = {}) {
@@ -1503,7 +1497,7 @@ private fun gridFeature(type: String): AppFeature? = when (type) {
     else -> null
 }
 
-// ------------------- Primary Actions Grid -------------------
+// Primary Actions Grid
 @Composable
 fun PrimaryActionsGrid(   ) {
     val navController = LocalNavController.current
@@ -1631,7 +1625,7 @@ fun PrimaryActionsGrid(   ) {
                             "articles" -> navController.navigate(Routes.RESEARCHARTICLES)
 //                            "digitalTwin" -> navController.navigate(Routes.DIGITAL_TWIN)
 //                            "healthOrbit" -> navController.navigate(Routes.HEALTH_ORBIT)
-                        }   // ✅ GLOBAL NAV
+                        }  // GLOBAL NAV
                     },
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = colors.dashboardContainerColor)
@@ -1777,7 +1771,7 @@ fun PrimaryActionsGrid(   ) {
 //}
 
 
-// ------------------- Home Screen -------------------
+// Home Screen
 @Composable
 fun HomeScreen(
     appointments: List<UpcomingAppointment> = emptyList(),
@@ -1831,7 +1825,7 @@ fun HomeScreen(
     }
 }
 
-// ------------------- Appointment Card -------------------
+// Appointment Card
 fun formatAppointmentDate(date: String): String = try {
     val input = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     val output = SimpleDateFormat("MMMM d, yyyy", Locale.getDefault())
@@ -1934,7 +1928,7 @@ fun AppointmentRow(icon: ImageVector, text: String) {
     }
 }
 
-// ------------------- Article Card -------------------
+// Article Card
 @Composable
 fun ArticleCard(title: String, author: String, date: String) {
     val colors = LocalMyColorScheme.current
@@ -1961,7 +1955,7 @@ fun ArticleCard(title: String, author: String, date: String) {
     }
 }
 
-// ------------------- Other Section -------------------
+// Other Section
 @Composable
 fun OtherSection() {
     val flags = rememberFeatureFlags()

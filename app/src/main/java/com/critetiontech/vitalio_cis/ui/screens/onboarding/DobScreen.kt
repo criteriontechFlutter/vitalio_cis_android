@@ -55,7 +55,7 @@ fun DobScreen() {
             .padding(16.dp)
     ) {
 
-        // 🔙 Top Bar
+        // Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -83,7 +83,7 @@ fun DobScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = viewModel.perc,
             title = stringResource(R.string.auth_onb_progress_one_third_title),
@@ -91,7 +91,7 @@ fun DobScreen() {
         )
         Spacer(modifier = Modifier.weight(1f))
 
-        // 👋 Title
+        // Title
 
         Spacer(modifier = Modifier.weight(1f))
 
@@ -247,7 +247,7 @@ fun WheelPickerExact(
         )
     }
 
-    // 🔥 FINAL PERFECT SELECTION LOGIC
+    // Selection logic
     LaunchedEffect(listState) {
         snapshotFlow {
             listState.firstVisibleItemIndex

@@ -23,9 +23,7 @@ private val TEST_LOGIN_PATIENT = LoginPatient(uhid = "UHID001", name = "Test Pat
  */
 class UseCaseTest {
 
-    // ─────────────────────────────────────────────────────────────────
     // Fake Repositories
-    // ─────────────────────────────────────────────────────────────────
 
     private class FakeAuthRepository(
         private val sendOtpResult: DomainResult<List<LoginPatient>> = DomainResult.Success(listOf(TEST_LOGIN_PATIENT)),
@@ -53,9 +51,7 @@ class UseCaseTest {
         override suspend fun fetchVitalAnalytics(params: Map<String, Any>): DomainResult<List<VitalGraphEntry>> = analyticsResult
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // SendOtpUseCase Tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `SendOtpUseCase returns Success true when OTP sent`() = runTest {
@@ -100,9 +96,7 @@ class UseCaseTest {
         assertEquals("1234567890", capturedMobile)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // VerifyOtpUseCase Tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `VerifyOtpUseCase returns patient on success`() = runTest {
@@ -140,9 +134,7 @@ class UseCaseTest {
         assertEquals("firebase_token", capturedToken)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // AllergyRepository Fake Tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `AllergyRepository fetchAllergies returns list`() = runTest {
@@ -165,9 +157,7 @@ class UseCaseTest {
         assertTrue(result is DomainResult.Success)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // VitalRepository Fake Tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `VitalRepository fetchLastVital returns list`() = runTest {
@@ -206,9 +196,7 @@ class UseCaseTest {
         assertEquals(1, (result as DomainResult.Success).data.size)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // Helpers
-    // ─────────────────────────────────────────────────────────────────
 
     companion object {
         fun fakePatient() = Patient(

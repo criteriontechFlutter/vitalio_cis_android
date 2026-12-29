@@ -81,7 +81,7 @@ internal fun InvestigationBill.tab(): InvestigationTab = when (type) {
     else -> InvestigationTab.LAB
 }
 
-// ── Formatting ─────────────────────────────────────────────────────────────────
+// Formatting
 
 private val dayMonthYear = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
 private val dayMonthYearTime = DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a", Locale.getDefault())
@@ -110,7 +110,7 @@ internal fun htmlToText(html: String): String {
         .joinToString("\n")
 }
 
-// ── Building blocks ───────────────────────────────────────────────────────────
+// Building blocks
 
 /** A white rounded card, as used across the app's report screens. */
 @Composable

@@ -66,7 +66,7 @@ import com.critetiontech.myapplication.utils.LocalNavController
 import java.text.NumberFormat
 import java.util.Locale
 
-// ─── Design tokens (Upgrade Plan / Confirm & Pay mockups) ─────────────────────
+// Design tokens (Upgrade Plan / Confirm & Pay mockups)
 private val UpBlue = Color(0xFF1D6AE5)
 private val UpBlueSelectedBg = Color(0xFFEAF2FE)
 private val UpGreen = Color(0xFF16A34A)
@@ -135,7 +135,7 @@ fun UpgradePlanScreen(vm: UpgradePlanViewModel = viewModel()) {
     }
 }
 
-// ─── Step 1: Upgrade Plan ─────────────────────────────────────────────────────
+// Step 1: Upgrade Plan
 
 @Composable
 private fun ChoosePlan(state: UpgradePlanUiState, vm: UpgradePlanViewModel) {
@@ -345,7 +345,7 @@ private fun AddOnCard(addOn: AddOnOption, checked: Boolean, onToggle: () -> Unit
     }
 }
 
-// ─── Step 2: Confirm & Pay ────────────────────────────────────────────────────
+// Step 2: Confirm & Pay
 
 @Composable
 private fun ConfirmPay(state: UpgradePlanUiState, vm: UpgradePlanViewModel) {
@@ -476,7 +476,7 @@ private fun PayRow(icon: ImageVector, tint: Color, title: String, subtitle: Stri
     }
 }
 
-// ─── Shared bits ──────────────────────────────────────────────────────────────
+// Shared bits
 
 @Composable
 private fun SelectDot(selected: Boolean) {

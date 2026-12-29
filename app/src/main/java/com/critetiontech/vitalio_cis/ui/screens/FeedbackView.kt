@@ -50,7 +50,7 @@ fun FeedbackScreen() {
         ) {
 
 
-            // 🔹 Email
+            // Email
             Text(stringResource(R.string.profile_feedback_email_label),
                 style = AppTextStyles.style14GCN())
             Spacer(modifier = Modifier.height(6.dp))
@@ -63,7 +63,7 @@ fun FeedbackScreen() {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 🔹 Rating
+            // Rating
             Text(stringResource(R.string.profile_feedback_rating_label),
                 style = AppTextStyles.style14GCN())
             Spacer(modifier = Modifier.height(8.dp))
@@ -94,7 +94,7 @@ fun FeedbackScreen() {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 🔹 Dropdown
+            // Dropdown
             Text(stringResource(R.string.profile_feedback_improve_label),
                 style = AppTextStyles.style14GCN())
             Spacer(modifier = Modifier.height(6.dp))
@@ -133,7 +133,7 @@ fun FeedbackScreen() {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 🔹 Feedback Input
+            // Feedback Input
             Text(stringResource(R.string.profile_feedback_label),
                 style = AppTextStyles.style14GCN())
             Spacer(modifier = Modifier.height(6.dp))
@@ -148,7 +148,7 @@ fun FeedbackScreen() {
             Spacer(modifier = Modifier.weight(1f))
 
 
-            // 🔹 Button
+            // Button
             HapticButton(
                 onClick = { /* Submit */ },
                 modifier = Modifier

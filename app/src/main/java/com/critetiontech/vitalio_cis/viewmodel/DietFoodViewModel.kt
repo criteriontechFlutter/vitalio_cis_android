@@ -57,7 +57,7 @@ class DietFoodViewModel : ViewModel() {
     private val _recent = MutableStateFlow(emptyList<RecentFood>())
     val recent: StateFlow<List<RecentFood>> = _recent.asStateFlow()
 
-    // ── Nutrition Facts ──
+    // Nutrition Facts
     private val _selected = MutableStateFlow<NutriFood?>(null)
     val selected: StateFlow<NutriFood?> = _selected.asStateFlow()
 

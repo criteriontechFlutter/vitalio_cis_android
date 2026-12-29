@@ -13,13 +13,11 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  EchoAIService
 //  Android equivalent of the iOS EchoAIService.
 //  Sends transcribed speech text to the Echo AI REST API and parses
 //  the returned JSON into VoiceExtractedData (vitals + symptoms + fluids + medicines).
 //  Includes NLP fallbacks for RBS, BP, Fluid Intake, and Fluid Output.
-// ═══════════════════════════════════════════════════════════════════════════════
 
 private const val ECHO_AI_URL = VoiceEndpoints.ECHO_AI
 
@@ -38,7 +36,7 @@ object EchoAIService {
     private fun currentTime(): String =
         SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
 
-    // ── Main entry point ──────────────────────────────────────────────────────
+    // Main entry point
 
     /**
      * Instant on-device extraction (no network). Shown on the confirmation card while
@@ -81,7 +79,7 @@ object EchoAIService {
                     put("uhid", uhid)
                     put("date", currentDate())
                     put("time", currentTime())
-                    put("clientID", clientId)  // ✅ Fixed: was hardcoded to 1
+                    put("clientID", clientId)
                     put("medication", medicationArray)
                 }
                 val payload = JSONObject().apply {
@@ -125,7 +123,7 @@ object EchoAIService {
             VoiceNlpParser.extract(text, aiResult ?: VoiceExtractedData(), pendingMedicines)
         }
 
-    // ── Response parser ───────────────────────────────────────────────────────
+    // Response parser
 
     private fun parseResponse(json: String, originalText: String): VoiceExtractedData {
         return try {

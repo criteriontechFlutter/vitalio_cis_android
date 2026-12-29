@@ -447,7 +447,7 @@ fun Scaleline(active: Boolean) {
     )
 }
 
-// ─── Beverage Style ───────────────────────────────────────────────────────────
+// Beverage Style
 private data class BeverageStyle(
     val primaryColors: List<Color>,
     val secondaryColors: List<Color>,
@@ -508,7 +508,7 @@ private fun beverageStyle(foodName: String): BeverageStyle = when {
     )
 }
 
-// ─── Wave Shape ───────────────────────────────────────────────────────────────
+// Wave Shape
 private fun wavePath(
     width: Float, height: Float,
     progress: Float, phase: Float, amplitude: Float
@@ -526,7 +526,7 @@ private fun wavePath(
     return path
 }
 
-// ─── Glass Shape (trapezoid: wider top, narrower bottom) ─────────────────────
+// Glass Shape (trapezoid: wider top, narrower bottom)
 private val GlassOutlineShape = GenericShape { size, _ ->
     val topInset = size.width * 0.05f
     val bottomInset = size.width * 0.18f
@@ -542,7 +542,7 @@ private val GlassOutlineShape = GenericShape { size, _ ->
     close()
 }
 
-// ─── Interactive Fluid Glass (iOS-matching) ───────────────────────────────────
+// Interactive Fluid Glass (iOS-matching)
 @Composable
 fun SlideableWaterGlass(
     foodName: String,

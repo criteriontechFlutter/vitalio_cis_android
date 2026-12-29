@@ -69,7 +69,7 @@ import java.util.Locale
 import com.critetiontech.ctvitalio.viewmodel.OmronDeviceViewModel
 import com.critetiontech.ctvitalio.viewmodel.OmronPhase
 
-// ─── Screen ───────────────────────────────────────────────────────────────────
+// Screen
 
 internal fun Context.bluetoothOn(): Boolean =
     getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
@@ -232,7 +232,7 @@ fun OmronDeviceScreen(modelCode: String, viewModel: OmronDeviceViewModel = viewM
     }
 }
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+// Sub-components
 
 internal val readingDay = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
 internal val readingClock = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())

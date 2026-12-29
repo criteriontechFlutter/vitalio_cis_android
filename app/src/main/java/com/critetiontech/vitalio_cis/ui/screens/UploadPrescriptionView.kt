@@ -42,9 +42,7 @@ import com.critetiontech.ctvitalio.ui.theme.MyColorScheme
 import com.critetiontech.ctvitalio.viewmodel.UploadPrescriptionViewModel
 import java.io.File
 
-// ─────────────────────────────────────────────────────────
 // SCREEN
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun UploadPrescriptionScreen(
@@ -165,9 +163,7 @@ fun UploadPrescriptionScreen(
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // SECTIONS
-// ─────────────────────────────────────────────────────────
 
 @Composable
 private fun PrescriptionGuidanceCard(colors: MyColorScheme) {
@@ -283,9 +279,7 @@ private fun PrescriptionTipRow(icon: ImageVector, text: String, colors: MyColorS
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // FILE UTILS
-// ─────────────────────────────────────────────────────────
 
 /** Copies a content Uri into cacheDir keeping its extension; returns the file and its mime type. */
 private fun copyUriToCache(context: Context, uri: Uri): Pair<File, String>? = try {

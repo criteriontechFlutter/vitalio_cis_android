@@ -45,16 +45,12 @@ data class MyColorScheme(
 
 )
 
-// -----------------------------
-// 2️⃣ Theme Enum
-// -----------------------------
+// 2 Theme Enum
 enum class AppTheme {
     LIGHT, DARK
 }
 
-// -----------------------------
-// 3️⃣ Get Color Scheme
-// -----------------------------
+// 3 Get Color Scheme
 fun getColorScheme(theme: AppTheme): MyColorScheme = when (theme) {
 
     AppTheme.LIGHT -> MyColorScheme(
@@ -94,9 +90,7 @@ fun getColorScheme(theme: AppTheme): MyColorScheme = when (theme) {
         borderGreyLightColor = Color(0xFF2A3138)
     )
 }
-// -----------------------------
-// 4️⃣ Theme ViewModel
-// -----------------------------
+// 4 Theme ViewModel
 class ThemeViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs by lazy { PrefsManager(application) }
 
@@ -116,18 +110,14 @@ class ThemeViewModel(application: Application) : AndroidViewModel(application) {
     }
 }
 
-// -----------------------------
-// 5️⃣ Composition Locals
-// -----------------------------
+// 5 Composition Locals
 val LocalThemeViewModel = staticCompositionLocalOf<ThemeViewModel> {
     error("ThemeViewModel not provided")
 }
 
 val LocalMyColorScheme = staticCompositionLocalOf { getColorScheme(AppTheme.LIGHT) }
 
-// -----------------------------
-// 6️⃣ AppTheme Composable
-// -----------------------------
+// 6 AppTheme Composable
 @Composable
 fun MyAppTheme(
     content: @Composable () -> Unit

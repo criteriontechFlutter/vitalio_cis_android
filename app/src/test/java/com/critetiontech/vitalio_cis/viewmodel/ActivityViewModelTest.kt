@@ -37,7 +37,7 @@ class ActivityViewModelTest {
     @Before fun setUp() { Dispatchers.setMain(dispatcher) }
     @After fun tearDown() { Dispatchers.resetMain() }
 
-    // ── Fakes ──
+    // Fakes
 
     private class FakeRepo : ActivityRepository {
         var master: DomainResult<List<ActivityModel>> = DomainResult.Success(emptyList())
@@ -84,7 +84,7 @@ class ActivityViewModelTest {
     private fun item(id: Int, activityId: Int = 1, name: String = "Biking") =
         PatientActivityItem(serverId = id, activityId = activityId, activityName = name, timeFrom = "09:00:00", totalTimeInMinutes = "30")
 
-    // ── Opening the sheet / times ──
+    // Opening the sheet / times
 
     @Test fun `openActivity selects it and defaults to the last 30 minutes`() {
         val vm = vm(FakeRepo(), now = at(10, 0))
@@ -120,7 +120,7 @@ class ActivityViewModelTest {
         assertEquals(8, Calendar.getInstance().apply { time = vm.endTime }.get(Calendar.HOUR_OF_DAY))
     }
 
-    // ── Saving ──
+    // Saving
 
     @Test fun `save sends the logged-in patient, chosen activity, start time and minutes`() = runTest(dispatcher) {
         val repo = FakeRepo()
@@ -197,7 +197,7 @@ class ActivityViewModelTest {
         assertFalse(vm.isSaving.value)
     }
 
-    // ── Activity master ──
+    // Activity master
 
     @Test fun `master list comes only from the server`() = runTest(dispatcher) {
         val repo = FakeRepo().apply { master = DomainResult.Success(listOf(ActivityModel(1, "Biking"), ActivityModel(2, "Aerobics"))) }
@@ -227,7 +227,7 @@ class ActivityViewModelTest {
         assertFalse(vm.masterLoadFailed.value)
     }
 
-    // ── Today's list ──
+    // Today's list
 
     @Test fun `fetch uses patient uhid, clientId and today's date`() = runTest(dispatcher) {
         val repo = FakeRepo().apply { fetchResult = DomainResult.Success(listOf(item(5))) }
@@ -254,7 +254,7 @@ class ActivityViewModelTest {
         assertTrue(repo.fetchCalls.isEmpty())
     }
 
-    // ── History date ──
+    // History date
 
     @Test fun `history starts on today`() {
         val vm = vm(FakeRepo())
@@ -307,7 +307,7 @@ class ActivityViewModelTest {
         assertEquals(listOf(15), vm.recentActivityList.value.map { it.serverId })
     }
 
-    // ── Delete ──
+    // Delete
 
     @Test fun `delete calls the patient-activity endpoint with row id and clientId`() = runTest(dispatcher) {
         val repo = FakeRepo().apply { fetchResult = DomainResult.Success(listOf(item(5), item(6))) }
@@ -340,7 +340,7 @@ class ActivityViewModelTest {
         assertTrue(repo.removeCalls.isEmpty())
     }
 
-    // ── Names (server returns the right activityId but a wrong activityName) ──
+    // Names (server returns the right activityId but a wrong activityName)
 
     @Test fun `display name comes from the master list by activityId`() = runTest(dispatcher) {
         val repo = FakeRepo().apply { master = DomainResult.Success(listOf(ActivityModel(1, "Biking"), ActivityModel(7, "Biathlon"))) }
@@ -358,7 +358,7 @@ class ActivityViewModelTest {
         assertFalse(ActivityRepositoryImpl.isNoRecord("Server error 400"))
     }
 
-    // ── Parsing + display ──
+    // Parsing + display
 
     @Test fun `parses wrapped and bare-array responses`() {
         val wrapped = """{"status":1,"message":"ok","responseValue":[{"id":3,"activityId":1,"activityName":"Biking","timeFrom":"07:00:00","totalTimeInMinutes":"20"}]}"""

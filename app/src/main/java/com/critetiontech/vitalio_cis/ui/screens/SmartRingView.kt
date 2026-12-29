@@ -58,9 +58,7 @@ private fun parseHexColor(hex: String?, default: Color): Color = try {
     if (hex.isNullOrBlank()) default else Color(android.graphics.Color.parseColor(hex.trim()))
 } catch (e: Exception) { default }
 
-// ─────────────────────────────────────────────────────────
 // SCREEN (bottom-nav "Ring" tab)
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun SmartRingScreen(viewModel: SmartRingViewModel = viewModel()) {
@@ -80,9 +78,7 @@ fun SmartRingScreen(viewModel: SmartRingViewModel = viewModel()) {
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // DASHBOARD (connected)
-// ─────────────────────────────────────────────────────────
 
 @Composable
 private fun SmartRingDashboard(viewModel: SmartRingViewModel) {
@@ -180,7 +176,7 @@ private fun RingSectionTitle(icon: ImageVector, title: String, tint: Color, trai
     }
 }
 
-// ── Section 1: Vital insights ───────────────────────────
+// Section 1: Vital insights
 @Composable
 private fun VitalInsightsCard(data: UltrahumanDashboardData, colors: MyColorScheme) {
     val wellnessColor = parseHexColor(data.wellnessColorHex, Color(0xFF0DC289))
@@ -283,7 +279,7 @@ private fun InsightBanner(icon: ImageVector, message: String, color: Color) {
     }
 }
 
-// ── Section 2: Sleep architecture ───────────────────────
+// Section 2: Sleep architecture
 @Composable
 private fun SleepArchitectureCard(data: UltrahumanDashboardData, colors: MyColorScheme, onInfo: () -> Unit) {
     RingSectionCard(colors) {
@@ -400,7 +396,7 @@ private fun SleepTile(title: String, value: String, unit: String, icon: ImageVec
     }
 }
 
-// ── Section 3: Clinical vitals (lastVital) ──────────────
+// Section 3: Clinical vitals (lastVital)
 private val prioritizedKeywords = listOf("recovery", "hrv", "movement", "vo2", "cardio", "stress", "glucose", "waste", "calorie", "step")
 
 private fun previewVitals(vitals: List<UltrahumanLastVitalItem>): List<UltrahumanLastVitalItem> {
@@ -513,7 +509,7 @@ private fun VitalTile(item: UltrahumanLastVitalItem, colors: MyColorScheme, modi
     }
 }
 
-// ── Sheets ──────────────────────────────────────────────
+// Sheets
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AllVitalsSheet(vitals: List<UltrahumanLastVitalItem>, colors: MyColorScheme, onDismiss: () -> Unit) {
@@ -593,9 +589,7 @@ private fun SleepStagesInfoSheet(stages: List<SleepStageItem>, colors: MyColorSc
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // PAIRING (disconnected)
-// ─────────────────────────────────────────────────────────
 
 @Composable
 private fun SmartRingPairing(viewModel: SmartRingViewModel) {

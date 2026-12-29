@@ -24,7 +24,7 @@ class ProfileRepositoryImpl(
 
     private val endpoints = ApiEndPointCorporateModule()
 
-    // ── Update patient profile (multipart PUT) ────────────────────────────
+    // Update patient profile (multipart PUT)
     override suspend fun updateProfile(
         patient: Patient,
         firstName: String,
@@ -182,11 +182,10 @@ class ProfileRepositoryImpl(
         }
     }
 
-    // ── Location: Countries ────────────────────────────────────────────────
+    // Location: Countries
     // iOS loads countries from a local JSON bundle file (country_json.json).
     // Android version calls the same pattern: we provide a hardcoded list of
     // major countries (India always first) to mirror the iOS behaviour.
-    // If you want to make it API-driven you can swap this for a network call.
     override suspend fun getCountries(): List<LocationItem> {
         return listOf(
             LocationItem(101, "India"),
@@ -224,7 +223,7 @@ class ProfileRepositoryImpl(
         )
     }
 
-    // ── Location: States (API call to port 4119) ──────────────────────────
+    // Location: States (API call to port 4119)
     override suspend fun getStates(countryId: Int): List<LocationItem> = try {
         val response = ApiClients.module4119.dynamicGet(
             url = "${ApiConfig.MODULE_4119}api/StateMaster/GetStateMasterByCountryId",
@@ -247,7 +246,7 @@ class ProfileRepositoryImpl(
         emptyList()
     }
 
-    // ── Location: Cities (API call to port 4119) ──────────────────────────
+    // Location: Cities (API call to port 4119)
     override suspend fun getCities(stateId: Int): List<LocationItem> = try {
         val response = ApiClients.module4119.dynamicGet(
             url = "${ApiConfig.MODULE_4119}api/CityMaster/GetCityMasterByStateId",
@@ -270,6 +269,6 @@ class ProfileRepositoryImpl(
         emptyList()
     }
 
-    // ── Helpers ──────────────────────────────────────────────────────────
+    // Helpers
     private fun ensureFullUrl(path: String): String = com.critetiontech.ctvitalio.utils.profileImageUrl(path)
 }

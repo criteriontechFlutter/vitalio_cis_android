@@ -91,7 +91,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// ─── Design tokens (from the Prescriptions mockups) ───────────────────────────
+// Design tokens (from the Prescriptions mockups)
 private val RxBlue = Color(0xFF1765F2)
 private val RxBlueText = Color(0xFF1765F2)
 private val RxSubtitle = Color(0xFF4A5E8C)
@@ -106,7 +106,7 @@ private val CardColor: Color @Composable get() = LocalMyColorScheme.current.dash
 private val DividerColor: Color
     @Composable get() = if (isAppDark) LocalMyColorScheme.current.borderGreyLightColor else Color(0xFFEDEFF3)
 
-// ─── Date helpers ─────────────────────────────────────────────────────────────
+// Date helpers
 private fun parseVisitDate(raw: String?): Date? {
     if (raw.isNullOrBlank()) return null
     return try {
@@ -132,9 +132,7 @@ private fun doctorLabel(name: String?): String? {
     else stringResource(R.string.rx_doctor_name, n)
 }
 
-// ═════════════════════════════════════════════════════════════════════════════
 // Prescriptions list — PatientHistoryByUHID/PatientMedicalSummary
-// ═════════════════════════════════════════════════════════════════════════════
 @Composable
 fun PrescriptionScreen(vm: PrescriptionHistoryViewModel = viewModel()) {
     val navController = LocalNavController.current
@@ -285,9 +283,7 @@ private fun RxInfoLine(icon: ImageVector, text: String) {
     }
 }
 
-// ═════════════════════════════════════════════════════════════════════════════
 // Prescription details — PatientHistoryByUHID/PatientMedicalDetails
-// ═════════════════════════════════════════════════════════════════════════════
 @Composable
 fun PrescriptionDetailScreen(
     pmId: Int,
@@ -340,7 +336,7 @@ fun PrescriptionDetailScreen(
             .background(RxBlue)
             .statusBarsPadding()
     ) {
-        // ── Top bar ──────────────────────────────────────────────────────────
+        // Top bar
         Row(
             // 48dp touch targets around 30dp circles: 7 + 9 = the design's 16dp edge, 1 + 9 = its 10dp
             modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 1.dp),
@@ -396,7 +392,7 @@ fun PrescriptionDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
-            // ── Header ───────────────────────────────────────────────────────
+            // Header
             Spacer(Modifier.height(8.dp))
             Text(heading, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(4.dp))
@@ -449,7 +445,7 @@ private fun DetailContent(
     val schedulable = medicines.filter { it.drugId > 0 }
     var confirm by remember { mutableStateOf(false) }
 
-    // ── Medicines ────────────────────────────────────────────────────────────
+    // Medicines
     RxWhiteCard {
         if (medicines.isEmpty()) {
             Text(stringResource(R.string.rx_no_medicines), fontSize = 13.sp, color = TextMid)
@@ -460,7 +456,7 @@ private fun DetailContent(
         }
     }
 
-    // ── Add to medicine reminders ────────────────────────────────────────────
+    // Add to medicine reminders
     if (showReminderAction && schedulable.isNotEmpty()) {
         Spacer(Modifier.height(12.dp))
         val saving = reminders == RxReminderState.Saving
@@ -513,20 +509,20 @@ private fun DetailContent(
         )
     }
 
-    // ── Diagnosis ────────────────────────────────────────────────────────────
+    // Diagnosis
     data.diagnosis?.let {
         Spacer(Modifier.height(24.dp))
         RxTextCard(stringResource(R.string.rx_diagnosis), it)
     }
 
-    // ── Investigations ──────────────────────────────────────────────────────
+    // Investigations
     val investigations = data.investigation.orEmpty().mapNotNull { it.investigationName?.takeIf(String::isNotBlank) }
     if (investigations.isNotEmpty()) {
         Spacer(Modifier.height(24.dp))
         RxTextCard(stringResource(R.string.rx_investigations), investigations.joinToString("\n") { "• $it" })
     }
 
-    // ── Notes (otherAdvice) ──────────────────────────────────────────────────
+    // Notes (otherAdvice)
     data.notes?.let {
         Spacer(Modifier.height(24.dp))
         RxTextCard(stringResource(R.string.rx_notes), it)
@@ -648,7 +644,7 @@ private fun RxCircleButton(
     }
 }
 
-// ─── Shared states ────────────────────────────────────────────────────────────
+// Shared states
 @Composable
 private fun RxLoading(color: Color) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

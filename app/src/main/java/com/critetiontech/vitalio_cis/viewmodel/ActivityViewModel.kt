@@ -38,7 +38,7 @@ class ActivityViewModel(
     private val now: () -> Date = { Date() },
 ) : ViewModel() {
 
-    // ── Activity master ──
+    // Activity master
     private val _allActivities = MutableStateFlow<List<ActivityModel>>(emptyList())
     val allActivities: StateFlow<List<ActivityModel>> = _allActivities
 
@@ -49,14 +49,14 @@ class ActivityViewModel(
     private val _masterLoadFailed = MutableStateFlow(false)
     val masterLoadFailed: StateFlow<Boolean> = _masterLoadFailed
 
-    // ── Today's logged activities ──
+    // Today's logged activities
     private val _recentActivityList = MutableStateFlow<List<PatientActivityItem>>(emptyList())
     val recentActivityList: StateFlow<List<PatientActivityItem>> = _recentActivityList
 
     private val _isLoadingHistory = MutableStateFlow(false)
     val isLoadingHistory: StateFlow<Boolean> = _isLoadingHistory
 
-    // ── Saving ──
+    // Saving
     private val _isSaving = MutableStateFlow(false)
     val isSaving: StateFlow<Boolean> = _isSaving
 
@@ -67,7 +67,7 @@ class ActivityViewModel(
     private val _message = MutableStateFlow<Int?>(null)
     val message: StateFlow<Int?> = _message
 
-    // ── Sheet form ──
+    // Sheet form
     var selectedActivity by mutableStateOf("")
         private set
     var selectedActivityId by mutableStateOf<Int?>(null)
@@ -131,7 +131,7 @@ class ActivityViewModel(
 
     private fun show(@StringRes res: Int) { _message.value = res }
 
-    // ── API calls ──
+    // API calls
 
     fun getAllActivities() {
         viewModelScope.launch {
@@ -151,7 +151,7 @@ class ActivityViewModel(
         }
     }
 
-    // ── History date ──
+    // History date
     private fun today(): LocalDate = now().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
 
     private val _historyDate = MutableStateFlow(today())

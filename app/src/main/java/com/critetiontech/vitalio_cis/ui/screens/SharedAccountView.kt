@@ -26,13 +26,13 @@ import com.critetiontech.ctvitalio.ui.components.CommonAppBar
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 
 
-// ✅ Data Model
+// Data Model
 data class Member(
     val name: String,
     val id: String
 )
 
-// ✅ Main Screen
+// Main Screen
 @Composable
 fun SharedAccountScreen() {
 
@@ -71,7 +71,7 @@ fun SharedAccountScreen() {
         ) {
 
 
-            // 🔹 List
+            // List
             members.forEach {
                 MemberItem(member = it)
             }
@@ -79,7 +79,7 @@ fun SharedAccountScreen() {
     }
 }
 
-// ✅ Item UI
+// Item UI
 @Composable
 fun MemberItem(member: Member) {
 
@@ -97,7 +97,7 @@ fun MemberItem(member: Member) {
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            // 🔹 Profile Circle
+            // Profile Circle
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -117,7 +117,7 @@ fun MemberItem(member: Member) {
                 )
             }
 
-            // ✅ Export Icon (Clickable)
+            // Export Icon (Clickable)
             HapticIconButton(
                 onClick = {
                     println("Export clicked: ${member.name}")

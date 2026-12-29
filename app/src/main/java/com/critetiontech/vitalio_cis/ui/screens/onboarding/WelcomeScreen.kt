@@ -57,7 +57,7 @@ fun WelcomeScreen( ) {
             .padding(16.dp)
     ) {
 
-        // 🔙 Top Bar
+        // Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -85,7 +85,7 @@ fun WelcomeScreen( ) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = 0f,
             title = stringResource(R.string.auth_onb_progress_getting_started_title),
@@ -94,7 +94,7 @@ fun WelcomeScreen( ) {
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // 🖼 Illustration (Replace with your asset)
+        // Illustration
 
         AsyncImage(
             model = R.drawable.wlcmhand,
@@ -106,7 +106,7 @@ fun WelcomeScreen( ) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // 👋 Title
+        // Title
         Text(
             stringResource(R.string.auth_onb_welcome_title),
             fontSize = 32.sp,
@@ -124,7 +124,7 @@ fun WelcomeScreen( ) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // 🧾 First Name
+        // First Name
         Text(stringResource(R.string.auth_onb_first_name), fontSize = 12.sp, color = colors.textGreyColor)
 
         Spacer(modifier = Modifier.height(6.dp))
@@ -139,7 +139,7 @@ fun WelcomeScreen( ) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 🧾 Last Name
+        // Last Name
         Text(stringResource(R.string.auth_onb_last_name), fontSize = 12.sp, color = colors.textGreyColor)
 
         Spacer(modifier = Modifier.height(6.dp))
@@ -154,7 +154,7 @@ fun WelcomeScreen( ) {
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // 🔘 Next Button
+        // Next Button
         HapticButton(
             onClick = {
                 navController.navigate("gender")

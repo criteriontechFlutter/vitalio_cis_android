@@ -40,9 +40,7 @@ import com.critetiontech.ctvitalio.ui.theme.MyColorScheme
 import com.critetiontech.ctvitalio.viewmodel.UploadReportViewModel
 import com.google.gson.Gson
 
-// ─────────────────────────────────────────────────────────
 // SCREEN
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun AiReportScreen(viewModel: UploadReportViewModel) {
@@ -70,7 +68,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
         }
     }
 
-    // ── Parse JSON ───────────────────────────────────────
+    // Parse JSON
     val reportData = remember(responseStr) {
         if (responseStr.isNotEmpty()) {
             try { AppGson.fromJson(responseStr, ApiResponse::class.java) }
@@ -94,7 +92,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
         else -> Color(0xFFDC2626)
     }
 
-    // ── UI ───────────────────────────────────────────────
+    // UI
     CommonAppBar(
         title = stringResource(R.string.report_ai_report_analysis_title),
         actions = {
@@ -135,7 +133,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
             contentPadding = PaddingValues(bottom = 32.dp)
         ) {
 
-            // ─── Patient header card ──────────────────────
+            // Patient header card
             item {
                 Box(
                     modifier = Modifier
@@ -216,7 +214,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Status badge ─────────────────────────────
+            // Status badge
             if (status.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(16.dp))
@@ -254,7 +252,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Summary card ─────────────────────────────
+            // Summary card
             if (summary.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(16.dp))
@@ -272,7 +270,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Recommended specialty ────────────────────
+            // Recommended specialty
             if (specialty.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(12.dp))
@@ -304,7 +302,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Lab results section header ───────────────
+            // Lab results section header
             if (report.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(12.dp))
@@ -340,7 +338,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Lab result cards ─────────────────────────
+            // Lab result cards
             itemsIndexed(report) { i, item ->
                 AnimatedEnter(index = i) {
                     ReportResultCard(item = item, colors = colors)
@@ -375,9 +373,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // REPORT RESULT CARD
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun ReportResultCard(item: ReportItem, colors: MyColorScheme) {
@@ -480,9 +476,7 @@ fun ReportResultCard(item: ReportItem, colors: MyColorScheme) {
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // SECTION CARD WRAPPER
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun AiSectionCard(
@@ -524,9 +518,7 @@ fun AiSectionCard(
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // SMALL HELPERS
-// ─────────────────────────────────────────────────────────
 
 @Composable
 private fun PatientChip(
@@ -565,9 +557,7 @@ fun parseRangeColor(result: String, normalValues: String?): Color? =
         null -> null
     }
 
-// ─────────────────────────────────────────────────────────
 // API MODELS
-// ─────────────────────────────────────────────────────────
 
 data class ApiResponse(
     val response: List<ResponseData> = emptyList()

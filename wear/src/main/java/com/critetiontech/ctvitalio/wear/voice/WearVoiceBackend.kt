@@ -123,7 +123,7 @@ object WearVoiceBackend : VoiceBackend {
         return post(url, body)
     }
 
-    // ── HTTP helpers ──────────────────────────────────────────────────────────
+    // HTTP helpers
 
     private suspend fun get(url: String, params: Map<String, Any>): String? = withContext(Dispatchers.IO) {
         try {

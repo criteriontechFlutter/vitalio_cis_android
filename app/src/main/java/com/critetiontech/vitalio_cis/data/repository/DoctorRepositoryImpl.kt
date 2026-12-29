@@ -56,8 +56,7 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun fetchDepartments(clientId: String): DomainResult<List<com.critetiontech.ctvitalio.model.Department>> = try {
         val params = mapOf("clientId" to clientId)
-        // 4119 is module 4119, wait, we don't have ApiClients.module4119 mapped, but ApiClients might have dynamicGet we can just use module4082 and let URL handle it if base URL includes port? 
-        // No, ApiClients use fixed base URLs. We should probably use the same module4082 for now, wait, in Android, there is no port specified in the endpoint, the URL builder might handle it or the base URL.
+        // Departments are read through the module 4082 client.
         val json = prefs.getData(key = endpoints.getAllDepartmentMaster, shouldSave = true) {
             val response = ApiHelper().callApi(context, endpoints.getAllDepartmentMaster, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)

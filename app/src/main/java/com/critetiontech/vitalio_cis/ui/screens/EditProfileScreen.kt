@@ -91,9 +91,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// ─────────────────────────────────────────────
 // Blood group data
-// ─────────────────────────────────────────────
 data class BloodGroupOption(val id: Int, val name: String)
 
 val bloodGroupOptions = listOf(
@@ -159,9 +157,7 @@ private fun apiDateToMillis(dateStr: String): Long? {
     return null
 }
 
-// ─────────────────────────────────────────────
 // Main Screen
-// ─────────────────────────────────────────────
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditProfileScreen(
@@ -178,7 +174,7 @@ fun EditProfileScreen(
     val loading by viewModel.loading.collectAsState()
     val updateSuccess by viewModel.updateSuccess.collectAsState()
 
-    // ── form fields ──
+    // form fields
     var firstName by rememberSaveable { mutableStateOf(patient?.firstName.orEmpty()) }
     var lastName by rememberSaveable { mutableStateOf(patient?.lastName.orEmpty()) }
     var dobMillis by rememberSaveable {
@@ -196,10 +192,10 @@ fun EditProfileScreen(
     var address by rememberSaveable { mutableStateOf(patient?.address.orEmpty()) }
     var zipCode by rememberSaveable { mutableStateOf(patient?.zip.orEmpty()) }
 
-    // ── location state ──
+    // location state
     val locationState by viewModel.locationState.collectAsState()
 
-    // ── image state: a picked photo uploads right away (no need to press Save) ──
+    // image state: a picked photo uploads right away (no need to press Save)
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     var showImageSheet by rememberSaveable { mutableStateOf(false) }
     var cameraUri by remember { mutableStateOf<Uri?>(null) }
@@ -229,11 +225,11 @@ fun EditProfileScreen(
         viewModel.clearPhotoResult()
     }
 
-    // ── date picker state ──
+    // date picker state
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState(initialSelectedDateMillis = dobMillis)
 
-    // ── validation ──
+    // validation
     val mobileError = when {
         mobileNo.isEmpty() -> stringResource(R.string.profile_mobile_required)
         mobileNo.length < 10 -> stringResource(R.string.profile_mobile_min_digits)
@@ -243,7 +239,7 @@ fun EditProfileScreen(
     val emailValid = email.isEmpty() || emailRegex.matches(email)
     val isFormValid = firstName.isNotBlank() && mobileNo.length >= 10 && emailValid
 
-    // ── launchers ──
+    // launchers
     val galleryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri -> uri?.let(::onPhotoPicked) }
@@ -290,7 +286,7 @@ fun EditProfileScreen(
         }
     }
 
-    // ── Date Picker Dialog ──
+    // Date Picker Dialog
     if (showDatePicker) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
@@ -310,7 +306,7 @@ fun EditProfileScreen(
         }
     }
 
-    // ── Image Bottom Sheet ──
+    // Image Bottom Sheet
     if (showImageSheet) {
         ImagePickerBottomSheet(
             onDismiss = { showImageSheet = false },
@@ -334,7 +330,7 @@ fun EditProfileScreen(
                 .background(colors.dashboardBackgroundColor)
                 .imePadding()
         ) {
-            // ── scrollable content ──
+            // scrollable content
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -344,7 +340,7 @@ fun EditProfileScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
 
-                // ════ AVATAR HEADER ════
+                // AVATAR HEADER
                 AvatarHeaderCard(
                     imageUrl = patient?.imageUrl,
                     selectedImageUri = selectedImageUri,
@@ -352,7 +348,7 @@ fun EditProfileScreen(
                     onEditClick = { if (!photoUploading) showImageSheet = true }
                 )
 
-                // ════ SECTION 1: Personal Information ════
+                // SECTION 1: Personal Information
                 SectionCard(
                     title = stringResource(R.string.profile_section_personal_info),
                     icon = Icons.Default.Person,
@@ -432,7 +428,7 @@ fun EditProfileScreen(
                     }
                 }
 
-                // ════ SECTION 2: Contact Details ════
+                // SECTION 2: Contact Details
                 SectionCard(
                     title = stringResource(R.string.profile_section_contact_details),
                     icon = Icons.Default.Phone,
@@ -476,7 +472,7 @@ fun EditProfileScreen(
                     }
                 }
 
-                // ════ SECTION 3: Health & Metrics ════
+                // SECTION 3: Health & Metrics
                 SectionCard(
                     title = stringResource(R.string.profile_section_health_metrics),
                     icon = Icons.Default.Favorite,
@@ -524,7 +520,7 @@ fun EditProfileScreen(
                     }
                 }
 
-                // ════ SECTION 4: Location Details ════
+                // SECTION 4: Location Details
                 SectionCard(
                     title = stringResource(R.string.profile_section_location),
                     icon = Icons.Default.LocationOn,
@@ -623,7 +619,7 @@ fun EditProfileScreen(
                 }
             }
 
-            // ════ PINNED SAVE BUTTON ════
+            // PINNED SAVE BUTTON
             Column {
                 HorizontalDivider(
                     Modifier,
@@ -706,9 +702,7 @@ fun EditProfileScreen(
     }
 }
 
-// ─────────────────────────────────────────────
 // Avatar Header Card
-// ─────────────────────────────────────────────
 @Composable
 private fun AvatarHeaderCard(
     imageUrl: String?,
@@ -817,9 +811,7 @@ private fun AvatarHeaderCard(
     }
 }
 
-// ─────────────────────────────────────────────
 // Section Card
-// ─────────────────────────────────────────────
 @Composable
 private fun SectionCard(
     title: String,
@@ -869,9 +861,7 @@ private fun SectionCard(
     }
 }
 
-// ─────────────────────────────────────────────
 // Gender Pill
-// ─────────────────────────────────────────────
 @Composable
 private fun GenderPill(
     title: String,
@@ -918,9 +908,7 @@ private fun GenderPill(
     }
 }
 
-// ─────────────────────────────────────────────
 // Edit Profile Text Field
-// ─────────────────────────────────────────────
 @Composable
 private fun EditProfileTextField(
     value: String,
@@ -961,9 +949,7 @@ private fun EditProfileTextField(
     )
 }
 
-// ─────────────────────────────────────────────
 // Edit Profile Dropdown
-// ─────────────────────────────────────────────
 @Composable
 private fun EditProfileDropdown(
     selectedValue: String,

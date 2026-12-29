@@ -85,7 +85,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 
-// ─── Colors ──────────────────────────────────────────────────────────────────
+// Colors
 
 private val Blue500       = Color(0xFF2F7BF5)
 private val BlueLight: Color @Composable get() = com.critetiontech.ctvitalio.ui.theme.softTint(Blue500, Color(0xFFE6EFFF))
@@ -96,11 +96,11 @@ private val DividerColor: Color @Composable get() = if (com.critetiontech.ctvita
 private val CardWhite: Color @Composable get() = com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme.current.dashboardContainerColor
 private val TextPrimary: Color @Composable get() = com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme.current.textDarkColor
 
-// ─── Data models ─────────────────────────────────────────────────────────────
+// Data models
 
 data class CalendarDay(val number: Int, val shortName: String)
 
-// ─── Months ───────────────────────────────────────────────────────────────────
+// Months
 
 private val MONTHS = listOf(
     "January","February","March","April","May","June",
@@ -109,7 +109,7 @@ private val MONTHS = listOf(
 
 private val DAY_NAMES = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
-// ─── Calendar day generation ──────────────────────────────────────────────────
+// Calendar day generation
 
 private fun generateCalendarDays(year: Int, month: Int): List<CalendarDay> {
     val cal = Calendar.getInstance()
@@ -135,7 +135,7 @@ private fun formatDate(year: Int, month: Int, day: Int): String {
     return "$year-$mm-$dd"
 }
 
-// ─── Sizing ───────────────────────────────────────────────────────────────────
+// Sizing
 
 private val PILL_SIZE    = 38.dp
 private val PILL_SPACING = 8.dp
@@ -143,7 +143,7 @@ private val ARC_DEPTH    = 20.dp
 private val WEEKDAY_ROW  = 28.dp
 private val GRID_CELL    = 44.dp
 
-// ─── Centre-index helper ──────────────────────────────────────────────────────
+// Centre-index helper
 
 private fun centreIndexOf(listState: LazyListState): Int {
     val info   = listState.layoutInfo
@@ -157,14 +157,14 @@ private fun centreIndexOf(listState: LazyListState): Int {
 private fun rememberCentreIndex(listState: LazyListState): Int =
     remember(listState) { derivedStateOf { centreIndexOf(listState) } }.value
 
-// ─── U-curve Y offset ─────────────────────────────────────────────────────────
+// U-curve Y offset
 
 private fun uCurve(itemIndex: Int, centreIdx: Int, windowHalf: Int = 4): Float {
     val t = (abs(itemIndex - centreIdx).toFloat() / windowHalf).coerceIn(0f, 1f)
     return ((1.0 - cos(PI * t)) / 2.0).toFloat()
 }
 
-// ─── Curved-bottom card shape ────────────────────────────────────────────────
+// Curved-bottom card shape
 
 private class CurvedBottomShape(private val depth: Dp) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
@@ -180,7 +180,7 @@ private class CurvedBottomShape(private val depth: Dp) : Shape {
     }
 }
 
-// ─── Month Picker Bottom Sheet ────────────────────────────────────────────────
+// Month Picker Bottom Sheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -293,7 +293,7 @@ fun MonthPickerSheet(
     }
 }
 
-// ─── Expandable calendar header ──────────────────────────────────────────────
+// Expandable calendar header
 
 /**
  * Collapsed: U-curve day strip. Swipe down on the card to drag open the full
@@ -472,7 +472,7 @@ private fun ExpandableCalendarCard(
     }
 }
 
-// ─── Full month grid ─────────────────────────────────────────────────────────
+// Full month grid
 
 @Composable
 private fun MonthGrid(
@@ -540,7 +540,7 @@ private fun MonthGrid(
     }
 }
 
-// ─── Scrollable U-curve calendar ─────────────────────────────────────────────
+// Scrollable U-curve calendar
 
 @Composable
 fun ScrollableUCurveCalendar(
@@ -599,7 +599,7 @@ fun ScrollableUCurveCalendar(
     }
 }
 
-// ─── Day Pill ─────────────────────────────────────────────────────────────────
+// Day Pill
 
 @Composable
 private fun DayPill(
@@ -652,7 +652,7 @@ private fun DayPill(
     }
 }
 
-// ─── Main Screen ──────────────────────────────────────────────────────────────
+// Main Screen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -770,7 +770,7 @@ fun ManageMedicationsScreen(
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Spacer(Modifier.height(20.dp))
 
-                    // ── Logged section ─────────────────────────────────────────
+                    // Logged section
                     SectionLabel(stringResource(R.string.med_logged))
                     Spacer(Modifier.height(10.dp))
                     ContentStateCrossfade(
@@ -802,7 +802,7 @@ fun ManageMedicationsScreen(
 
                     Spacer(Modifier.height(20.dp))
 
-                    // ── All Medications section ────────────────────────────────
+                    // All Medications section
                     SectionLabel(
                         if (loading) stringResource(R.string.med_your_medications)
                         else stringResource(R.string.med_your_medications_count, allMedicines.size.toString().padStart(2, '0'))
@@ -892,7 +892,7 @@ fun ManageMedicationsScreen(
     }
 }
 
-// ─── Shimmer ──────────────────────────────────────────────────────────────────
+// Shimmer
 
 @Composable
 private fun medShimmerBrush(): Brush {
@@ -957,7 +957,7 @@ private fun MedChipsSectionShimmer() {
     }
 }
 
-// ─── Reusable composables ─────────────────────────────────────────────────────
+// Reusable composables
 
 @Composable
 private fun SectionLabel(text: String) {
@@ -1072,7 +1072,7 @@ private fun SmallDot() {
     )
 }
 
-// ─── Preview ─────────────────────────────────────────────────────────────────
+// Preview
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable

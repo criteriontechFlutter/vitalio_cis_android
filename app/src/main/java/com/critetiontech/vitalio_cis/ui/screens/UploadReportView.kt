@@ -118,9 +118,7 @@ private const val ALL_CATEGORIES = "All"
 private val DownloadGreen = Color(0xFF15803D)
 private val PdfRed = Color(0xFFDC2626)
 
-// ------------------------------------------------------------
 // SCREEN
-// ------------------------------------------------------------
 
 @Composable
 fun LabReportsScreen(
@@ -166,7 +164,7 @@ fun LabReportsScreen(
 
     val reportKeys = remember(filtered) { filtered.uniqueKeys { it.downloadKey() } }
 
-    // ── Downloads ──────────────────────────────────────────────────────────────
+    // Downloads
     val downloads by ReportDownloader.states.collectAsState()
     var pendingDownload by remember { mutableStateOf<MediaItem?>(null) }
 
@@ -217,7 +215,7 @@ fun LabReportsScreen(
             Toast.makeText(context, resources.getString(R.string.report_toast_no_app_to_open), Toast.LENGTH_SHORT).show()
     }
 
-    // ── UI ─────────────────────────────────────────────────────────────────────
+    // UI
     CommonAppBar(
         title = stringResource(R.string.report_lab_reports_title),
         actions = {
@@ -336,9 +334,7 @@ fun LabReportsScreen(
 
 private fun MediaItem.downloadKey(): String = id?.toString() ?: url.orEmpty()
 
-// ------------------------------------------------------------
 // HEADER PIECES
-// ------------------------------------------------------------
 
 @Composable
 private fun AddReportButton(onClick: () -> Unit) {
@@ -464,9 +460,7 @@ private fun ReportCategoryCard(name: String, count: Int, selected: Boolean, onCl
     }
 }
 
-// ------------------------------------------------------------
 // REPORT CARD
-// ------------------------------------------------------------
 
 @Composable
 private fun LabReportCard(
@@ -673,9 +667,7 @@ private fun formatReportDate(raw: String?): String {
     }
 }
 
-// ------------------------------------------------------------
 // EMPTY + LOADING
-// ------------------------------------------------------------
 
 @Composable
 private fun ReportsEmptyState(searching: Boolean, onAdd: () -> Unit) {
@@ -759,9 +751,7 @@ private fun LabReportCardShimmer() {
     }
 }
 
-// ------------------------------------------------------------
 // IMAGE VIEWER
-// ------------------------------------------------------------
 
 /** Full-screen report image with pinch-to-zoom, pan and double-tap zoom. */
 @Composable

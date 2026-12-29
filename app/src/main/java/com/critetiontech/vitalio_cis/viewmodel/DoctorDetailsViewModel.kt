@@ -152,10 +152,8 @@ class DoctorDetailsViewModel : ViewModel() {
                 val cal = java.util.Calendar.getInstance()
                 cal.set(parts[0].toInt(), parts[1].toInt() - 1, parts[2].toInt())
                 val dayOfWeek = cal.get(java.util.Calendar.DAY_OF_WEEK)
-                // In Calendar, Sunday is 1, Monday is 2. In DB, it might be Monday=1, Sunday=7.
-                // Let's assume dayId matches Calendar (Sunday=1). Or maybe Monday=1?
-                // Wait, in sample: dayId=3 is Wednesday. In Calendar, Wednesday is 4.
-                // So dayId is likely 1=Monday, 2=Tuesday, 3=Wednesday, 4=Thursday, 5=Friday, 6=Saturday, 7=Sunday.
+                // Calendar counts from Sunday = 1. dayId appears to count from Monday = 1 to Sunday = 7:
+                // the sample response has dayId 3 for Wednesday.
                 val dbDayId = if (dayOfWeek == java.util.Calendar.SUNDAY) 7 else dayOfWeek - 1
                 
                 val workingDay = config.workingDays.find { it.dayId == dbDayId }

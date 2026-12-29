@@ -40,7 +40,7 @@ class DietRepositoryImpl(
     private val unitsCache = ConcurrentHashMap<Int, List<NutriUnit>>()
     private val nutritionCache = ConcurrentHashMap<String, FoodNutrition>()
 
-    // ── Diet plans ──────────────────────────────────────────────────────────────
+    // Diet plans
 
     /** The list in a response. With no data the server sends responseValue "" instead of []. */
     private fun responseList(json: String?): JsonArray {
@@ -184,7 +184,7 @@ class DietRepositoryImpl(
         gson.fromJson(text, JsonObject::class.java)?.get("message")?.asString
     }.getOrNull()?.takeIf { it.isNotBlank() }
 
-    // ── Foods ───────────────────────────────────────────────────────────────────
+    // Foods
 
     override suspend fun searchFoods(prefix: String): DomainResult<List<NutriFood>> = try {
         // The API returns one row per matching synonym, so the same food can repeat.
@@ -244,5 +244,5 @@ class DietRepositoryImpl(
             ?: list.firstOrNull())?.id
     }.getOrNull()
 
-    // ── Local ───────────────────────────────────────────────────────────────────
+    // Local
 }

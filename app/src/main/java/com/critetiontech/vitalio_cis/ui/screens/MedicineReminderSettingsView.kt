@@ -126,7 +126,7 @@ fun MedicineReminderSettingsScreen() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // ── What this Android version needs for the alarm to work ──────────
+            // What this Android version needs for the alarm to work
             AlarmSetupCard(
                 requirements = setup,
                 onFix = { item ->
@@ -138,7 +138,7 @@ fun MedicineReminderSettingsScreen() {
                 },
             )
 
-            // ── Master switch ───────────────────────────────────────────────────
+            // Master switch
             SettingsCard {
                 SwitchRow(
                     icon = Icons.Rounded.NotificationsActive,
@@ -149,7 +149,7 @@ fun MedicineReminderSettingsScreen() {
                 )
             }
 
-            // ── Timing & sound ──────────────────────────────────────────────────
+            // Timing & sound
             SettingsCard {
                 RowHeader(Icons.Rounded.Alarm, stringResource(R.string.med_remind_me))
                 Spacer(Modifier.height(10.dp))
@@ -198,7 +198,7 @@ fun MedicineReminderSettingsScreen() {
                 }
             }
 
-            // ── Reminders that run on the phone: water, missed dose, appointments ──
+            // Reminders that run on the phone: water, missed dose, appointments
             Text(stringResource(R.string.nudge_settings_header), style = AppTextStyles.style16BCB())
             SettingsCard {
                 SwitchRow(
@@ -232,7 +232,7 @@ fun MedicineReminderSettingsScreen() {
                 )
             }
 
-            // ── Scheduled alerts ────────────────────────────────────────────────
+            // Scheduled alerts
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.med_upcoming_alerts), style = AppTextStyles.style16BCB(), modifier = Modifier.weight(1f))
                 if (syncing) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(16.dp))

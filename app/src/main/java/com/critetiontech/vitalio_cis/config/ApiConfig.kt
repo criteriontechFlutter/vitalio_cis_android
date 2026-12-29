@@ -91,7 +91,7 @@ object ApiConfig {
 
     private fun service(port: Int) = "$host:$port/"
 
-    // ── Vitalio backend (switches with the environment) ─────────────────────────
+    // Vitalio backend (switches with the environment)
     /** Patient, vitals, activity, media: the default for most calls. */
     val MODULE_4082 = service(4082)
     /** Doctor profiles. */
@@ -114,7 +114,7 @@ object ApiConfig {
      */
     val CONSULTATION = MODULE_4082
 
-    // ── Other services (same for every environment) ─────────────────────────────
+    // Other services (same for every environment)
     const val DIGI_DOCTOR = "http://52.172.134.222:205/api/v1.0/"
     /** Lab report and prescription reading (OCR). */
     const val AI_UPLOAD = "http://food.shopright.ai:3480/"

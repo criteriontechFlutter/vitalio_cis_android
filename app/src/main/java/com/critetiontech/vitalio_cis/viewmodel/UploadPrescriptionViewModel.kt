@@ -35,7 +35,7 @@ class UploadPrescriptionViewModel : ViewModel() {
     private val insertMedicineUseCase = AppDependencies.insertMedicine()
     private val prefs = AppDependencies.prefs
 
-    // ── Selected file ─────────────────────────────────────────────────────────
+    // Selected file
     private val _selectedFile = MutableStateFlow<File?>(null)
     val selectedFile: StateFlow<File?> = _selectedFile
     private var selectedMimeType: String = "image/jpeg"
@@ -45,7 +45,7 @@ class UploadPrescriptionViewModel : ViewModel() {
         selectedMimeType = mimeType
     }
 
-    // ── Upload / analysis ─────────────────────────────────────────────────────
+    // Upload / analysis
     private val _uploadingFile = MutableStateFlow(false)
     val uploadingFile: StateFlow<Boolean> = _uploadingFile
 
@@ -58,7 +58,7 @@ class UploadPrescriptionViewModel : ViewModel() {
     private val _navigationEvent = MutableSharedFlow<String>()
     val navigationEvent: SharedFlow<String> = _navigationEvent
 
-    // ── Medicine selection / saving ───────────────────────────────────────────
+    // Medicine selection / saving
     private val _selectedMedicineIds = MutableStateFlow<Set<String>>(emptySet())
     val selectedMedicineIds: StateFlow<Set<String>> = _selectedMedicineIds
 
@@ -118,7 +118,7 @@ class UploadPrescriptionViewModel : ViewModel() {
         }
     }
 
-    // ── Batch insert medicines into Medication Schedule ───────────────────────
+    // Batch insert medicines into Medication Schedule
     fun insertPrescriptionMedicines(medicines: List<PrescriptionMedicine>) {
         viewModelScope.launch {
             if (medicines.isEmpty()) { _toastEvent.emit(str(R.string.report_toast_no_medicines_to_add)); return@launch }
@@ -188,7 +188,7 @@ class UploadPrescriptionViewModel : ViewModel() {
         }
     }
 
-    // ── Formatting helpers ────────────────────────────────────────────────────
+    // Formatting helpers
     private fun str(@StringRes id: Int, vararg args: Any): String =
         MyApplication.appContext.getString(id, *args)
 

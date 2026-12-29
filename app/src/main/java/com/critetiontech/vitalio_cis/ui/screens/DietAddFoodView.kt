@@ -132,7 +132,7 @@ fun DietAddFoodScreen(mealTimeId: Int, viewModel: DietFoodViewModel = viewModel(
     }
 }
 
-// ── Search ────────────────────────────────────────────────────────────────────
+// Search
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -410,7 +410,7 @@ private fun Dot() {
     Box(Modifier.padding(horizontal = 7.dp).size(3.dp).clip(CircleShape).background(LocalMyColorScheme.current.textGreyColor.copy(alpha = 0.5f)))
 }
 
-// ── Nutrition Facts ───────────────────────────────────────────────────────────
+// Nutrition Facts
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

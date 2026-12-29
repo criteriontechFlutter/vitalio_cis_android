@@ -37,14 +37,12 @@ import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 import com.critetiontech.ctvitalio.ui.theme.isAppDark
 import com.critetiontech.ctvitalio.ui.theme.softTint
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  VoiceListeningOverlay
 //  Full-screen voice assistant overlay – Android equivalent of iOS
 //  VoiceListeningOverlay + UnifiedVoiceConfirmationCardView.
 //  Now supports all 5 iOS data types: Vitals, Symptoms, Fluid Intake,
 //  Fluid Output, Medicines. Includes LiveDictationBanner, AI extraction
 //  indicator, and full iOS-matching confirmation card UI.
-// ═══════════════════════════════════════════════════════════════════════════════
 
 // Secondary text on the light confirmation surfaces; unchanged in light mode.
 @Composable
@@ -54,7 +52,7 @@ private fun voiceGrey(): Color = if (isAppDark) LocalMyColorScheme.current.textG
 @Composable
 private fun voiceInk(): Color = if (isAppDark) LocalMyColorScheme.current.textDarkColor else LocalContentColor.current
 
-// ── Animated waveform bar (matches iOS VoiceWaveBar) ─────────────────────────
+// Animated waveform bar (matches iOS VoiceWaveBar)
 
 @Composable
 private fun VoiceWaveBar(delayMillis: Int) {
@@ -86,7 +84,7 @@ private fun VoiceWaveBar(delayMillis: Int) {
     )
 }
 
-// ── Micro wave bars for banner (matches iOS MicroVoiceWaveVisualizer) ─────────
+// Micro wave bars for banner (matches iOS MicroVoiceWaveVisualizer)
 
 @Composable
 private fun MicroVoiceWaveVisualizer(barColor: Color = Color(0xFF2563EB)) {
@@ -119,7 +117,7 @@ private fun MicroVoiceWaveVisualizer(barColor: Color = Color(0xFF2563EB)) {
     }
 }
 
-// ── Animated AI Orb Mesh (matches iOS AIOrbMesh) ─────────────────────────────
+// Animated AI Orb Mesh (matches iOS AIOrbMesh)
 
 @Composable
 private fun AIOrbMesh(modifier: Modifier = Modifier) {
@@ -170,7 +168,7 @@ private fun AIOrbMesh(modifier: Modifier = Modifier) {
     }
 }
 
-// ── Main full-screen overlay ──────────────────────────────────────────────────
+// Main full-screen overlay
 
 @Composable
 fun VoiceListeningOverlay(
@@ -394,7 +392,7 @@ fun VoiceListeningOverlay(
     }
 }
 
-// ── Full-screen Unified Confirmation View ─────────────────────────────────────
+// Full-screen Unified Confirmation View
 
 @Composable
 private fun UnifiedVoiceConfirmationFullScreen(
@@ -427,7 +425,7 @@ private fun UnifiedVoiceConfirmationFullScreen(
     Box(modifier = Modifier.fillMaxSize().background(if (isAppDark) LocalMyColorScheme.current.dashboardBackgroundColor else Color(0xFFF0F4F8))) {
         Column(modifier = Modifier.fillMaxSize()) {
 
-            // ── Header ────────────────────────────────────────────────────────
+            // Header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -497,7 +495,7 @@ private fun UnifiedVoiceConfirmationFullScreen(
 
             HorizontalDivider()
 
-            // ── Live dictation banner ─────────────────────────────────────────
+            // Live dictation banner
             LiveDictationBanner(
                 isExtractingData     = isExtractingData,
                 isListening          = isListening,
@@ -507,7 +505,7 @@ private fun UnifiedVoiceConfirmationFullScreen(
                 modifier             = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
             )
 
-            // ── Save problem (e.g. offline) — the items below are still unsaved ──
+            // Save problem (e.g. offline) — the items below are still unsaved
             if (statusMessage.isNotEmpty() && !isListening && !isExtractingData && !isSavingData) {
                 Row(
                     modifier = Modifier
@@ -525,7 +523,7 @@ private fun UnifiedVoiceConfirmationFullScreen(
                 }
             }
 
-            // ── Scrollable content ────────────────────────────────────────────
+            // Scrollable content
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -611,7 +609,7 @@ private fun UnifiedVoiceConfirmationFullScreen(
             }
         }
 
-        // ── Sticky bottom dock ────────────────────────────────────────────────
+        // Sticky bottom dock
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -711,7 +709,7 @@ private fun SpeakAgainButton(
     }
 }
 
-// ── Live Dictation Banner (matches iOS LiveVoiceDictationBannerView) ──────────
+// Live Dictation Banner (matches iOS LiveVoiceDictationBannerView)
 
 @Composable
 private fun LiveDictationBanner(
@@ -799,7 +797,7 @@ private fun LiveDictationBanner(
     }
 }
 
-// ── Section Card container ────────────────────────────────────────────────────
+// Section Card container
 
 @Composable
 private fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
@@ -833,7 +831,7 @@ private fun SectionHeader(
     }
 }
 
-// ── Anomaly Alerts Section ────────────────────────────────────────────────────
+// Anomaly Alerts Section
 
 @Composable
 private fun AnomalyAlertsSection(alerts: List<VitalAlert>) {
@@ -890,7 +888,7 @@ private fun AnomalyAlertsSection(alerts: List<VitalAlert>) {
     }
 }
 
-// ── Vitals Section ────────────────────────────────────────────────────────────
+// Vitals Section
 
 @Composable
 private fun VitalsSection(
@@ -929,7 +927,7 @@ private fun VitalsSection(
     }
 }
 
-// ── Symptoms Section ──────────────────────────────────────────────────────────
+// Symptoms Section
 
 @Composable
 private fun SymptomsSection(
@@ -975,7 +973,7 @@ private fun SymptomsSection(
     }
 }
 
-// ── Fluid Intake Section ──────────────────────────────────────────────────────
+// Fluid Intake Section
 
 @Composable
 private fun FluidIntakesSection(
@@ -1006,7 +1004,7 @@ private fun FluidIntakesSection(
     }
 }
 
-// ── Fluid Output Section ──────────────────────────────────────────────────────
+// Fluid Output Section
 
 @Composable
 private fun FluidOutputSection(
@@ -1048,7 +1046,7 @@ private fun FluidOutputSection(
     }
 }
 
-// ── Medicines Section ─────────────────────────────────────────────────────────
+// Medicines Section
 
 @Composable
 private fun MedicinesSection(
@@ -1127,7 +1125,7 @@ private fun MedicinesSection(
     }
 }
 
-// ── Common row composable ─────────────────────────────────────────────────────
+// Common row composable
 
 @Composable
 fun VitalPreviewRow(
@@ -1178,7 +1176,7 @@ fun VitalPreviewRow(
     }
 }
 
-// ── Floating Mic FAB (matches iOS FloatingVoiceButton) ───────────────────────
+// Floating Mic FAB (matches iOS FloatingVoiceButton)
 
 @Composable
 fun FloatingVoiceFab(
@@ -1230,7 +1228,7 @@ fun FloatingVoiceFab(
     }
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// Helpers
 
 private fun formatMedicineName(name: String): String {
     val trimmed = name.trim()

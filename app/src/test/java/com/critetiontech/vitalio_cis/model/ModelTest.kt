@@ -9,9 +9,7 @@ import org.junit.Test
  */
 class ModelTest {
 
-    // ─────────────────────────────────────────────────────────────────
     // AllergyItem tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `AllergyItem default values are correct`() {
@@ -52,9 +50,7 @@ class ModelTest {
         assertEquals("Shellfish", response.responseValue[0].substanceName)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // Vital model tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `Vital default values are correct`() {
@@ -95,9 +91,7 @@ class ModelTest {
         assertEquals(72.0, entry.details[0].vitalValue, 0.001)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // SymptomItem tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `SymptomItem has correct default detailsDate`() {
@@ -118,9 +112,7 @@ class ModelTest {
         assertEquals("Fever", response.responseValue[0].details)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // Problem model tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `Problem data class stores fields correctly`() {
@@ -143,9 +135,7 @@ class ModelTest {
         assertEquals("सिरदर्द", response.responseValue[0].translation)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // Dashboard models tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `DashboardResponse has correct defaults`() {

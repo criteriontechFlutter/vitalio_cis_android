@@ -51,9 +51,7 @@ fun ThankYouView() {
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        /// =========================
-        /// TOP BAR
-        /// =========================
+        // TOP BAR
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -93,9 +91,7 @@ fun ThankYouView() {
 
         Spacer(modifier = Modifier.height(26.dp))
 
-        /// =========================
-        /// THANK YOU IMAGE
-        /// =========================
+        // THANK YOU IMAGE
 
         Image(
             painter = painterResource(id = R.drawable.thankyoupng),
@@ -109,9 +105,7 @@ fun ThankYouView() {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        /// =========================
-        /// PROGRESS CARD
-        /// =========================
+        // PROGRESS CARD
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -133,7 +127,7 @@ fun ThankYouView() {
                     .padding(14.dp)
             ) {
 
-                /// PROGRESS TEXT
+                // PROGRESS TEXT
 
                 Text(
                     text = "81%",
@@ -144,7 +138,7 @@ fun ThankYouView() {
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                /// PROGRESS BAR
+                // PROGRESS BAR
 
                 LinearProgressIndicator(
                     progress = { 0.81f },
@@ -161,7 +155,7 @@ fun ThankYouView() {
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                /// TITLE
+                // TITLE
 
                 Text(
                     text = stringResource(R.string.auth_onb_thank_you_title),
@@ -179,7 +173,7 @@ fun ThankYouView() {
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                /// SUBTITLE
+                // SUBTITLE
 
                 Text(
                     text = stringResource(R.string.auth_onb_thank_you_subtitle),
@@ -198,9 +192,7 @@ fun ThankYouView() {
         }
 
 
-        /// =========================
-        /// WHAT'S NEXT
-        /// =========================
+        // WHAT'S NEXT
 
         Text(
             text = stringResource(R.string.auth_onb_whats_next),
@@ -236,9 +228,7 @@ fun ThankYouView() {
 
         Spacer(modifier = Modifier.height(36.dp))
 
-        /// =========================
-        /// BUTTON
-        /// =========================
+        // BUTTON
 
         HapticButton(
             onClick = {

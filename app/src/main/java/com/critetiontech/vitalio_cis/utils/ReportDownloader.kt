@@ -112,7 +112,7 @@ object ReportDownloader {
         mimeType?.startsWith("image/", ignoreCase = true) == true ||
             fileName?.substringAfterLast('.', "")?.lowercase() in setOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "heic")
 
-    // ── internals ───────────────────────────────────────────────────────────────
+    // internals
 
     private fun set(key: String, state: State) = _states.update { it + (key to state) }
 

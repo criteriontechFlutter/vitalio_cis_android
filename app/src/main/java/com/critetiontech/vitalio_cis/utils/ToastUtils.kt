@@ -17,7 +17,7 @@ import kotlinx.coroutines.delay
 
 object ToastUtils {
 
-    // ---------------- Compose Success Popup ----------------
+    // Compose Success Popup
     @Composable
     fun SuccessPopup(message: String, onDismiss: () -> Unit) {
         LaunchedEffect(message) {
@@ -43,7 +43,7 @@ object ToastUtils {
         }
     }
 
-    // ---------------- Classic Android Toasts ----------------
+    // Classic Android Toasts
 //    fun showFailure(context: Context, message: String) {
 //        showCustomToast(context, message, "#F44336") // Red
 //    }
@@ -83,7 +83,7 @@ object ToastUtils {
 //        toast.show()
 //    }
 
-    // ---------------- Greeting Utility ----------------
+    // Greeting Utility
     fun getSimpleGreeting(): String {
         val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
         return when (hour) {

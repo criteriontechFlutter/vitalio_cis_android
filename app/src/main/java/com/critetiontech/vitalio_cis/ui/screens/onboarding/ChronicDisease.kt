@@ -68,7 +68,7 @@ fun ChronicDiseaseScreen() {
             .padding(20.dp)
     ) {
 
-        // 🔙 Top Bar
+        // Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -96,7 +96,7 @@ fun ChronicDiseaseScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = 0f,
             title = stringResource(R.string.auth_onb_progress_final_stretch_title),
@@ -140,7 +140,7 @@ fun ChronicDiseaseScreen() {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        /// CLICKABLE TEXTFIELD
+        // CLICKABLE TEXTFIELD
 
         OutlinedTextField(
             value = "",
@@ -174,7 +174,7 @@ fun ChronicDiseaseScreen() {
 
         Spacer(modifier = Modifier.height(15.dp))
 
-        /// SELECTED CHIP LIST
+        // SELECTED CHIP LIST
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -212,7 +212,7 @@ fun ChronicDiseaseScreen() {
         }
     }
 
-    /// DIALOG
+    // DIALOG
 
     if (showDialog) {
 
@@ -242,7 +242,7 @@ fun ChronicDiseaseScreen() {
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    /// SEARCH
+                    // SEARCH
 
                     OutlinedTextField(
                         value = searchText,
@@ -265,7 +265,7 @@ fun ChronicDiseaseScreen() {
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    /// LIST
+                    // LIST
 
                     LazyColumn(
                         modifier = Modifier.height(250.dp)

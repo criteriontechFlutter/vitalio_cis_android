@@ -42,13 +42,13 @@ fun AddMemberScreen() {
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1.5f), // 👈 ratio adjust karo (image ke hisaab se)
+                    .aspectRatio(1.5f),  // ratio adjust karo (image ke hisaab se)
                 contentScale = ContentScale.Crop
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            /// 🔹 TITLE
+            // TITLE
             Text(
                 stringResource(R.string.profile_add_member_title),
                 fontSize = 18.sp,
@@ -59,7 +59,7 @@ fun AddMemberScreen() {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            /// 🔹 CARD
+            // CARD
             Card(
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(
@@ -77,7 +77,7 @@ fun AddMemberScreen() {
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    /// 🔹 INPUT
+                    // INPUT
                     OutlinedTextField(
                         value = code,
                         onValueChange = {

@@ -46,9 +46,7 @@ private val OrangeColor  = Color(0xFFEA580C)
 private val IndigoColor  = Color(0xFF6366F1)
 private val SuccessColor = Color(0xFF16A34A)
 
-// ─────────────────────────────────────────────────────────
 // SCREEN
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun PrescriptionAnalysisScreen(viewModel: UploadPrescriptionViewModel) {
@@ -100,7 +98,7 @@ fun PrescriptionAnalysisScreen(viewModel: UploadPrescriptionViewModel) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // ── Patient & date ───────────────────────────
+            // Patient & date
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
@@ -136,7 +134,7 @@ fun PrescriptionAnalysisScreen(viewModel: UploadPrescriptionViewModel) {
                 }
             }
 
-            // ── Medicines ────────────────────────────────
+            // Medicines
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.report_prescribed_medicines), style = AppTextStyles.style16BCB(), modifier = Modifier.weight(1f))
@@ -204,7 +202,7 @@ fun PrescriptionAnalysisScreen(viewModel: UploadPrescriptionViewModel) {
                 }
             }
 
-            // ── Advice ───────────────────────────────────
+            // Advice
             if (adviceList.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -217,7 +215,7 @@ fun PrescriptionAnalysisScreen(viewModel: UploadPrescriptionViewModel) {
                 }
             }
 
-            // ── Bottom actions ───────────────────────────
+            // Bottom actions
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (medicines.isNotEmpty()) {
                     val enabled = !isSaving && !savedOk && insertable.isNotEmpty()
@@ -279,9 +277,7 @@ fun PrescriptionAnalysisScreen(viewModel: UploadPrescriptionViewModel) {
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // MEDICINE CARD
-// ─────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -369,9 +365,7 @@ private fun PrescriptionMedicineCard(
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // ADVICE CARD
-// ─────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -413,9 +407,7 @@ private fun PrescriptionAdviceCard(item: PrescriptionAdvice, colors: MyColorSche
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // HELPERS
-// ─────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

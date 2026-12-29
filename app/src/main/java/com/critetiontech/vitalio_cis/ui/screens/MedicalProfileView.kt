@@ -33,12 +33,12 @@ fun MedicalProfileScreen() {
 
 
 
-            /// 🔹 CARD 1
+            // CARD 1
             Card(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = colors.dashboardContainerColor // 👈 background color
+                    containerColor = colors.dashboardContainerColor  // background color
                 )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -50,12 +50,12 @@ fun MedicalProfileScreen() {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            /// 🔹 CARD 2
+            // CARD 2
             Card(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = colors.dashboardContainerColor // 👈 background color
+                    containerColor = colors.dashboardContainerColor  // background color
                 )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -86,7 +86,7 @@ fun MedicalProfileScreen() {
 
             Spacer(modifier = Modifier.weight(1f))
 
-            /// 🔹 BUTTON
+            // BUTTON
             HapticButton(
                 onClick = {},
                 modifier = Modifier
@@ -100,7 +100,7 @@ fun MedicalProfileScreen() {
     }
 }
 
-/// 🔹 SIMPLE ROW
+// SIMPLE ROW
 @Composable
 fun ProfileRow(title: String, value: String) {
     Row(
@@ -123,7 +123,7 @@ fun ProfileRow(title: String, value: String) {
     Spacer(modifier = Modifier.height(8.dp))
 }
 
-/// 🔹 ROW WITH TAG (Moderate / Mother)
+// ROW WITH TAG (Moderate / Mother)
 @Composable
 fun ProfileRowWithTag(title: String, value: String, tag: String) {
 
@@ -139,7 +139,7 @@ fun ProfileRowWithTag(title: String, value: String, tag: String) {
                 style = AppTextStyles.style14GCN()
             )
         } else {
-            Spacer(modifier = Modifier.weight(0.3f)) // ✅ FIX
+            Spacer(modifier = Modifier.weight(0.3f))  // FIX
         }
 
         Row(modifier = Modifier.weight(0.7f)) {
@@ -147,7 +147,7 @@ fun ProfileRowWithTag(title: String, value: String, tag: String) {
             Text(
                 value,
                 style = AppTextStyles.style14BCN(),
-                modifier = Modifier.weight(1f) // 👈 text wrap properly
+                modifier = Modifier.weight(1f)  // text wrap properly
             )
 
             Spacer(modifier = Modifier.width(8.dp))

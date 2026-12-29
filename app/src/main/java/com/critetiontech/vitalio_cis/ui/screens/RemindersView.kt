@@ -75,7 +75,7 @@ fun RemindersScreen() {
             .padding(16.dp)
     ) {
 
-        // 🔹 Header
+        // Header
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -129,7 +129,7 @@ fun MedicineItem(
     val colors = LocalMyColorScheme.current
     if (item.showActions) {
 
-        // 🔥 Action Card
+        // Action Card
         Row(
             modifier = Modifier
                 .fillMaxWidth()

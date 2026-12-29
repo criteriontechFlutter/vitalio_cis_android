@@ -38,9 +38,7 @@ import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 import com.critetiontech.ctvitalio.viewmodel.ActivityViewModel
 import java.util.*
 
-// ──────────────────────────────────────────────────────
 //  Add Activity Screen (bottom-nav tab)
-// ──────────────────────────────────────────────────────
 @Composable
 fun AddActivityScreen(viewModel: ActivityViewModel = viewModel()) {
     val colors = LocalMyColorScheme.current
@@ -91,7 +89,7 @@ fun AddActivityScreen(viewModel: ActivityViewModel = viewModel()) {
             .background(colors.dashboardBackgroundColor)
             .padding(horizontal = 16.dp)
     ) {
-        // ── Top bar with "Activity History" button ──
+        // Top bar with "Activity History" button
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -111,7 +109,7 @@ fun AddActivityScreen(viewModel: ActivityViewModel = viewModel()) {
 
         Spacer(Modifier.height(16.dp))
 
-        // ── Search bar ──
+        // Search bar
         OutlinedTextField(
             value = viewModel.searchText,
             onValueChange = { viewModel.onSearchChange(it) },
@@ -139,9 +137,9 @@ fun AddActivityScreen(viewModel: ActivityViewModel = viewModel()) {
 
         Spacer(Modifier.height(16.dp))
 
-        // ── Content ──
+        // Content
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-            // ── Recent Activities (logged today) ──
+            // Recent Activities (logged today)
             if (recentActivities.isNotEmpty() && viewModel.searchText.isBlank()) {
                 item {
                     Text(stringResource(R.string.track_recent), style = AppTextStyles.style16BCB())
@@ -167,7 +165,7 @@ fun AddActivityScreen(viewModel: ActivityViewModel = viewModel()) {
                 }
             }
 
-            // ── All Activities ──
+            // All Activities
             item {
                 Text(stringResource(R.string.track_all_activities), style = AppTextStyles.style16BCB())
                 Spacer(Modifier.height(10.dp))
@@ -219,7 +217,7 @@ fun AddActivityScreen(viewModel: ActivityViewModel = viewModel()) {
         }
     }
 
-    // ── Bottom Sheet ──
+    // Bottom Sheet
     if (showBottomSheet) {
         ActivityBottomSheet(
             viewModel = viewModel,
@@ -244,9 +242,7 @@ private fun durationLabel(minutes: Long): String {
     }
 }
 
-// ──────────────────────────────────────────────────────
 //  Activity Bottom Sheet
-// ──────────────────────────────────────────────────────
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivityBottomSheet(
@@ -273,7 +269,7 @@ fun ActivityBottomSheet(
         sheetState = sheetState,
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
-            // ── Header with icon + duration badge ──
+            // Header with icon + duration badge
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
@@ -321,7 +317,7 @@ fun ActivityBottomSheet(
 
             Spacer(Modifier.height(20.dp))
 
-            // ── Time pickers row ──
+            // Time pickers row
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.track_select_start_time), fontSize = 13.sp, color = colors.textGreyColor)
@@ -346,7 +342,7 @@ fun ActivityBottomSheet(
 
             Spacer(Modifier.height(24.dp))
 
-            // ── Save button ──
+            // Save button
             HapticButton(
                 onClick = onSave,
                 enabled = !isSaving && valid && viewModel.selectedActivityId != null,
@@ -387,9 +383,7 @@ private fun TimePickerCard(text: String, onClick: () -> Unit) {
     }
 }
 
-// ──────────────────────────────────────────────────────
 //  Chip Components
-// ──────────────────────────────────────────────────────
 @Composable
 fun ActivityChipItem(
     title: String,

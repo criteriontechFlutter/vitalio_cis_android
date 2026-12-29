@@ -38,7 +38,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  VoiceNavigationManager  (singleton)  — v2.0 Advanced
 //  Android equivalent of the iOS VoiceNavigationManager.
 //
@@ -57,7 +56,6 @@ import java.util.concurrent.TimeUnit
 //   9. Show UnifiedConfirmationCard with trend deltas from last session
 //  10. TTS confirmation spoken after successful save
 //  11. Session analytics logged throughout for enterprise dashboards
-// ═══════════════════════════════════════════════════════════════════════════════
 
 private const val TAG = "VoiceNavManager"
 
@@ -66,7 +64,7 @@ private const val DICTATION_WS_BASE = VoiceEndpoints.DICTATION_WS
 
 object VoiceNavigationManager {
 
-    // ── Exposed state flows ───────────────────────────────────────────────────
+    // Exposed state flows
 
     private val _isListening           = MutableStateFlow(false)
     val isListening: StateFlow<Boolean> = _isListening.asStateFlow()
@@ -102,7 +100,7 @@ object VoiceNavigationManager {
     private val _navigationCommand     = MutableStateFlow<String?>(null)
     val navigationCommand: StateFlow<String?> = _navigationCommand.asStateFlow()
 
-    // ── NEW v2.0 Advanced State Flows ─────────────────────────────────────────
+    // NEW v2.0 Advanced State Flows
 
     /** Clinical anomaly alerts for current pending data — shown before save */
     private val _anomalyAlerts         = MutableStateFlow<List<VitalAlert>>(emptyList())
@@ -124,7 +122,7 @@ object VoiceNavigationManager {
     private val _ttsEnabled            = MutableStateFlow(true)
     val ttsEnabled: StateFlow<Boolean> = _ttsEnabled.asStateFlow()
 
-    // ── Internal state ────────────────────────────────────────────────────────
+    // Internal state
 
     private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var audioRecord: AudioRecord? = null
@@ -214,7 +212,7 @@ object VoiceNavigationManager {
     val statusMessage: StateFlow<String> = _statusMessage.asStateFlow()
 
 
-    // ── PUBLIC API ────────────────────────────────────────────────────────────
+    // PUBLIC API
 
     /**
      * Initialize TTS engine. Call from MainActivity/Application once.
@@ -395,7 +393,7 @@ object VoiceNavigationManager {
         }
     }
 
-    // ── REMOVE ITEM FUNCTIONS ─────────────────────────────────────────────────
+    // REMOVE ITEM FUNCTIONS
 
     fun removeVital(keys: List<String>) {
         val data = _pendingData.value ?: return
@@ -443,7 +441,7 @@ object VoiceNavigationManager {
         }
     }
 
-    // ── SAVE ALL ──────────────────────────────────────────────────────────────
+    // SAVE ALL
 
     /** What one save achieved; [failed] holds the items that stay on the card for a retry. */
     private class SaveOutcome(
@@ -538,7 +536,7 @@ object VoiceNavigationManager {
         _navigationCommand.value = null
     }
 
-    // ── AI EXTRACTION ─────────────────────────────────────────────────────────
+    // AI EXTRACTION
 
     /** Runs once per turn with everything the user said. */
     private suspend fun analyzeTurn() {
@@ -644,7 +642,7 @@ object VoiceNavigationManager {
         _showConfirmationCard.value = true
     }
 
-    // ── TRANSCRIPT ASSEMBLY ───────────────────────────────────────────────────
+    // TRANSCRIPT ASSEMBLY
 
     private fun resetTranscriptBuffers() = synchronized(transcriptLock) {
         segments.clear()
@@ -698,13 +696,13 @@ object VoiceNavigationManager {
         return lastTranslation
     }
 
-    // ── WEBSOCKET ─────────────────────────────────────────────────────────────
+    // WEBSOCKET
 
     private var wsReconnectAttempts = 0
 
     /** The dictation socket opened this session; if it never did, silence means no network. */
     @Volatile private var wsEverConnected = false
-    private const val WS_MAX_RECONNECT = 5   // ✅ Upgraded from 3 → 5 (500, 1000, 2000, 4000, 8000ms)
+    private const val WS_MAX_RECONNECT = 5  // Upgraded from 3 → 5 (500, 1000, 2000, 4000, 8000ms)
 
     /**
      * Schedules a reconnect attempt with exponential backoff.
@@ -836,7 +834,7 @@ object VoiceNavigationManager {
         scope.launch(Dispatchers.Main) { _transcript.value = text }
     }
 
-    // ── AUDIO CAPTURE ─────────────────────────────────────────────────────────
+    // AUDIO CAPTURE
 
     @SuppressLint("MissingPermission")
     private fun startAudioCapture() {
@@ -899,7 +897,7 @@ object VoiceNavigationManager {
                 val now = System.currentTimeMillis()
 
                 if (read > 0) {
-                    // ── Adaptive energy VAD + packetising, with no per-sample allocation ──
+                    // Adaptive energy VAD + packetising, with no per-sample allocation
                     var energySum = 0.0f
                     for (i in 0 until read) {
                         val f = shortBuf[i] / 32768.0f
@@ -958,7 +956,7 @@ object VoiceNavigationManager {
         repeat(20) { sendPacket(silent) }
     }
 
-    // ── SAVE HELPERS ──────────────────────────────────────────────────────────
+    // SAVE HELPERS
 
     /** True only for a successful API result; an exception counts as a failure. */
     private suspend fun succeeded(call: suspend () -> Boolean): Boolean =
@@ -979,7 +977,7 @@ object VoiceNavigationManager {
         val currentDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
         val currentTime = SimpleDateFormat("HH:mm",      Locale.getDefault()).format(Date())
 
-        // ✅ Match manual VitalDetailViewModel exactly: send all keys, missing ones as empty strings.
+        // Match manual VitalDetailViewModel exactly: send all keys, missing ones as empty strings.
         // NLP may emit "weight"; remap to "vmValueWeight" for API compatibility.
         val body = buildMap<String, Any> {
             put("vmValueBPSys",           vitals["vmValueBPSys"]           ?: "")
@@ -1008,14 +1006,14 @@ object VoiceNavigationManager {
     }
 
     private suspend fun saveSymptoms(patient: VoicePatient, symptoms: List<VoiceSymptomItem>): SaveOutcome {
-        // ✅ Use ISO date format matching SymptomTrackerViewModel (was "yyyy-MM-dd HH:mm:ss.SSS")
+        // Use ISO date format matching SymptomTrackerViewModel (was "yyyy-MM-dd HH:mm:ss.SSS")
         val now = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O)
             java.time.LocalDateTime.now()
                 .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))
         else
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault()).format(Date())
 
-        // ✅ Match SymptomTrackerViewModel body exactly:
+        // Match SymptomTrackerViewModel body exactly:
         //   - detailID as Int (was String — API rejects it)
         //   - Added isProvisionalDiagnosis, isChronic, isStillFeeling (were missing)
         val dtDataTable = symptoms.map { s ->
@@ -1115,7 +1113,7 @@ object VoiceNavigationManager {
         )
     }
 
-    // ── FORMAT HELPERS ────────────────────────────────────────────────────────
+    // FORMAT HELPERS
 
     private fun formatVitalSummary(vitals: Map<String, String>): String {
         val parts = mutableListOf<String>()
@@ -1137,7 +1135,7 @@ object VoiceNavigationManager {
         return if (names.isEmpty()) "Symptoms saved" else "Logged: ${names.joinToString(", ")}"
     }
 
-    // ── SESSION CONTEXT LOADER ────────────────────────────────────────────────
+    // SESSION CONTEXT LOADER
 
     /**
      * Loads last vital readings + today's scheduled medicines from API
@@ -1150,7 +1148,7 @@ object VoiceNavigationManager {
                 val patient = backend.currentPatient() ?: return@withContext
                 val today   = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 
-                // ── Last Vitals — for trend computation ──────────────────────
+                // Last Vitals — for trend computation
                 // FetchLastVitalUseCase.invoke(uhid: String, clientId: String, userId: String)
                 val lastVitalsMap = mutableMapOf<String, String>()
                 try {
@@ -1180,7 +1178,7 @@ object VoiceNavigationManager {
                     Log.w(TAG, "Could not load last vitals for context: ${e.message}")
                 }
 
-                // ── Scheduled Medicines — for personalized keyword matching ──
+                // Scheduled Medicines — for personalized keyword matching
                 var scheduledMeds = emptyList<ScheduledMedicineRef>()
                 try {
                     scheduledMeds = backend.pendingMedicines(today)
@@ -1201,7 +1199,7 @@ object VoiceNavigationManager {
         }
     }
 
-    // ── TTS HELPER ────────────────────────────────────────────────────────────
+    // TTS HELPER
 
     /** Speaks [text] using the TTS engine if ready and enabled. Non-blocking. */
     private fun speakTts(text: String) {
@@ -1209,7 +1207,7 @@ object VoiceNavigationManager {
         ttsEngine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "vitalio_confirm")
     }
 
-    // ── CLEANUP ───────────────────────────────────────────────────────────────
+    // CLEANUP
 
     private fun stopAudioCapture() {
         // isCleaning guard: stop()+release() on AudioRecord must never run twice

@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-// ─── PatientMedicalSummary (prescription list) ────────────────────────────────
+// PatientMedicalSummary (prescription list)
 
 data class MedicalSummaryItem(
     @SerializedName("pmID") val pmId: Int = 0,
@@ -44,7 +44,7 @@ data class MedicalSummaryResponse(
     val responseValue: List<MedicalSummaryItem>? = null,
 )
 
-// ─── PatientMedicalDetails (one prescription) ─────────────────────────────────
+// PatientMedicalDetails (one prescription)
 
 data class MedicalDetailVital(
     val vmId: Int = 0,
@@ -165,7 +165,7 @@ internal suspend fun fetchCached(cacheKey: String, path: String, params: Map<Str
         }
     }
 
-// ─── List ViewModel ───────────────────────────────────────────────────────────
+// List ViewModel
 
 class PrescriptionHistoryViewModel : ViewModel() {
 
@@ -214,7 +214,7 @@ class PrescriptionHistoryViewModel : ViewModel() {
     }
 }
 
-// ─── Detail ViewModel ─────────────────────────────────────────────────────────
+// Detail ViewModel
 
 sealed interface RxReminderState {
     data object Idle : RxReminderState

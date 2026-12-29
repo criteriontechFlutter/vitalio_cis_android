@@ -29,7 +29,7 @@ import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 import com.critetiontech.ctvitalio.viewmodel.AllergyViewModel
 import com.critetiontech.ctvitalio.ui.adaptive.rememberResponsiveDimens
 
-// ─── Severity helpers ─────────────────────────────────────────────────────────
+// Severity helpers
 
 enum class AllergySeverity(
     val label: String,
@@ -48,7 +48,7 @@ private fun String.toAllergySeverity(): AllergySeverity = when (lowercase()) {
     else -> AllergySeverity.MILD
 }
 
-// ─── UI models (kept for composable reuse) ────────────────────────────────────
+// UI models (kept for composable reuse)
 
 data class Allergy(
     val name: String,
@@ -61,7 +61,7 @@ data class AllergyGroup(
     val allergies: List<Allergy>
 )
 
-// ─── Main Screen ──────────────────────────────────────────────────────────────
+// Main Screen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -224,7 +224,7 @@ private fun ApiAllergyItem.toUiAllergy(context: android.content.Context) = Aller
     severity = allergy.toAllergySeverity()
 )
 
-// ─── Group Card ───────────────────────────────────────────────────────────────
+// Group Card
 
 @Composable
 fun AllergyGroupCard(allergies: List<Allergy>) {
@@ -252,7 +252,7 @@ fun AllergyGroupCard(allergies: List<Allergy>) {
     }
 }
 
-// ─── Single Allergy Row ───────────────────────────────────────────────────────
+// Single Allergy Row
 
 @Composable
 fun AllergyItem(allergy: Allergy) {
@@ -283,7 +283,7 @@ fun AllergyItem(allergy: Allergy) {
     }
 }
 
-// ─── Severity Badge ───────────────────────────────────────────────────────────
+// Severity Badge
 
 @Composable
 fun SeverityBadge(severity: AllergySeverity) {
@@ -297,7 +297,7 @@ fun SeverityBadge(severity: AllergySeverity) {
     }
 }
 
-// ─── Bottom Add Bar (kept for backward compat) ────────────────────────────────
+// Bottom Add Bar (kept for backward compat)
 
 @Composable
 fun AddAllergiesBar(onClick: () -> Unit) {

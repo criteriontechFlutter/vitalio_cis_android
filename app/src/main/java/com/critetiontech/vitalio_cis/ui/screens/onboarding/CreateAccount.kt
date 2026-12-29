@@ -32,9 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.critetiontech.myapplication.utils.LocalNavController
 import com.critetiontech.ctvitalio.ui.screens.onboarding.components.ProgressCard
 
-/// ======================================
-/// PROFILE ITEM
-/// ======================================
+// PROFILE ITEM
 
 data class ProfileItem(
     val title: String,
@@ -43,9 +41,7 @@ data class ProfileItem(
     val isMissing: Boolean = false
 )
 
-/// ======================================
-/// USER DATA MODEL
-/// ======================================
+// USER DATA MODEL
 
 data class UserProfileData(
 
@@ -66,9 +62,7 @@ data class UserProfileData(
     val chronicCondition: String? = null
 )
 
-/// ======================================
-/// CONVERT DATA TO LIST
-/// ======================================
+// CONVERT DATA TO LIST
 
 fun getProfilePreviewList(
     data: UserProfileData,
@@ -127,14 +121,12 @@ fun getProfilePreviewList(
     )
 }
 
-/// ======================================
-/// MAIN SCREEN
-/// ======================================
+// MAIN SCREEN
 
 @Composable
 fun CreateAccountPreviewScreen() {
 
-    /// DATA FROM DIFFERENT PAGES
+    // DATA FROM DIFFERENT PAGES
 
     val userData = UserProfileData(
 
@@ -158,7 +150,7 @@ fun CreateAccountPreviewScreen() {
     val navController = LocalNavController.current
     val colors = LocalMyColorScheme.current
     val context = LocalContext.current
-    /// DYNAMIC LIST
+    // DYNAMIC LIST
 
     val profileList = getProfilePreviewList(userData, context)
 
@@ -169,7 +161,7 @@ fun CreateAccountPreviewScreen() {
             .padding(16.dp)
     ) {
 
-        /// TITLE
+        // TITLE
 
         Text(
             text = stringResource(R.string.auth_onb_profile_preview),
@@ -178,7 +170,7 @@ fun CreateAccountPreviewScreen() {
         )
         Spacer(modifier = Modifier.height(20.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = 0f,
             title = stringResource(R.string.auth_onb_progress_all_done_title),
@@ -218,9 +210,7 @@ fun CreateAccountPreviewScreen() {
     }
 }
 
-/// ======================================
-/// PROFILE CARD
-/// ======================================
+// PROFILE CARD
 
 @Composable
 fun ProfileCard(
@@ -254,7 +244,7 @@ fun ProfileCard(
             verticalAlignment = Alignment.Top
         ) {
 
-            /// CHECK ICON
+            // CHECK ICON
 
             Box(
                 modifier = Modifier
@@ -277,7 +267,7 @@ fun ProfileCard(
 
             Spacer(modifier = Modifier.width(14.dp))
 
-            /// CONTENT
+            // CONTENT
 
             Column(
                 modifier = Modifier.weight(1f)
@@ -309,7 +299,7 @@ fun ProfileCard(
 
             Spacer(modifier = Modifier.width(10.dp))
 
-            /// EDIT ICON
+            // EDIT ICON
 
             Box(
                 modifier = Modifier

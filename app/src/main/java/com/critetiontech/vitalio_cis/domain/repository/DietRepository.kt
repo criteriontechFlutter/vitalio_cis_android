@@ -9,7 +9,7 @@ import com.critetiontech.ctvitalio.model.FoodNutrition
 
 /** Diet data comes only from the server: nothing here is saved on the device. */
 interface DietRepository {
-    // ── Diet plans ──
+    // Diet plans
     suspend fun fetchDietPlans(pid: Int, clientId: Int): DomainResult<List<DietPlan>>
     /**
      * Plan [planId] with [dayId]'s meals, or the newest active plan when [planId] is null; null when
@@ -25,7 +25,7 @@ interface DietRepository {
     suspend fun fetchDailyDietOverview(pid: Int, clientId: Int): DomainResult<List<DailyDietOverview>>
     suspend fun insertDietPlan(pid: Int, clientId: Int, userId: Int, plan: DietPlan, requiredCalories: Int): DomainResult<Unit>
 
-    // ── Foods (NutriAnalyser) ──
+    // Foods (NutriAnalyser)
     suspend fun searchFoods(prefix: String): DomainResult<List<NutriFood>>
     suspend fun foodUnits(foodId: Int): DomainResult<List<NutriUnit>>
     suspend fun nutrition(foodId: Int, quantity: Double, unitId: Int): DomainResult<FoodNutrition>

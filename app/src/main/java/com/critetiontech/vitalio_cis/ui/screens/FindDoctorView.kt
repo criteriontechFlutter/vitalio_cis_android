@@ -64,7 +64,7 @@ private val DepartmentBadge = Color(0xFFF97316)
 internal val DoctorOutline: Color
     @Composable get() = if (isAppDark) LocalMyColorScheme.current.borderGreyLightColor else Color(0xFFE5E7EB)
 
-// -------------------- Shared doctor pieces --------------------
+// Shared doctor pieces
 
 /** Server sends "…/no image" when a doctor has no photo, so treat that like no URL at all. */
 internal fun doctorPhotoUrl(raw: String?): String? =
@@ -144,7 +144,7 @@ internal fun Doctor.shortDays(): String {
     }
 }
 
-// -------------------- Shimmer --------------------
+// Shimmer
 @Composable
 private fun doctorShimmerBrush(): Brush {
     val shimmerColors = if (isAppDark) listOf(Color(0xFF2A3138), Color(0xFF1C2228), Color(0xFF2A3138))
@@ -177,7 +177,7 @@ private fun DoctorCardShimmer() {
     }
 }
 
-// -------------------- Doctor Card --------------------
+// Doctor Card
 @Composable
 fun DoctorCard(doctor: Doctor, profile: DoctorDetails? = null) {
     val colors = LocalMyColorScheme.current
@@ -255,7 +255,7 @@ fun DoctorCard(doctor: Doctor, profile: DoctorDetails? = null) {
     }
 }
 
-// -------------------- Search --------------------
+// Search
 @Composable
 private fun DoctorSearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalMyColorScheme.current
@@ -333,7 +333,7 @@ private fun DepartmentChip(name: String, selected: Boolean, onClick: () -> Unit)
     )
 }
 
-// -------------------- Main Screen --------------------
+// Main Screen
 @Composable
 fun FindDoctorsScreen(
     doctors: List<Doctor>,
@@ -428,7 +428,7 @@ fun FindDoctorsScreen(
     }
 }
 
-// -------------------- Screen entry --------------------
+// Screen entry
 @Composable
 fun PreviewFindDoctors(viewModel: FindDoctorViewModel = viewModel()) {
     val colors = LocalMyColorScheme.current

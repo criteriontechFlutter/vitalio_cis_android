@@ -274,7 +274,7 @@ class PrefsManager(context: Context) {
                 save(key, apiResult)
             }
 
-            apiResult  // ✅ Directly return API result
+            apiResult  // Directly return API result
         } else {
             val localData = get(key, String::class.java)
             Log.d("CACHE", "API empty, fallback to cache for $key")
@@ -296,18 +296,18 @@ class PrefsManager(context: Context) {
 //    suspend fun <T> getData(
 //        key: String,
 //        clazz: Class<T>,
-//        shouldSave: Boolean = true, // 🔥 NEW FLAG
+//        shouldSave: Boolean = true, // NEW FLAG
 //        apiCall: suspend () -> T?
 //    ): T? {
 //        return withContext(Dispatchers.IO) {
 //
 //            try {
-//                // 🔥 1️⃣ API CALL
+//                // 1 API CALL
 //                val apiResult = apiCall()
 //
 //                if (apiResult != null) {
 //
-//                    // 🔥 2️⃣ SAVE ONLY IF ALLOWED
+//                    // 2 SAVE ONLY IF ALLOWED
 //                    if (shouldSave) {
 //                        save(key, apiResult)
 //                        val localData = get(key, clazz)
@@ -316,7 +316,7 @@ class PrefsManager(context: Context) {
 //                        Log.d("CACHE", "Save skipped (shouldSave = false)")
 //                    }
 //
-//                    // 🔥 3️⃣ RETURN DIRECT RESULT (no need to re-fetch)
+//                    // 3 RETURN DIRECT RESULT (no need to re-fetch)
 //                    return@withContext apiResult
 //                }
 //
@@ -324,7 +324,7 @@ class PrefsManager(context: Context) {
 //                Log.e("CACHE", "API Failed: ${e.message}")
 //            }
 //
-//            // 🔥 4️⃣ FALLBACK TO LOCAL
+//            // 4 FALLBACK TO LOCAL
 //            val localData = get(key, clazz)
 //
 //            if (localData != null) {

@@ -9,7 +9,7 @@ import org.junit.Test
 
 class LabResultMapperTest {
 
-    // ── Range check ──
+    // Range check
 
     @Test fun `simple ranges`() {
         assertEquals(true, LabResultMapper.isWithinRange("1.1", "0.1 - 1.2"))
@@ -47,7 +47,7 @@ class LabResultMapperTest {
         assertNull(LabResultMapper.isWithinRange("Trace", "0 - 5"))
     }
 
-    // ── Payload ──
+    // Payload
 
     /** The 12 values from the payload reported on 17 Nov 2026, as the AI returns them. */
     private val ai = """{"response":[{"patient_details":{"lab_name":"Flabs","collection_date":"29/10/2026"},
@@ -122,7 +122,7 @@ class LabResultMapperTest {
         assertFalse(raw.contains("\\u003c"))
     }
 
-    // ── Ranges InsertResult can store (its procedure needs a "-") ──
+    // Ranges InsertResult can store (its procedure needs a "-")
 
     @Test fun `every range sent has a dash`() {
         assertEquals("19 - 45", LabResultMapper.storableRange("19 - 45"))

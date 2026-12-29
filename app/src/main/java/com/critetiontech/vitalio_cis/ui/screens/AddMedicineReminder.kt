@@ -219,7 +219,7 @@ fun AddMedicineReminderScreen(
     }
 }
 
-// ── Form Card Container ───────────────────────────────────────────────────────
+// Form Card Container
 
 /** Fields inside the white form cards: tinted fill, no outline, soft [accent] ring while typing. */
 @Composable
@@ -265,7 +265,7 @@ fun MedicineFormCard(
     }
 }
 
-// ── Medicine Search Section ───────────────────────────────────────────────────
+// Medicine Search Section
 
 @Composable
 fun MedicineSearchSection(viewModel: AddMedicineReminderViewModel) {
@@ -386,7 +386,7 @@ fun MedicineSearchResultRow(med: SearchMedicineItem, onClick: () -> Unit) {
     HorizontalDivider(color = Color.Gray.copy(0.1f))
 }
 
-// ── Frequency Section ─────────────────────────────────────────────────────────
+// Frequency Section
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -599,7 +599,7 @@ fun MultiDateCalendarDialog(selectedDates: List<Int>, onDatesChanged: (List<Int>
     }
 }
 
-// ── Time Slots Section ────────────────────────────────────────────────────────
+// Time Slots Section
 
 @Composable
 fun TimeSlotsSection(viewModel: AddMedicineReminderViewModel) {
@@ -665,7 +665,7 @@ fun TimeSlotsSection(viewModel: AddMedicineReminderViewModel) {
     }
 }
 
-// ── Date Range Section ────────────────────────────────────────────────────────
+// Date Range Section
 
 @Composable
 fun DateRangeSection(viewModel: AddMedicineReminderViewModel) {
@@ -732,7 +732,7 @@ fun DateTile(title: String, formattedDate: String, modifier: Modifier = Modifier
     }
 }
 
-// ── Success Bottom Sheet ──────────────────────────────────────────────────────
+// Success Bottom Sheet
 
 @Composable
 fun MedicineSuccessSheet(onAddMore: () -> Unit, onDone: () -> Unit) {
@@ -783,7 +783,7 @@ fun MedicineSuccessSheet(onAddMore: () -> Unit, onDone: () -> Unit) {
     }
 }
 
-// ── Allergy Bottom Sheet (kept from original) ─────────────────────────────────
+// Allergy Bottom Sheet (kept from original)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

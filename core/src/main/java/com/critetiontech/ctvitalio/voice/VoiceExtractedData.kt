@@ -2,12 +2,10 @@ package com.critetiontech.ctvitalio.voice
 
 import java.util.UUID
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  VoiceExtractedData
 //  Android equivalent of the iOS VoiceExtractedData struct.
 //  Holds vitals, symptoms, fluid intakes, fluid output, and medicines
 //  extracted from spoken text.
-// ═══════════════════════════════════════════════════════════════════════════════
 
 data class VoiceSymptomItem(
     val detailID: String,

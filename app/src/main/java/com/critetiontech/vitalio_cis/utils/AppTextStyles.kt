@@ -319,7 +319,6 @@ object  AppTextStyles  {
     )
 
 
-    // You can add other styles (WCN, BCB, GCB, etc.) following this pattern
 
 
     /** Very Large Bold Primary */

@@ -39,7 +39,7 @@ fun ResearchArticlesScreen() {
         ) {
 
 
-            // 🔹 Greeting
+            // Greeting
             Text(stringResource(R.string.report_articles_greeting, "Abhay"),
                 style = AppTextStyles.style14GCN())
 
@@ -57,12 +57,12 @@ fun ResearchArticlesScreen() {
                     androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Search, contentDescription = null)
                 },
             )
-            // 🔍 Search
+            // Search
 
 
             Spacer(Modifier.height(20.dp))
 
-            // 🔹 Specialties
+            // Specialties
             Text(stringResource(R.string.report_specialties), style = AppTextStyles.style16BCN())
 
             Spacer(Modifier.height(12.dp))
@@ -81,7 +81,7 @@ fun ResearchArticlesScreen() {
 
             Spacer(Modifier.height(20.dp))
 
-            // 🔹 Featured
+            // Featured
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween

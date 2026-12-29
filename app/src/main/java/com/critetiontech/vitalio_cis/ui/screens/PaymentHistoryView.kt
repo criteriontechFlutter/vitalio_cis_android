@@ -59,7 +59,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// ─── Design tokens (Payment History mockup) ───────────────────────────────────
+// Design tokens (Payment History mockup)
 private val PhBlue = Color(0xFF1D6AE5)
 private val PhInvoiceBg = Color(0xFFE8F0FE)
 private val PhGreen = Color(0xFF16A34A)

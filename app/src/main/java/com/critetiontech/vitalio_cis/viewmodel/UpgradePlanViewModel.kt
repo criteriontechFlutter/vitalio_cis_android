@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.Locale
 
-// ─── API models ───────────────────────────────────────────────────────────────
+// API models
 
 /** One row of api/SubscriptionPlan/GetAllSubscriptionPlans. */
 data class PlanOption(
@@ -129,7 +129,7 @@ data class PaymentMode(
 
 enum class PaymentKind { UPI, CARD, ONLINE, CHEQUE, CASH, OTHER }
 
-// ─── UI state ─────────────────────────────────────────────────────────────────
+// UI state
 
 enum class UpgradeStep { CHOOSE, CONFIRM, DONE }
 
@@ -339,7 +339,7 @@ class UpgradePlanViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         }
     }
 
-    // ─── API calls ────────────────────────────────────────────────────────────
+    // API calls
 
     private suspend fun <T> getList(
         path: String,

@@ -51,7 +51,7 @@ class SmartRingViewModel : ViewModel() {
         }
     }
 
-    // ── Status ────────────────────────────────────────────────────────────────
+    // Status
     fun checkConnectionStatus() {
         val connected = prefs.getString(ctx, KEY_CONNECTED) == "true"
         _isAuthSuccess.value = connected
@@ -70,7 +70,7 @@ class SmartRingViewModel : ViewModel() {
         _ringData.value = UltrahumanDashboardData()
     }
 
-    // ── Telemetry ─────────────────────────────────────────────────────────────
+    // Telemetry
     fun syncTelemetry() {
         if (_isSyncing.value) return
         viewModelScope.launch {
@@ -85,7 +85,7 @@ class SmartRingViewModel : ViewModel() {
         _ringData.value = SmartRingService.fetchUltrahumanData(patient.pid, patient.clientId)
     }
 
-    // ── OAuth ─────────────────────────────────────────────────────────────────
+    // OAuth
     fun startOAuthFlow(context: Context) {
         _isLoading.value = true
         _errorMessage.value = null

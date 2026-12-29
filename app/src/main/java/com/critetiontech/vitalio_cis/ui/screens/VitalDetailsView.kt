@@ -67,7 +67,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-// ─── Shimmer ─────────────────────────────────────────────────────────────────
+// Shimmer
 
 @Composable
 private fun vitalShimmerBrush(): Brush {
@@ -125,7 +125,6 @@ private fun VitalListShimmer() {
     repeat(6) { VitalCardShimmer(brush) }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 
 // Value colours: normal / borderline / abnormal.
 private val VitalNormal     = Color(0xFF1F5BE0)

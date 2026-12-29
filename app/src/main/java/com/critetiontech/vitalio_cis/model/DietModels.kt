@@ -2,7 +2,7 @@ package com.critetiontech.ctvitalio.model
 
 import java.time.DayOfWeek
 
-// ── API: api/DietPlan/GetAllDietPlanByPid (no days) and GetDietPlanByDay (one day) ──
+// API: api/DietPlan/GetAllDietPlanByPid (no days) and GetDietPlanByDay (one day)
 
 data class DietPlanResponse(
     val status: Int = 0,
@@ -42,7 +42,7 @@ data class DietPlanFoodDto(
     val calories: Double = 0.0,
 )
 
-// ── API: api/DietPlan/GetDailyDietOverview ────────────────────────────────────
+// API: api/DietPlan/GetDailyDietOverview
 
 data class DailyDietOverviewResponse(
     val status: Int = 0,
@@ -59,14 +59,14 @@ data class DailyDietOverview(
     val consumedPercentage: Double = 0.0,
 )
 
-// ── API: api/DietPlan/InsertDietPlan (the dietJson string) ────────────────────
+// API: api/DietPlan/InsertDietPlan (the dietJson string)
 
 data class DietJson(val days: List<DietJsonDay>)
 data class DietJsonDay(val dayId: Int, val meals: List<DietJsonMeal>)
 data class DietJsonMeal(val mealTimeId: Int, val foods: List<DietJsonFood>)
 data class DietJsonFood(val foodId: Int, val quantity: Double, val unitName: String, val calories: Double)
 
-// ── App models ────────────────────────────────────────────────────────────────
+// App models
 
 /** The five meal slots of a diet day. Ids match the server's mealTimeId. */
 enum class MealTime(val id: Int, val defaultStart: String, val defaultEnd: String) {

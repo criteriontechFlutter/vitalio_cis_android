@@ -463,7 +463,7 @@ fun SettingsCard() {
     }
 }
 
-// ── Shared drawer row layout ───────────────────────────────────────────────────
+// Shared drawer row layout
 
 private val DrawerIconBadge = 36.dp
 private val DrawerRowPadding = 16.dp
@@ -583,7 +583,7 @@ fun ProfileCard(
     var showMemberSheet by remember { mutableStateOf(false) }
     var switchTarget by remember { mutableStateOf<com.critetiontech.ctvitalio.utils.Patient?>(null) }
 
-    // ── Photo change: uploads as soon as a picture is picked, other fields as saved ──
+    // Photo change: uploads as soon as a picture is picked, other fields as saved
     val uploading by photoViewModel.photoUploading.collectAsState()
     val photoResult by photoViewModel.photoResult.collectAsState()
     var previewUri by remember { mutableStateOf<android.net.Uri?>(null) }
@@ -642,7 +642,7 @@ fun ProfileCard(
             modifier = Modifier.size(90.dp)
         ) {
 
-            /// 🔹 Profile Image, inside the same turning ring as the dashboard
+            // Profile Image, inside the same turning ring as the dashboard
             com.critetiontech.ctvitalio.ui.components.ProfileRing(size = 90.dp, ringWidth = 3.dp, gap = 3.dp) {
                 AsyncImage(
                     model = previewUri ?: patient?.imageUrl
@@ -673,7 +673,7 @@ fun ProfileCard(
                 }
             }
 
-            /// 🔹 Edit Icon
+            // Edit Icon
             Box(
                 modifier = Modifier
                     .size(28.dp)
@@ -771,7 +771,7 @@ fun ProfileCard(
         )
     }
 
-    /// 🔥 BottomSheet (OUTSIDE UI)
+    // Bottom sheet
     if (showSheet) {
         // The API can replace the photo but not delete it, so there's no Remove here.
         ImagePickerBottomSheet(

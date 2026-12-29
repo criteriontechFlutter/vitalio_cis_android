@@ -303,7 +303,7 @@ private fun ChatPlaceholder(title: String, body: String?, action: Pair<String, (
     }
 }
 
-// ── Rows: messages with a date divider before each new day ─────────────────────
+// Rows: messages with a date divider before each new day
 
 private sealed interface ChatRow {
     val key: String

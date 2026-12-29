@@ -64,7 +64,7 @@ fun RegistrationCompletedView() {
     ) {
 
 
-        // 🔙 Top Bar
+        // Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -86,7 +86,7 @@ fun RegistrationCompletedView() {
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = 0f,
             title = stringResource(R.string.auth_onb_progress_completed_title),

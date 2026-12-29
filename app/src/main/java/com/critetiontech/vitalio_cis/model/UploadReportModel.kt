@@ -2,9 +2,7 @@ package com.critetiontech.ctvitalio.model
 
 import com.google.gson.annotations.SerializedName
 
-// ----------------------------------------------------
 // MAIN RESPONSE MODEL
-// ----------------------------------------------------
 
 data class MediaResponse(
 
@@ -18,9 +16,7 @@ data class MediaResponse(
     val responseValue: List<MediaItem>? = emptyList()
 )
 
-// ----------------------------------------------------
 // MEDIA ITEM MODEL
-// ----------------------------------------------------
 
 data class MediaItem(
 
@@ -67,9 +63,7 @@ data class MediaItem(
     val uhid: String? = null
 )
 
-// ----------------------------------------------------
 // CATEGORY MODEL
-// ----------------------------------------------------
 
 data class ReportCategory(
 

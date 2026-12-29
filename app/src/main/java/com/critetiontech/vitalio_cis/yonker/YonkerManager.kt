@@ -24,7 +24,7 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-// ─── Models ───────────────────────────────────────────────────────────────────
+// Models
 
 enum class YonkerKind(
     val code: String,
@@ -75,7 +75,7 @@ sealed interface YonkerEvent {
 
 class YonkerException(message: String) : Exception(message)
 
-// ─── Frames ───────────────────────────────────────────────────────────────────
+// Frames
 
 /**
  * Yonker's BLE modules notify short frames whose first byte is the type:
@@ -114,7 +114,7 @@ internal object YonkerFrames {
     }
 }
 
-// ─── Manager ──────────────────────────────────────────────────────────────────
+// Manager
 
 /**
  * Talks to Yonker BP machines and oximeters directly over BLE (no SDK, no pairing): finds the

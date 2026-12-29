@@ -53,7 +53,7 @@ fun HeightScreen() {
             .padding(20.dp)
     ) {
 
-        // 🔙 Top Bar
+        // Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -81,7 +81,7 @@ fun HeightScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 📊 Progress Card
+        // Progress Card
         ProgressCard(
             progress = 0f,
             title = stringResource(R.string.auth_onb_progress_moving_ahead_title),
@@ -124,7 +124,7 @@ fun HeightScreen() {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        /// CLICKABLE FIELD
+        // CLICKABLE FIELD
 
         OutlinedTextField(
             value = "$selectedFeet.$selectedInch ft",
@@ -165,7 +165,7 @@ fun HeightScreen() {
         }
     }
 
-    /// BOTTOM SHEET
+    // BOTTOM SHEET
 
     if (showBottomSheet) {
 
@@ -229,7 +229,7 @@ fun HeightPickerBottomSheet(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            /// FEET
+            // FEET
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -274,7 +274,7 @@ fun HeightPickerBottomSheet(
                 }
             }
 
-            /// INCH
+            // INCH
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -319,7 +319,7 @@ fun HeightPickerBottomSheet(
                 }
             }
 
-            /// UNIT
+            // UNIT
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally

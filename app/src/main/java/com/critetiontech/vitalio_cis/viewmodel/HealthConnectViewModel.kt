@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 
 enum class SyncState { IDLE, SYNCING, SUCCESS, ERROR, NOT_INSTALLED, UPDATE_REQUIRED, PERMISSIONS_DENIED }
 
-// ─── ViewModel ────────────────────────────────────────────────────────────────
+// ViewModel
 
 class HealthConnectViewModel : ViewModel() {
 

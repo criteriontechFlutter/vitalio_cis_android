@@ -180,7 +180,7 @@ private fun VitalioMark(modifier: Modifier = Modifier) {
     )
 }
 
-// ── Ringing ──────────────────────────────────────────────────────────────────
+// Ringing
 
 @Composable
 private fun RingingContent(call: IncomingCall, onAccept: () -> Unit, onDecline: () -> Unit) {
@@ -307,7 +307,7 @@ private fun CallButton(
     }
 }
 
-// ── Connecting / ended ───────────────────────────────────────────────────────
+// Connecting / ended
 
 @Composable
 private fun WaitingContent(call: IncomingCall, label: String) {
@@ -366,7 +366,7 @@ private fun EndedContent(call: IncomingCall, ended: CallPhase.Ended?, seconds: L
     }
 }
 
-// ── In call ──────────────────────────────────────────────────────────────────
+// In call
 
 /**
  * The small picture-in-picture window: just the doctor (or, until they show up, yourself),
@@ -701,7 +701,7 @@ private fun formatDuration(seconds: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
 }
 
-// ── Connection & quality ─────────────────────────────────────────────────────
+// Connection & quality
 
 private val Warn = Color(0xFFFFB74D)
 private const val WEAK_MINE = "Your connection is weak"
@@ -801,7 +801,7 @@ private fun QualitySheet(current: CallQuality, onPick: (CallQuality) -> Unit, on
     }
 }
 
-// ── Audio output ─────────────────────────────────────────────────────────────
+// Audio output
 
 private fun audioIcon(device: AudioDevice?): ImageVector = when (device) {
     is AudioDevice.BluetoothHeadset -> Icons.Rounded.BluetoothAudio
