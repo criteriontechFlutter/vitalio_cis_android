@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  MultiTurnConversationManager
 //  Enables guided Q&A dialog when user gives incomplete vitals.
 //  Example:
@@ -14,7 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 //    User: "130"
 //    AI prompt: "Diastolic?"
 //    User: "85" → BP 130/85 recorded
-// ═══════════════════════════════════════════════════════════════════════════════
 
 private const val TAG = "MultiTurn"
 
@@ -47,7 +45,7 @@ object MultiTurnConversationManager {
     val isActive: Boolean get() = _state.value.isActive
     val currentPrompt: String get() = _state.value.promptMessage
 
-    // ── Intent detection ──────────────────────────────────────────────────────
+    // Intent detection
 
     /**
      * Detects if the text is an intent without values (e.g. "record BP")
@@ -144,7 +142,7 @@ object MultiTurnConversationManager {
         Log.d(TAG, "Multi-turn reset")
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────────
+    // Private helpers
 
     private fun startSlot(slot: ConversationSlot, prompt: String): String {
         _state.value = ConversationState(slot = slot, promptMessage = prompt)

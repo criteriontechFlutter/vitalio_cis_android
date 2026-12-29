@@ -41,6 +41,14 @@ interface ApiService {
         @HeaderMap headers: Map<String, String> = emptyMap(),
         @QueryMap(encoded = true) params: Map<String, @JvmSuppressWildcards Any>
     ): Response<ResponseBody>
+
+    /** Same values as query params and as a JSON body, for an API whose servers bind it differently. */
+    @POST
+    suspend fun queryAndBodyPost(
+        @Url url: String,
+        @QueryMap(encoded = false) params: Map<String, @JvmSuppressWildcards Any>,
+        @Body body: Map<String, @JvmSuppressWildcards Any>
+    ): Response<ResponseBody>
     // Add similar annotations for PUT, DELETE, etc.
 
     @POST
@@ -67,6 +75,20 @@ interface ApiService {
         @Part parts: List<MultipartBody.Part>
     ): Response<ResponseBody>
 
+
+    @PUT
+    suspend fun dynamicRawPut(
+        @Url url: String,
+        @HeaderMap headers: Map<String, String> = emptyMap(),
+        @Body body: Map<String, @JvmSuppressWildcards Any>
+    ): Response<ResponseBody>
+
+    @PUT
+    suspend fun dynamicPut(
+        @Url url: String,
+        @HeaderMap headers: Map<String, String> = emptyMap(),
+        @QueryMap(encoded = true) params: Map<String, @JvmSuppressWildcards Any>
+    ): Response<ResponseBody>
 
     @Multipart
     @PUT

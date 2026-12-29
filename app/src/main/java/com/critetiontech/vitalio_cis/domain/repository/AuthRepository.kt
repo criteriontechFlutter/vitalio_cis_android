@@ -1,9 +1,11 @@
 package com.critetiontech.ctvitalio.domain.repository
 
 import com.critetiontech.ctvitalio.domain.model.DomainResult
+import com.critetiontech.ctvitalio.domain.model.LoginPatient
 import com.critetiontech.ctvitalio.utils.Patient
 
 interface AuthRepository {
-    suspend fun sendOtp(mobile: String): DomainResult<Boolean>
+    /** Sends the OTP and returns the registered patients for [mobile]; an empty list means not registered. */
+    suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>>
     suspend fun verifyOtp(uhid: String, otp: String, deviceToken: String): DomainResult<Patient>
 }

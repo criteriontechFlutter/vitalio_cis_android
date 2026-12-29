@@ -21,3 +21,14 @@ local.properties
 *.keystore
 /app/release/
 /wear/build/
+
+# Firebase functions
+firebase/functions/node_modules/
+
+# Local tool settings and logs
+.claude/
+.kotlin/
+/.idea/planningMode.xml
+
+# Local reference files, not part of the app
+/Other files/

@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// ─── Window Size Provider ─────────────────────────────────────────────────────
+// Window Size Provider
 
 /**
  * Reads the current screen width from [LocalConfiguration] and provides
@@ -44,7 +44,7 @@ fun AdaptiveLayoutProvider(
     }
 }
 
-// ─── Content Container ────────────────────────────────────────────────────────
+// Content Container
 
 /**
  * Constrains content to a responsive max width and centers it horizontally.
@@ -74,7 +74,7 @@ fun AdaptiveContentContainer(
     }
 }
 
-// ─── Adaptive Padding ─────────────────────────────────────────────────────────
+// Adaptive Padding
 
 /**
  * Applies horizontal padding that scales with screen size:
@@ -86,7 +86,7 @@ fun Modifier.adaptivePadding(): Modifier {
     return this.padding(horizontal = dimens.screenPadding)
 }
 
-// ─── Two-Pane Layout ──────────────────────────────────────────────────────────
+// Two-Pane Layout
 
 /**
  * On phones, stacks [firstPane] above [secondPane] vertically.
@@ -124,7 +124,7 @@ fun AdaptiveTwoPane(
     }
 }
 
-// ─── Convenience Helpers ──────────────────────────────────────────────────────
+// Convenience Helpers
 
 /** Returns `true` when the screen is tablet-sized (≥ 600dp width). */
 @Composable

@@ -3,12 +3,10 @@ package com.critetiontech.ctvitalio.voice
 import android.util.Log
 import java.util.UUID
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  VoiceSessionAnalytics
 //  Tracks per-session metrics for enterprise dashboards and debugging.
 //  Logs: duration, words spoken, items extracted/saved/failed, latencies.
 //  Thread-safe singleton — call from VoiceNavigationManager.
-// ═══════════════════════════════════════════════════════════════════════════════
 
 private const val TAG = "VoiceAnalytics"
 
@@ -43,7 +41,7 @@ object VoiceSessionAnalytics {
 
     private val history = ArrayDeque<VoiceSessionLog>(50)
 
-    // ── Session lifecycle ─────────────────────────────────────────────────────
+    // Session lifecycle
 
     fun startSession(patientId: String, nurseMode: Boolean = false) {
         current = VoiceSessionLog(patientId = patientId, nurseMode = nurseMode)
@@ -61,7 +59,7 @@ object VoiceSessionAnalytics {
         current = null
     }
 
-    // ── Event tracking ────────────────────────────────────────────────────────
+    // Event tracking
 
     fun onTranscriptReceived(text: String) {
         current?.wordsSpoken = (current?.wordsSpoken ?: 0) + text.trim().split("\\s+".toRegex()).size
@@ -105,14 +103,14 @@ object VoiceSessionAnalytics {
         }
     }
 
-    // ── Accessors ─────────────────────────────────────────────────────────────
+    // Accessors
 
     fun currentSession(): VoiceSessionLog? = current
 
     /** Returns last N completed sessions */
     fun recentSessions(n: Int = 10): List<VoiceSessionLog> = history.take(n)
 
-    // ── Summary log ──────────────────────────────────────────────────────────
+    // Summary log
 
     private fun logSummary(log: VoiceSessionLog) {
         Log.i(TAG, buildString {

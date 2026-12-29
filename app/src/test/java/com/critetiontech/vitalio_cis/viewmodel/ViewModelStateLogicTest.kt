@@ -18,9 +18,7 @@ import org.junit.Test
  */
 class ViewModelStateLogicTest {
 
-    // ─────────────────────────────────────────────────────────────────
     // Allergy State Logic Tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `AllergyViewModel state - medicine allergies update on success`() = runTest {
@@ -92,9 +90,7 @@ class ViewModelStateLogicTest {
         assertFalse(_addSuccess.value)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // Symptom Tracker State Logic Tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `SymptomTrackerViewModel - addSymptom adds to selected list`() {
@@ -172,9 +168,7 @@ class ViewModelStateLogicTest {
         assertEquals("Dizziness", _symptomTrackerList.first()[0].details)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // Vital Detail State Logic Tests
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `VitalDetailViewModel - vital list updates on success`() = runTest {
@@ -212,9 +206,7 @@ class ViewModelStateLogicTest {
         assertTrue(_analyticsData.first().isEmpty())
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // Loading State Logic
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `loading starts false and resets to false after operation`() = runTest {

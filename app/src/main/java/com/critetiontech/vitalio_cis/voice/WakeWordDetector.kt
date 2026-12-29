@@ -7,7 +7,6 @@ import android.media.MediaRecorder
 import android.util.Log
 import kotlinx.coroutines.*
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  WakeWordDetector
 //  Listens passively for the phrase "Hey Vitalio" using energy + keyword
 //  heuristics (no external SDK required for Phase 1).
@@ -21,7 +20,6 @@ import kotlinx.coroutines.*
 //  Usage:
 //    WakeWordDetector.start(context) { onWakeWordDetected() }
 //    WakeWordDetector.stop()
-// ═══════════════════════════════════════════════════════════════════════════════
 
 private const val TAG = "WakeWordDetector"
 

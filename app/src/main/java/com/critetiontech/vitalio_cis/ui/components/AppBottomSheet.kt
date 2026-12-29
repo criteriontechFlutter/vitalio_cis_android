@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.critetiontech.ctvitalio.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -54,6 +56,8 @@ fun AppBottomSheet(
     icon: ImageVector? = null,
     iconTint: Color? = null,
     showClose: Boolean = title != null,
+    /** Sheet background; defaults to the theme container colour. */
+    containerColor: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalMyColorScheme.current
@@ -64,7 +68,7 @@ fun AppBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
-        containerColor = colors.dashboardContainerColor,
+        containerColor = containerColor ?: colors.dashboardContainerColor,
         contentColor = colors.textDarkColor,
         tonalElevation = 0.dp,
         scrimColor = Color.Black.copy(alpha = 0.45f),
@@ -122,7 +126,7 @@ fun AppBottomSheet(
                                     scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
                                 },
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Close", tint = colors.textGreyColor, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.auth_common_close), tint = colors.textGreyColor, modifier = Modifier.size(16.dp))
                         }
                     }
                 }

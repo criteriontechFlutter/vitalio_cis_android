@@ -33,7 +33,7 @@ class AddMedicineReminderViewModel : ViewModel() {
     private val insertMedicineUseCase = AppDependencies.insertMedicine()
     private val prefs = AppDependencies.prefs
 
-    // ── Search ────────────────────────────────────────────────────────────────
+    // Search
     var medicineName by mutableStateOf("")
     var searchResults by mutableStateOf<List<SearchMedicineItem>>(emptyList())
     var selectedMedicine by mutableStateOf<SearchMedicineItem?>(null)
@@ -81,7 +81,7 @@ class AddMedicineReminderViewModel : ViewModel() {
         }
     }
 
-    // ── Frequency ─────────────────────────────────────────────────────────────
+    // Frequency
     var frequency by mutableStateOf("")
     var frequencyValue by mutableStateOf(2)
     var selectedDays by mutableStateOf<Set<String>>(emptySet())
@@ -115,10 +115,10 @@ class AddMedicineReminderViewModel : ViewModel() {
         return "$n$suffix"
     }
 
-    // ── Instructions ──────────────────────────────────────────────────────────
+    // Instructions
     var instructions by mutableStateOf("")
 
-    // ── Dates ─────────────────────────────────────────────────────────────────
+    // Dates
     var startDate by mutableStateOf(Date())
     var endDate by mutableStateOf(Date())
 
@@ -127,7 +127,7 @@ class AddMedicineReminderViewModel : ViewModel() {
     val startDateFormatted: String get() = dateFormatter.format(startDate)
     val endDateFormatted: String get() = dateFormatter.format(endDate)
 
-    // ── Time Slots ────────────────────────────────────────────────────────────
+    // Time Slots
     var timeSlots by mutableStateOf(listOf(TimeSlot()))
     var showTimePicker by mutableStateOf(false)
     var activeSlotIndex by mutableStateOf(0)
@@ -143,7 +143,7 @@ class AddMedicineReminderViewModel : ViewModel() {
         }
     }
 
-    // ── Insert ────────────────────────────────────────────────────────────────
+    // Insert
     private val _isInserting = MutableStateFlow(false)
     val isInserting: StateFlow<Boolean> = _isInserting
 
@@ -158,7 +158,7 @@ class AddMedicineReminderViewModel : ViewModel() {
 
     fun insertMedicineReminder() {
         viewModelScope.launch {
-            val medicine = selectedMedicine ?: run { _errorMessage.value = "No medicine selected"; return@launch }
+            val medicine = selectedMedicine ?: run { _errorMessage.value = MyApplication.appContext.getString(com.critetiontech.ctvitalio.R.string.med_error_no_medicine_selected); return@launch }
             _isInserting.value = true
             _errorMessage.value = null
 
@@ -201,13 +201,48 @@ class AddMedicineReminderViewModel : ViewModel() {
                     }
                 }
                 is DomainResult.Error -> {
-                    _errorMessage.value = r.exception.message ?: "Unknown error"
+                    _errorMessage.value = r.exception.message ?: MyApplication.appContext.getString(com.critetiontech.ctvitalio.R.string.med_error_unknown)
                     Haptics.error()
                     Log.e("AddMedicineVM", r.exception.message.orEmpty())
                 }
             }
             _isInserting.value = false
         }
+    }
+
+    // Pre-fill
+    private var prefilled = false
+
+    /**
+     * Fills the form from a prescription line, once per screen: [name] goes into the search (the
+     * patient still picks the match, since saving needs its medicine id), [dosesPerDay] > 0 sets
+     * "Every day" with that many time slots, and [note] becomes the instructions.
+     */
+    fun prefill(name: String, dosesPerDay: Int, note: String) {
+        if (prefilled) return
+        prefilled = true
+        onMedicineNameChange(name.trim())
+        if (note.isNotBlank()) instructions = note
+        if (dosesPerDay > 0) {
+            frequency = "Every day"
+            timeSlots = defaultSlotHours(dosesPerDay).mapIndexed { i, hour ->
+                val time = java.util.Calendar.getInstance().apply {
+                    set(java.util.Calendar.HOUR_OF_DAY, hour)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                }.time
+                TimeSlot(id = System.currentTimeMillis() + i, time = time, isSelected = true)
+            }
+        }
+    }
+
+    /** Usual times for 1–4 doses a day; more doses are spread from 6 AM to 10 PM. */
+    private fun defaultSlotHours(doses: Int): List<Int> = when (doses) {
+        1 -> listOf(9)
+        2 -> listOf(9, 21)
+        3 -> listOf(8, 14, 20)
+        4 -> listOf(8, 12, 16, 20)
+        else -> List(doses) { 6 + it * 16 / (doses - 1) }
     }
 
     fun resetFields() {

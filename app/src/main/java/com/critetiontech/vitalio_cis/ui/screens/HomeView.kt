@@ -1,6 +1,8 @@
 package com.example.vitalio_cis.ui.screens
 
 import com.critetiontech.ctvitalio.ui.screens.displayUnit
+import com.critetiontech.ctvitalio.ui.screens.ChatView
+import com.critetiontech.ctvitalio.ui.screens.localizedVitalName
 import com.critetiontech.ctvitalio.ui.feedback.HapticButton
 import com.critetiontech.ctvitalio.ui.feedback.HapticCheckbox
 import com.critetiontech.ctvitalio.ui.feedback.HapticIconButton
@@ -37,6 +39,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.*
+import com.critetiontech.ctvitalio.config.AppFeature
+import com.critetiontech.ctvitalio.config.rememberFeatureFlags
 import androidx.compose.ui.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,10 +64,14 @@ import com.critetiontech.ctvitalio.viewmodel.HomeViewModel
 import com.critetiontech.ctvitalio.voice.VoiceNavigationManager
 import com.critetiontech.ctvitalio.voice.VoiceListeningOverlay
 import com.critetiontech.ctvitalio.voice.FloatingVoiceFab
+import com.critetiontech.ctvitalio.ui.feedback.rememberOnScreen
+import com.critetiontech.ctvitalio.ui.feedback.trackOnScreen
 import kotlinx.coroutines.delay
 import java.util.Locale
 import com.critetiontech.ctvitalio.R
 import com.critetiontech.ctvitalio.Routes
+import com.critetiontech.ctvitalio.ui.theme.isAppDark
+import com.critetiontech.ctvitalio.utils.MyApplication
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
@@ -103,27 +111,37 @@ private fun AnimatedSection(delayMillis: Int = 0, content: @Composable () -> Uni
     AnimatedEnter(delayMillis = delayMillis, content = content)
 
 
-// ─────────────────────────────────────────────────────────────────────────────
 //  DashboardScreen
 //  Root composable that owns the Scaffold, bottom nav, and voice-assistant state.
 //  Placing the FAB and VoiceAssistantSheet here (rather than inside HomeView)
 //  makes the mic button persistent across all three bottom-nav tabs.
-// ─────────────────────────────────────────────────────────────────────────────
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun DashboardScreen(
     homeViewModel: HomeViewModel = viewModel(),
     voiceViewModel: VoiceCommandViewModel = viewModel()
 ) {
     var selectedIndex by remember { mutableIntStateOf(0) }
+    // Chat goes to the nurse in the dashboard's activeMember
+    val careNurseId by homeViewModel.careNurseId.collectAsState()
+    val dashboardLoaded by homeViewModel.dashboardLoaded.collectAsState()
+    val dashboardFailed by homeViewModel.dashboardFailed.collectAsState()
     val colors = LocalMyColorScheme.current
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val navController = LocalNavController.current
+
+    // Tabs and the mic follow the Remote Config switches; a tab switched off while open falls back to Home
+    val flags = rememberFeatureFlags()
+    val voiceOn = flags[AppFeature.VOICE_ASSISTANT] != false
+    LaunchedEffect(flags, selectedIndex) {
+        if (!isTabEnabled(flags, selectedIndex)) selectedIndex = 0
+    }
 
     // First visit after sign-in: explain notifications, then ask once
     com.critetiontech.ctvitalio.notification.RequestNotificationPermission()
 
-    // ── VoiceNavigationManager state ──────────────────────────────────────────
+    // VoiceNavigationManager state
     val isListening          by VoiceNavigationManager.isListening.collectAsState()
     val transcript           by VoiceNavigationManager.transcript.collectAsState()
     val showListeningOverlay by VoiceNavigationManager.showListeningOverlay.collectAsState()
@@ -140,7 +158,7 @@ fun DashboardScreen(
 
     // Voice assistant: explain the mic, then start listening once it's allowed
     val micPermission = com.critetiontech.ctvitalio.ui.components.rememberPermissionRequest(
-        com.critetiontech.ctvitalio.permissions.AppPermission.Microphone, "to hear your voice commands"
+        com.critetiontech.ctvitalio.permissions.AppPermission.Microphone, stringResource(R.string.home_mic_permission_reason)
     ) {
         VoiceNavigationManager.startListening { route -> navController.navigate(route) }
     }
@@ -155,17 +173,19 @@ fun DashboardScreen(
 
     // Double-tap back to exit
     var backPressedOnce by remember { mutableStateOf(false) }
-    BackHandler {
+    // While the plan has expired the lock screen handles back (leaves the app at once).
+    val gate by com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.state.collectAsState()
+    BackHandler(enabled = gate !is com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.State.Locked) {
         if (backPressedOnce) {
             (context as? Activity)?.finish()
         } else {
             backPressedOnce = true
-            Toast.makeText(context, "Press back again to exit", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, resources.getString(R.string.home_press_back_again), Toast.LENGTH_SHORT).show()
         }
     }
     LaunchedEffect(backPressedOnce) {
         if (backPressedOnce) {
-            delay(2000)
+            delay(2000.milliseconds)
             backPressedOnce = false
         }
     }
@@ -193,7 +213,8 @@ fun DashboardScreen(
         isRefreshing = true
         refreshScope.launch {
             val startedAt = System.currentTimeMillis()
-            homeViewModel.fetchDashboard()
+            homeViewModel.fetchDashboard(force = true)
+            homeViewModel.fetchDietOverview()
             // fetchDashboard flips loading on asynchronously; wait for it to settle.
             delay(300)
             kotlinx.coroutines.withTimeoutOrNull(20_000) { homeViewModel.loading.first { !it } }
@@ -237,15 +258,15 @@ fun DashboardScreen(
             containerColor = colors.dashboardBackgroundColor,
             modifier = Modifier.background(colors.dashboardBackgroundColor),
             bottomBar = {
-                // Only show bottom nav on phones
-                if (!useNavRail) {
+                // Only show bottom nav on phones, and not over the keyboard (chat input)
+                if (!useNavRail && !androidx.compose.foundation.layout.WindowInsets.isImeVisible) {
                     BottomNavigationBar(selectedIndex) { selectedIndex = it }
                 }
             }
         ) { padding ->
 
             if (useNavRail) {
-                // ── Tablet: Navigation Rail on the left ──
+                // Tablet: Navigation Rail on the left
                 Row(modifier = Modifier.padding(padding).fillMaxSize()) {
                     NavigationRail(
                         modifier = Modifier.fillMaxHeight(),
@@ -253,11 +274,11 @@ fun DashboardScreen(
                     ) {
                         Spacer(Modifier.height(12.dp))
                         val items = listOf(
-                            Triple(R.drawable.home, "Home", 0),
-                            Triple(R.drawable.activity, "Activity", 1),
-                            Triple(R.drawable.ring, "Ring", 2)
-                            // Chat is hidden until its screen is built.
-                        )
+                            Triple(R.drawable.home, stringResource(R.string.home), 0),
+                            Triple(R.drawable.activity, stringResource(R.string.activity), 1),
+                            Triple(R.drawable.ring, stringResource(R.string.ring), 2),
+                            Triple(R.drawable.chat, stringResource(R.string.chat), CHAT_TAB)
+                        ).filter { isTabEnabled(flags, it.third) }
                         items.forEach { (iconRes, label, index) ->
                             NavigationRailItem(
                                 selected = selectedIndex == index,
@@ -291,6 +312,7 @@ fun DashboardScreen(
                                 0 -> HomeView()
                                 1 -> AddActivityScreen()
                                 2 -> SmartRingScreen()
+                                CHAT_TAB -> ChatView(careNurseId, dashboardLoaded, dashboardFailed, onRetryDashboard = { homeViewModel.fetchDashboard(force = true) })
                             }
                         }
                         Box(
@@ -298,7 +320,7 @@ fun DashboardScreen(
                                 .align(Alignment.BottomEnd)
                                 .padding(bottom = 20.dp, end = 20.dp)
                         ) {
-                            FloatingVoiceFab(
+                            if (voiceOn && selectedIndex != CHAT_TAB) FloatingVoiceFab(
                                 isListening  = isListening,
                                 showOverlay  = showListeningOverlay,
                                 onClick = {
@@ -309,7 +331,7 @@ fun DashboardScreen(
                     }
                 }
             } else {
-                // ── Phone: existing layout ──
+                // Phone: existing layout
             Box(modifier = Modifier.padding(padding)) {
 
                 Column(Modifier.graphicsLayer { translationY = stretchPx() }) {
@@ -328,6 +350,7 @@ fun DashboardScreen(
                         0 -> HomeView()
                         1 -> AddActivityScreen()
                         2 -> SmartRingScreen()
+                        CHAT_TAB -> ChatView(careNurseId, dashboardLoaded, dashboardFailed, onRetryDashboard = { homeViewModel.fetchDashboard(force = true) })
                     }
                 }
 
@@ -337,7 +360,7 @@ fun DashboardScreen(
                         .align(Alignment.BottomEnd)
                         .padding(bottom = 20.dp, end = 20.dp)
                 ) {
-                    FloatingVoiceFab(
+                    if (voiceOn && selectedIndex != CHAT_TAB) FloatingVoiceFab(
                         isListening  = isListening,
                         showOverlay  = showListeningOverlay,
                         onClick = {
@@ -386,21 +409,21 @@ fun DashboardScreen(
 
 private val DashboardCardGrey = Color(0xFFF3F5F8)
 
-// ─────────────────────────────────────────────────────────────────────────────
 //  HomeView  (tab 0 content)
 //  Pure content composable – no FAB, no dialogs.
 //  The voice FAB lives in DashboardScreen so it stays visible on every tab.
-// ─────────────────────────────────────────────────────────────────────────────
 @Composable
 fun HomeView(viewModel: HomeViewModel = viewModel()) {
     val colors = LocalMyColorScheme.current
     val vitals by viewModel.vitalList.collectAsState()
     val appointments by viewModel.appointments.collectAsState()
+    val visitInfo by viewModel.visitInfo.collectAsState()
     val dailyMedicines by viewModel.dailyMedicines.collectAsState()
     val markingMedicines by viewModel.markingMedicines.collectAsState()
     val loading by viewModel.loading.collectAsState()
 
     val homeDimens = rememberResponsiveDimens()
+    val homeFlags = rememberFeatureFlags()
 
     // Pull-to-refresh is handled by DashboardScreen so the header can stretch with the pull.
     Box(modifier = Modifier.fillMaxSize().background(colors.dashboardBackgroundColor)) {
@@ -410,13 +433,14 @@ fun HomeView(viewModel: HomeViewModel = viewModel()) {
                 .verticalScroll(rememberScrollState())
                 .padding(homeDimens.screenPadding)
         ) {
+            com.critetiontech.ctvitalio.ui.components.SyncStatusBanner()
             ContentStateCrossfade(
                 // No separate empty state here: each section shows its own.
                 state = if (loading && vitals.isEmpty() && dailyMedicines.isEmpty()) ContentState.Loading else ContentState.Content,
                 loading = { VitalsCardShimmer() },
             ) {
                 Column {
-                    AnimatedSection(delayMillis = 50) {
+                    if (homeFlags[AppFeature.MEDICINE] != false) AnimatedSection(delayMillis = 50) {
                         UpcomingMedicationsSection(
                             dailyMedicines = dailyMedicines,
                             markingMedicines = markingMedicines,
@@ -426,17 +450,24 @@ fun HomeView(viewModel: HomeViewModel = viewModel()) {
                         )
                     }
                     Spacer(Modifier.height(16.dp))
-                    AnimatedSection(delayMillis = 100) { VitalsCard(vitals = vitals, onUpdateClick = { viewModel.fetchDashboardNoCache() }) }
+                    if (homeFlags[AppFeature.VITALS] != false) AnimatedSection(delayMillis = 100) { VitalsCard(vitals = vitals, onUpdateClick = { viewModel.fetchDashboardNoCache() }) }
                 }
             }
 
             Spacer(Modifier.height(20.dp))
 
+        // Next visit date and diagnosis; renders nothing when the dashboard has neither.
+        AnimatedSection(delayMillis = 125) { com.critetiontech.ctvitalio.ui.screens.NextVisitCard(visitInfo) }
+
         // Renders nothing (not even spacing) when there are no appointments.
-        AnimatedSection(delayMillis = 150) { HomeScreen(appointments = appointments, loading = loading) }
+        if (homeFlags[AppFeature.APPOINTMENTS] != false) AnimatedSection(delayMillis = 150) { HomeScreen(appointments = appointments, loading = loading) }
+
+        if (homeFlags[AppFeature.DIET] != false) AnimatedSection(delayMillis = 175) { com.critetiontech.ctvitalio.ui.screens.DailyDietOverview(viewModel) }
+
+        Spacer(Modifier.height(20.dp))
 
         AnimatedSection(delayMillis = 200) {
-            Text(text = "Primary Actions", style = AppTextStyles.style18BCB())
+            Text(text = stringResource(R.string.home_primary_actions), style = AppTextStyles.style18BCB())
         }
 
         Spacer(Modifier.height(12.dp))
@@ -455,9 +486,7 @@ fun HomeView(viewModel: HomeViewModel = viewModel()) {
 
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  Voice Assistant UI  –  Modern AI-style components
-// ═══════════════════════════════════════════════════════════════════════════════
 
 /**
  * Compact waveform rendered inside the orb while the mic is active.
@@ -629,6 +658,7 @@ fun VoiceAssistantSheet(
 ) {
     val navController = LocalNavController.current
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val colors = LocalMyColorScheme.current
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -639,7 +669,7 @@ fun VoiceAssistantSheet(
     val matchedLabel by voiceViewModel.matchedLabel.collectAsState()
     val matchedRoute by voiceViewModel.matchedRoute.collectAsState()
 
-    // ── SpeechRecognizer setup ─────────────────────────────────────────────────
+    // SpeechRecognizer setup
     // remember keeps the same instance across recompositions
     val speechRecognizer = remember { SpeechRecognizer.createSpeechRecognizer(context) }
     val recognizerIntent = remember {
@@ -682,7 +712,7 @@ fun VoiceAssistantSheet(
         }
     }
 
-    // ── TTS setup ─────────────────────────────────────────────────────────────────
+    // TTS setup
     // Provides audio confirmation so the user gets feedback without watching the screen.
     // Stored as MutableState so the async init callback (fires on main thread) can update it.
     val ttsEngine = remember { mutableStateOf<TextToSpeech?>(null) }
@@ -712,7 +742,7 @@ fun VoiceAssistantSheet(
             ListeningState.MATCHED -> {
                 // Speak the destination name before navigating so the user hears confirmation
                 ttsEngine.value?.speak(
-                    "Opening $matchedLabel",
+                    resources.getString(R.string.home_voice_opening, matchedLabel.orEmpty()),
                     TextToSpeech.QUEUE_FLUSH,
                     null,
                     "voice_nav_confirm"
@@ -725,7 +755,7 @@ fun VoiceAssistantSheet(
 
             ListeningState.NO_MATCH -> {
                 ttsEngine.value?.speak(
-                    "Sorry, I didn't catch that. Try saying vitals, medicine, or diet.",
+                    resources.getString(R.string.home_voice_no_match_tts),
                     TextToSpeech.QUEUE_FLUSH,
                     null,
                     "voice_no_match"
@@ -737,7 +767,7 @@ fun VoiceAssistantSheet(
 
             ListeningState.ERROR -> {
                 ttsEngine.value?.speak(
-                    "Microphone error. Retrying.",
+                    resources.getString(R.string.home_voice_mic_error_tts),
                     TextToSpeech.QUEUE_FLUSH,
                     null,
                     "voice_mic_error"
@@ -751,7 +781,7 @@ fun VoiceAssistantSheet(
         }
     }
 
-    // ── Sheet UI ─────────────────────────────────────────────────────────────────
+    // Sheet UI
     // Dark background regardless of app theme – standard for AI voice interfaces
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -776,9 +806,9 @@ fun VoiceAssistantSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            // ── Brand label ───────────────────────────────────────────────────
+            // Brand label
             Text(
-                text = "VITALIO VOICE",
+                text = stringResource(R.string.home_voice_brand_label),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF4B6EFF),
@@ -787,20 +817,20 @@ fun VoiceAssistantSheet(
 
             Spacer(Modifier.height(20.dp))
 
-            // ── Animated orb – the main visual focal point ────────────────────
+            // Animated orb – the main visual focal point
             VoiceOrb(state = listeningState)
 
             Spacer(Modifier.height(20.dp))
 
-            // ── Primary state text ────────────────────────────────────────────
+            // Primary state text
             Text(
                 text = when (listeningState) {
-                    ListeningState.IDLE       -> "Tap to speak"
-                    ListeningState.LISTENING  -> "Listening..."
-                    ListeningState.PROCESSING -> "Understanding..."
-                    ListeningState.MATCHED    -> "Opening $matchedLabel"
-                    ListeningState.NO_MATCH   -> "Didn't catch that"
-                    ListeningState.ERROR      -> "Mic unavailable"
+                    ListeningState.IDLE       -> stringResource(R.string.home_voice_tap_to_speak)
+                    ListeningState.LISTENING  -> stringResource(R.string.home_voice_listening)
+                    ListeningState.PROCESSING -> stringResource(R.string.home_voice_understanding)
+                    ListeningState.MATCHED    -> stringResource(R.string.home_voice_opening, matchedLabel.orEmpty())
+                    ListeningState.NO_MATCH   -> stringResource(R.string.home_voice_didnt_catch)
+                    ListeningState.ERROR      -> stringResource(R.string.home_voice_mic_unavailable)
                 },
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -813,7 +843,7 @@ fun VoiceAssistantSheet(
                 textAlign = TextAlign.Center
             )
 
-            // ── Live partial transcript ───────────────────────────────────────
+            // Live partial transcript
             if (spokenText.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -836,7 +866,7 @@ fun VoiceAssistantSheet(
 
             Spacer(Modifier.height(16.dp))
 
-            // ── Hint section header ───────────────────────────────────────────
+            // Hint section header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -849,7 +879,7 @@ fun VoiceAssistantSheet(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Try saying",
+                    text = stringResource(R.string.home_voice_try_saying),
                     fontSize = 12.sp,
                     color = Color(0xFF6B7280),
                     fontWeight = FontWeight.Medium
@@ -858,7 +888,7 @@ fun VoiceAssistantSheet(
 
             Spacer(Modifier.height(10.dp))
 
-            // ── Hint chips in rows of 4 ───────────────────────────────────────
+            // Hint chips in rows of 4
             voiceViewModel.hintCommands.chunked(4).forEach { rowItems ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -877,7 +907,7 @@ fun VoiceAssistantSheet(
 
             Spacer(Modifier.height(16.dp))
 
-            // ── Cancel button ─────────────────────────────────────────────────
+            // Cancel button
             HapticOutlinedButton(
                 onClick = onDismiss,
                 border = BorderStroke(1.dp, Color(0xFF2D3748)),
@@ -889,27 +919,28 @@ fun VoiceAssistantSheet(
                     contentColor = Color(0xFF6B7280)
                 )
             ) {
-                Text("Cancel", fontSize = 14.sp)
+                Text(stringResource(R.string.home_cancel), fontSize = 14.sp)
             }
         }
     }
 }
 
-// ------------------- Bottom Navigation -------------------
+// Bottom Navigation
 @Composable
 fun BottomNavigationBar(selectedIndex: Int, onItemSelected: (Int) -> Unit) {
 
     val colors = LocalMyColorScheme.current
     val haptic = rememberHaptics()
+    val flags = rememberFeatureFlags()
 
     NavigationBar(containerColor = colors.dashboardBackgroundColor) {
 
         val items = listOf(
             Triple(R.drawable.home,stringResource(R.string.home), 0),
             Triple(R.drawable.activity, stringResource(R.string.activity), 1),
-            Triple(R.drawable.ring, stringResource(R.string.ring), 2)
-            // Chat is hidden until its screen is built.
-        )
+            Triple(R.drawable.ring, stringResource(R.string.ring), 2),
+            Triple(R.drawable.chat, stringResource(R.string.chat), CHAT_TAB)
+        ).filter { isTabEnabled(flags, it.third) }
 
         items.forEach { (iconRes, label, index) ->
             NavigationBarItem(
@@ -932,7 +963,7 @@ fun BottomNavigationBar(selectedIndex: Int, onItemSelected: (Int) -> Unit) {
     }
 }
 
-// ------------------- Header -------------------
+// Header
 @Composable
 fun Header() {
     val navController = LocalNavController.current
@@ -975,13 +1006,17 @@ fun Header() {
             .graphicsLayer { this.alpha = alpha; translationY = offsetY },
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // Re-read after a photo change in the drawer or Edit Profile.
+        val patientRevision by PrefsManager.patientRevision.collectAsState()
+        val photoUrl = remember(patientRevision) {
+            PrefsManager(context).getPatient()?.imageUrl?.takeIf { it.isNotBlank() }
+        }
         com.critetiontech.ctvitalio.ui.components.ProfileRing(size = 51.dp) {
             AsyncImage(
-                model = PrefsManager(context).getPatient()?.imageUrl
-                    ?.takeIf { it.isNotBlank() },
+                model = photoUrl,
                 placeholder = painterResource(R.drawable.img),
                 error = painterResource(R.drawable.img),
-                contentDescription = "Patient Profile",
+                contentDescription = stringResource(R.string.home_cd_patient_profile),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(43.dp)
@@ -1023,10 +1058,15 @@ fun Header() {
 @Composable
 private fun TimeOfDayIcon() {
     val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
-    val motion = rememberInfiniteTransition(label = "timeOfDay")
-    val spin by motion.animateFloat(0f, 360f, infiniteRepeatable(tween(12000, easing = LinearEasing)), label = "sunSpin")
-    val rock by motion.animateFloat(-10f, 10f, infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "moonRock")
-    val glow by motion.animateFloat(0.75f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "glow")
+    // Moves only while visible; once the header scrolls away the icon holds still
+    val onScreen = rememberOnScreen()
+    var spin = 0f; var rock = 0f; var glow = 1f
+    if (onScreen.visible) {
+        val motion = rememberInfiniteTransition(label = "timeOfDay")
+        spin = motion.animateFloat(0f, 360f, infiniteRepeatable(tween(12000, easing = LinearEasing)), label = "sunSpin").value
+        rock = motion.animateFloat(-10f, 10f, infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "moonRock").value
+        glow = motion.animateFloat(0.75f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "glow").value
+    }
     val (icon, tint, rotation) = when (hour) {
         in 5..17 -> Triple(Icons.Default.WbSunny, Color(0xFFF59E0B), spin)
         in 18..21 -> Triple(Icons.Default.WbTwilight, Color(0xFFF97316), 0f)
@@ -1034,11 +1074,14 @@ private fun TimeOfDayIcon() {
     }
     Icon(
         icon, contentDescription = null, tint = tint,
-        modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = rotation; this.alpha = glow; scaleX = glow; scaleY = glow }
+        modifier = Modifier
+            .trackOnScreen(onScreen)
+            .size(14.dp)
+            .graphicsLayer { rotationZ = rotation; this.alpha = glow; scaleX = glow; scaleY = glow }
     )
 }
 
-// ------------------- To Take Card -------------------
+// To Take Card
 @Composable
 fun ToTakeCard() {
 
@@ -1048,7 +1091,7 @@ fun ToTakeCard() {
 
         navController.navigate("welcome")
     }) {
-        Text("To Take",
+        Text(stringResource(R.string.home_to_take),
             style = AppTextStyles.style18BCB())
         Spacer(Modifier.height(8.dp))
 
@@ -1062,11 +1105,11 @@ fun ToTakeCard() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("1 capsule",
+                    Text(stringResource(R.string.home_one_capsule),
                         style = AppTextStyles.style12BCN())
                     Text("Pan D",
                             style = AppTextStyles.style12BCN() )
-                    Text("Take on an empty stomach",
+                    Text(stringResource(R.string.home_take_empty_stomach),
                                     style = AppTextStyles.style12GCN())
                 }
 
@@ -1090,10 +1133,10 @@ fun getTimeAgo(dateTime: String): String {
         val days = hours / 24
 
         when {
-            days > 0 -> "${days}d ago"
-            hours > 0 -> "${hours}h ago"
-            minutes > 0 -> "${minutes}m ago"
-            else -> "Just now"
+            days > 0 -> MyApplication.appContext.getString(R.string.home_time_days_short_ago, days)
+            hours > 0 -> MyApplication.appContext.getString(R.string.home_time_hours_short_ago, hours)
+            minutes > 0 -> MyApplication.appContext.getString(R.string.home_time_minutes_short_ago, minutes)
+            else -> MyApplication.appContext.getString(R.string.home_time_just_now)
         }
 
     } catch (e: Exception) {
@@ -1122,10 +1165,15 @@ fun mergeVitals(vitals: List<Vital>): List<Vital> {
 
     return otherVitals
 }
-// ------------------- Shimmer -------------------
+// Shimmer
 @Composable
 fun shimmerBrush(): Brush {
-    val shimmerColors = listOf(
+    val shimmerBase = LocalMyColorScheme.current.borderGreyLightColor
+    val shimmerColors = if (isAppDark) listOf(
+        shimmerBase.copy(alpha = 0.35f),
+        shimmerBase.copy(alpha = 0.15f),
+        shimmerBase.copy(alpha = 0.35f),
+    ) else listOf(
         Color(0xFFE0E0E0),
         Color(0xFFF5F5F5),
         Color(0xFFE0E0E0),
@@ -1159,7 +1207,7 @@ fun VitalsCardShimmer() {
         )
         Spacer(Modifier.height(8.dp))
         Card(
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F0F0)),
+            colors = CardDefaults.cardColors(containerColor = if (isAppDark) LocalMyColorScheme.current.dashboardContainerColor else Color(0xFFF0F0F0)),
             modifier = Modifier.fillMaxWidth().padding(5.dp)
         ) {
             Row(
@@ -1227,7 +1275,7 @@ fun AppointmentCardShimmer() {
     }
 }
 
-// ------------------- Vitals Card -------------------
+// Vitals Card
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun VitalsCard(vitals: List<Vital>, onUpdateClick: () -> Unit = {}) {
@@ -1252,20 +1300,27 @@ fun VitalsCard(vitals: List<Vital>, onUpdateClick: () -> Unit = {}) {
 
     val pagerState = rememberPagerState(pageCount = { mergedVitals.size })
 
+    // Slides and the heartbeat run only while the card is on screen, not after it's scrolled away
+    val onScreen = rememberOnScreen()
+
     // Auto slide, unhurried, and held while the user is swiping
-    LaunchedEffect(pagerState) {
+    LaunchedEffect(pagerState, onScreen.visible) {
+        if (!onScreen.visible) return@LaunchedEffect
         while (true) {
             delay(3500.milliseconds)
             if (pagerState.isScrollInProgress) continue
-            val nextPage = (pagerState.currentPage + 1) % mergedVitals.size
+            // pageCount, not the list captured when this started, so a refreshed list can't go stale
+            val pages = pagerState.pageCount
+            if (pages < 2) continue
+            val nextPage = (pagerState.currentPage + 1) % pages
             pagerState.animateScrollToPage(nextPage, animationSpec = tween(700, easing = FastOutSlowInEasing))
         }
     }
 
-    Column(modifier = Modifier.graphicsLayer { alpha = cardAlpha; scaleX = cardScale; scaleY = cardScale }) {
+    Column(modifier = Modifier.trackOnScreen(onScreen).graphicsLayer { alpha = cardAlpha; scaleX = cardScale; scaleY = cardScale }) {
 
         Text(
-            "Vitals",
+            stringResource(R.string.home_vitals_title),
             style = AppTextStyles.style18BCB()
         )
 
@@ -1307,15 +1362,19 @@ fun VitalsCard(vitals: List<Vital>, onUpdateClick: () -> Unit = {}) {
                             .background(com.critetiontech.ctvitalio.ui.theme.softTint(colors.primaryBlueColor, Color(0xFFEAF2FF))),
                         contentAlignment = Alignment.Center
                     ) {
-                        val beat = rememberInfiniteTransition(label = "vitalBeat")
-                        val beatScale by beat.animateFloat(
-                            1f, 1.12f, infiniteRepeatable(tween(650, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "beatScale"
-                        )
+                        // Beats only on the page in view and while the card is on screen; the pager keeps
+                        // neighbouring pages composed, and each used to run its own endless animation.
+                        val beatScale: androidx.compose.runtime.State<Float>? =
+                            if (isCurrent && onScreen.visible) {
+                                rememberInfiniteTransition(label = "vitalBeat").animateFloat(
+                                    1f, 1.12f, infiniteRepeatable(tween(650, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "beatScale"
+                                )
+                            } else null
                         Image(
                             painter = painterResource(id = R.drawable.vital_details),
                             contentDescription = null,
                             modifier = Modifier.size(24.dp).graphicsLayer {
-                                val s = if (isCurrent) beatScale else 1f
+                                val s = beatScale?.value ?: 1f
                                 scaleX = s; scaleY = s
                             }
                         )
@@ -1325,7 +1384,7 @@ fun VitalsCard(vitals: List<Vital>, onUpdateClick: () -> Unit = {}) {
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = vital.vitalName,
+                            text = if (vital.vitalName == "BP") stringResource(R.string.home_vital_bp_short) else localizedVitalName(vital.vitalName),
                             style = AppTextStyles.style14BCB().copy(color = colors.textDarkColor, fontWeight = FontWeight.Bold)
                         )
                         Spacer(Modifier.height(4.dp))
@@ -1349,7 +1408,7 @@ fun VitalsCard(vitals: List<Vital>, onUpdateClick: () -> Unit = {}) {
                             )
                             Spacer(Modifier.width(2.dp))
                             Text(
-                                text = displayUnit(vital.unit),
+                                text = displayUnit(vital.unit, vital.vitalValue),
                                 style = AppTextStyles.style12BCN().copy(color = colors.textGreyColor),
                                 modifier = Modifier.alignByBaseline()
                             )
@@ -1365,13 +1424,13 @@ fun VitalsCard(vitals: List<Vital>, onUpdateClick: () -> Unit = {}) {
                                 .padding(horizontal = 4.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = "Update",
+                                text = stringResource(R.string.home_update),
                                 style = AppTextStyles.style12BCN().copy(color = colors.textGreyColor)
                             )
                             Spacer(Modifier.width(4.dp))
                             Icon(
                                 Icons.Default.Refresh,
-                                contentDescription = "Refresh",
+                                contentDescription = stringResource(R.string.home_cd_refresh),
                                 tint = colors.textGreyColor,
                                 modifier = Modifier.size(14.dp)
                             )
@@ -1426,10 +1485,23 @@ private fun countUpText(value: String, run: Boolean): String {
     return parts.joinToString("/") { (it.toInt() * progress.value).toInt().toString() }
 }
 
-// ------------------- Primary Actions Grid -------------------
+/** The Remote Config feature behind a Primary Actions tile. */
+private fun gridFeature(type: String): AppFeature? = when (type) {
+    "vitals" -> AppFeature.VITALS
+    "fluid" -> AppFeature.FLUID
+    "symptomsTracker" -> AppFeature.SYMPTOMS
+    "medicine" -> AppFeature.MEDICINE
+    "diet" -> AppFeature.DIET
+    "interaction" -> AppFeature.INTERACTION_CHECKER
+    "findDoctor" -> AppFeature.APPOINTMENTS
+    else -> null
+}
+
+// Primary Actions Grid
 @Composable
 fun PrimaryActionsGrid(   ) {
     val navController = LocalNavController.current
+    val flags = rememberFeatureFlags()
 
     val colors = LocalMyColorScheme.current
     data class GridItem(
@@ -1482,11 +1554,11 @@ fun PrimaryActionsGrid(   ) {
         type = "findDoctor"
     ),
 
-    GridItem(
-        title = stringResource(R.string.research_based_articles),
-        icon = R.drawable.medicine_reminder,
-        type = "articles"
-    ),
+//    GridItem(
+//        title = stringResource(R.string.research_based_articles),
+//        icon = R.drawable.medicine_reminder,
+//        type = "articles"
+//    ),
 
 //    GridItem(
 //        title = "Digital Twin",
@@ -1499,7 +1571,8 @@ fun PrimaryActionsGrid(   ) {
 //        icon = R.drawable.activity,
 //        type = "healthOrbit"
 //    )a
-    )
+    ).filter { item -> gridFeature(item.type)?.let { flags[it] } != false }
+    if (items.isEmpty()) return
 
     var gridVisible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { gridVisible = true }
@@ -1552,7 +1625,7 @@ fun PrimaryActionsGrid(   ) {
                             "articles" -> navController.navigate(Routes.RESEARCHARTICLES)
 //                            "digitalTwin" -> navController.navigate(Routes.DIGITAL_TWIN)
 //                            "healthOrbit" -> navController.navigate(Routes.HEALTH_ORBIT)
-                        }   // ✅ GLOBAL NAV
+                        }  // GLOBAL NAV
                     },
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = colors.dashboardContainerColor)
@@ -1698,7 +1771,7 @@ fun PrimaryActionsGrid(   ) {
 //}
 
 
-// ------------------- Home Screen -------------------
+// Home Screen
 @Composable
 fun HomeScreen(
     appointments: List<UpcomingAppointment> = emptyList(),
@@ -1713,7 +1786,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Upcoming Appointments", style = AppTextStyles.style18BCB())
+                    Text(stringResource(R.string.home_upcoming_appointments), style = AppTextStyles.style18BCB())
                 }
                 Spacer(Modifier.height(12.dp))
                 AppointmentCardShimmer()
@@ -1725,9 +1798,9 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Upcoming Appointments", style = AppTextStyles.style18BCB())
+                    Text(stringResource(R.string.home_upcoming_appointments), style = AppTextStyles.style18BCB())
                     Text(
-                        "View All",
+                        stringResource(R.string.home_view_all),
                         style = AppTextStyles.style12GCN(),
                         color = Color(0xFF2F6FE4),
                         modifier = Modifier.clickable { navController.navigate(Routes.APPOINTMENTS) }
@@ -1752,7 +1825,7 @@ fun HomeScreen(
     }
 }
 
-// ------------------- Appointment Card -------------------
+// Appointment Card
 fun formatAppointmentDate(date: String): String = try {
     val input = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     val output = SimpleDateFormat("MMMM d, yyyy", Locale.getDefault())
@@ -1855,7 +1928,7 @@ fun AppointmentRow(icon: ImageVector, text: String) {
     }
 }
 
-// ------------------- Article Card -------------------
+// Article Card
 @Composable
 fun ArticleCard(title: String, author: String, date: String) {
     val colors = LocalMyColorScheme.current
@@ -1882,20 +1955,30 @@ fun ArticleCard(title: String, author: String, date: String) {
     }
 }
 
-// ------------------- Other Section -------------------
+// Other Section
 @Composable
 fun OtherSection() {
+    val flags = rememberFeatureFlags()
+    val showReport = flags[AppFeature.LAB_REPORTS] != false
+    val showPrescription = flags[AppFeature.PRESCRIPTIONS] != false
+    val showDigiDoctor = com.critetiontech.ctvitalio.digidoctor.navigation.rememberDigiDoctorEnabled()
+    if (!showReport && !showPrescription && !showDigiDoctor) return
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text("Quick Actions", style = AppTextStyles.style18BCB())
+        Text(stringResource(R.string.home_quick_actions), style = AppTextStyles.style18BCB())
         Spacer(Modifier.height(12.dp))
-        Row(
+        if (showReport || showPrescription) Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            UploadReportCard(Modifier.weight(1f).fillMaxHeight())
-            UploadPrescriptionCard(Modifier.weight(1f).fillMaxHeight())
+            if (showReport) UploadReportCard(Modifier.weight(1f).fillMaxHeight())
+            if (showPrescription) UploadPrescriptionCard(Modifier.weight(1f).fillMaxHeight())
+        }
+        // Digi Doctor investigations + prescriptions (ELMCH client only, see DigiDoctorConfig.CLIENT_ID)
+        if (showDigiDoctor) {
+            if (showReport || showPrescription) Spacer(Modifier.height(12.dp))
+            com.critetiontech.ctvitalio.digidoctor.ui.home.DigiDoctorHomeCards()
         }
     }
 }
@@ -1907,9 +1990,9 @@ fun ChronicleCard(modifier: Modifier) {
         shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = colors.dashboardContainerColor)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Column {
-                Text("Activities",
+                Text(stringResource(R.string.home_activities),
                         style = AppTextStyles.style12GCN())
-                Text("Chronicle",
+                Text(stringResource(R.string.home_chronicle),
                     style = AppTextStyles.style18BCB())
             }
 
@@ -1922,7 +2005,7 @@ fun ChronicleCard(modifier: Modifier) {
             )
 
             Column {
-                Text("Share today's activities with us to understand your health pattern."
+                Text(stringResource(R.string.home_chronicle_desc)
                     ,
                     style = AppTextStyles.style12GCN())
                 Spacer(Modifier.height(8.dp))
@@ -1930,7 +2013,7 @@ fun ChronicleCard(modifier: Modifier) {
                     onClick = {},
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2F6FE4))
-                ) { Text("Add Now",
+                ) { Text(stringResource(R.string.home_add_now),
                         style = AppTextStyles.style12GCN())  }
             }
         }
@@ -1941,8 +2024,8 @@ fun ChronicleCard(modifier: Modifier) {
 fun UploadReportCard(modifier: Modifier = Modifier) {
     val navController = LocalNavController.current
     QuickActionCard(
-        title = "Upload Report",
-        subtitle = "Add your lab reports & documents",
+        title = stringResource(R.string.home_upload_report),
+        subtitle = stringResource(R.string.home_upload_report_desc),
         accent = Color(0xFF2F6FE4),
         modifier = modifier,
         onClick = { navController.navigate(Routes.LABREPORTS) }
@@ -1960,8 +2043,8 @@ fun UploadReportCard(modifier: Modifier = Modifier) {
 fun UploadPrescriptionCard(modifier: Modifier = Modifier) {
     val navController = LocalNavController.current
     QuickActionCard(
-        title = "Upload Prescription",
-        subtitle = "AI reads medicines & sets reminders",
+        title = stringResource(R.string.home_upload_prescription),
+        subtitle = stringResource(R.string.home_upload_prescription_desc),
         accent = Color(0xFF0E9384),
         modifier = modifier,
         onClick = { navController.navigate(Routes.UPLOADPRESCRIPTION) }
@@ -2026,7 +2109,7 @@ fun LifestyleCard() {
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(painter = painterResource(R.drawable.intervention), contentDescription = null, modifier = Modifier.size(28.dp), tint = Color.Unspecified)
             Spacer(Modifier.height(6.dp))
-            Text("Lifestyle Intervention",
+            Text(stringResource(R.string.home_lifestyle_intervention),
                 style = AppTextStyles.style14BCN())
         }
     }
@@ -2076,7 +2159,7 @@ fun UpcomingMedicationsSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Today's Medications", style = AppTextStyles.style18BCB())
+            Text(stringResource(R.string.home_todays_medications), style = AppTextStyles.style18BCB())
             if (extra > 0) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -2086,7 +2169,7 @@ fun UpcomingMedicationsSection(
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        if (expanded) "Show Less" else "+$extra More",
+                        if (expanded) stringResource(R.string.home_show_less) else stringResource(R.string.home_more_count, extra),
                         style = AppTextStyles.style12BCN().copy(color = MedBlue, fontWeight = FontWeight.SemiBold)
                     )
                     Spacer(Modifier.width(2.dp))
@@ -2176,11 +2259,12 @@ fun MedicineCardItem(
 ) {
     val colors = LocalMyColorScheme.current
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val navController = LocalNavController.current
     val status = medicine.intakeStatus()
     val shape = RoundedCornerShape(16.dp)
     val timeText = medicine.scheduledAt()?.format(
-        java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.getDefault())
+        java.time.format.DateTimeFormatter.ofPattern("hh:mm a", androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
     ).orEmpty()
     val strength = medicine.dosageStrength.let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() }
     val doseText = "$strength ${medicine.unit.orEmpty()}".trim()
@@ -2190,7 +2274,7 @@ fun MedicineCardItem(
         when (status) {
             IntakeStatus.Due -> onMarkIntake(medicine)
             IntakeStatus.Upcoming -> android.widget.Toast.makeText(
-                context, "Scheduled for $timeText. You can mark it once it is due.", android.widget.Toast.LENGTH_SHORT
+                context, resources.getString(R.string.home_med_scheduled_for, timeText), android.widget.Toast.LENGTH_SHORT
             ).show()
             else -> Unit
         }
@@ -2225,9 +2309,9 @@ fun MedicineCardItem(
                     Spacer(Modifier.width(8.dp))
                 }
                 val (label, labelColor) = when (status) {
-                    IntakeStatus.Taken -> "Taken" to Color(0xFF2DBE7E)
-                    IntakeStatus.Skipped -> "Skipped" to Color(0xFFE65100)
-                    IntakeStatus.Due -> "Take now · $timeText" to MedBlue
+                    IntakeStatus.Taken -> stringResource(R.string.home_med_taken) to Color(0xFF2DBE7E)
+                    IntakeStatus.Skipped -> stringResource(R.string.home_med_skipped) to Color(0xFFE65100)
+                    IntakeStatus.Due -> stringResource(R.string.home_med_take_now, timeText) to MedBlue
                     IntakeStatus.Upcoming -> timeText to Color(0xFF94A3B8)
                 }
                 if (label.isNotBlank()) {
@@ -2243,7 +2327,7 @@ fun MedicineCardItem(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                medicine.instructions.orEmpty().ifBlank { "As prescribed" },
+                medicine.instructions.orEmpty().ifBlank { stringResource(R.string.home_med_as_prescribed) },
                 style = AppTextStyles.style12BCN().copy(color = MedBlue, fontSize = 13.sp),
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -2254,17 +2338,17 @@ fun MedicineCardItem(
             IntakeCheckbox(status = status, isMarking = isMarking, onClick = onCheck)
             Box {
                 HapticIconButton(onClick = { menuOpen = true }, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Default.MoreVert, "More", tint = colors.textDarkColor, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.MoreVert, stringResource(R.string.home_cd_more), tint = colors.textDarkColor, modifier = Modifier.size(20.dp))
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     if (status == IntakeStatus.Due) {
                         DropdownMenuItem(
-                            text = { Text("Mark as taken") },
+                            text = { Text(stringResource(R.string.home_med_mark_as_taken)) },
                             onClick = { menuOpen = false; onMarkIntake(medicine) }
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Manage medications") },
+                        text = { Text(stringResource(R.string.home_med_manage_medications)) },
                         onClick = { menuOpen = false; navController.navigate(Routes.MANAGE_MEDICINE) }
                     )
                 }
@@ -2338,4 +2422,15 @@ private fun IntakeCheckbox(status: IntakeStatus, isMarking: Boolean, onClick: ()
             CircularProgressIndicator(modifier = Modifier.size(20.dp), color = MedBlue, strokeWidth = 2.dp)
         }
     }
+}
+
+/** Bottom-nav tab 1 is Activity and tab 2 the Smart Ring; Home (0) is always there. */
+/** Bottom-nav index of the Chat tab. */
+private const val CHAT_TAB = 3
+
+private fun isTabEnabled(flags: Map<AppFeature, Boolean>, index: Int): Boolean = when (index) {
+    1 -> flags[AppFeature.ACTIVITY] != false
+    2 -> flags[AppFeature.SMART_RING] != false
+    CHAT_TAB -> flags[AppFeature.CHAT] != false
+    else -> true
 }

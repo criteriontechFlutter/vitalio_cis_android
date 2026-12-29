@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.utils.AppGson
+
 import android.content.Context
 import com.critetiontech.ctvitalio.data.remote.network.ApiClients
 import com.critetiontech.ctvitalio.data.remote.network.ApiHelper
@@ -19,6 +21,10 @@ import com.critetiontech.ctvitalio.model.UpcomingAppointmentItem
 import com.critetiontech.ctvitalio.model.UpcomingAppointmentsResponse
 import com.critetiontech.ctvitalio.utils.PrefsManager
 import com.google.gson.Gson
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,7 +48,7 @@ class DoctorRepositoryImpl @Inject constructor(
             if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
         }
         val list = if (!json.isNullOrEmpty()) {
-            val response = Gson().fromJson(json, DoctorResponse::class.java)
+            val response = AppGson.fromJson(json, DoctorResponse::class.java)
             response.responseValue.map { it.copy(assignedUserId = if (it.assignedUserId != 0) it.assignedUserId else it.doctorId) }
         } else emptyList()
         DomainResult.Success(list)
@@ -50,15 +56,14 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun fetchDepartments(clientId: String): DomainResult<List<com.critetiontech.ctvitalio.model.Department>> = try {
         val params = mapOf("clientId" to clientId)
-        // 4119 is module 4119, wait, we don't have ApiClients.module4119 mapped, but ApiClients might have dynamicGet we can just use module4082 and let URL handle it if base URL includes port? 
-        // No, ApiClients use fixed base URLs. We should probably use the same module4082 for now, wait, in Android, there is no port specified in the endpoint, the URL builder might handle it or the base URL.
+        // Departments are read through the module 4082 client.
         val json = prefs.getData(key = endpoints.getAllDepartmentMaster, shouldSave = true) {
             val response = ApiHelper().callApi(context, endpoints.getAllDepartmentMaster, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
         }
-        val list = if (!json.isNullOrEmpty()) Gson().fromJson(json, com.critetiontech.ctvitalio.model.DepartmentResponse::class.java).responseValue else emptyList()
+        val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, com.critetiontech.ctvitalio.model.DepartmentResponse::class.java).responseValue else emptyList()
         DomainResult.Success(list)
     } catch (e: Exception) { DomainResult.Error(e) }
 
@@ -70,9 +75,25 @@ class DoctorRepositoryImpl @Inject constructor(
             }
             if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
         }
-        val doctor = if (!json.isNullOrEmpty()) Gson().fromJson(json, DoctorResponsedata::class.java).responseValue.firstOrNull() else null
+        // The server sends explicit nulls (e.g. "departmentName": null). Gson would write those into
+        // DoctorDetails' non-null fields and crash later, so drop them and let the defaults apply.
+        val doctor = if (!json.isNullOrEmpty()) {
+            val root = JsonParser.parseString(json).withoutNulls()
+            AppGson.fromJson(root, DoctorResponsedata::class.java).responseValue.firstOrNull()
+        } else null
         DomainResult.Success(doctor)
     } catch (e: Exception) { DomainResult.Error(e) }
+
+    /** Copy of this JSON with every null member removed, at any depth. */
+    private fun JsonElement.withoutNulls(): JsonElement = when {
+        isJsonObject -> JsonObject().also { out ->
+            asJsonObject.entrySet().forEach { (k, v) -> if (!v.isJsonNull) out.add(k, v.withoutNulls()) }
+        }
+        isJsonArray -> JsonArray().also { out ->
+            asJsonArray.forEach { if (!it.isJsonNull) out.add(it.withoutNulls()) }
+        }
+        else -> this
+    }
 
     override suspend fun fetchAvailableSlots(doctorId: String, scheduleDate: String, clientId: String): DomainResult<List<ShiftData>> = try {
         val params = mapOf("doctorId" to doctorId, "scheduleDate" to scheduleDate, "userId" to "1362", "clientID" to clientId)
@@ -87,7 +108,7 @@ class DoctorRepositoryImpl @Inject constructor(
             response.code() == 400 || response.code() == 404 -> null
             else -> throw Exception("API Error: ${response.code()}")
         }
-        val list = if (!json.isNullOrEmpty()) Gson().fromJson(json, ShiftResponse::class.java).responseValue.orEmpty() else emptyList()
+        val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, ShiftResponse::class.java).responseValue.orEmpty() else emptyList()
         DomainResult.Success(list)
     } catch (e: Exception) { DomainResult.Error(e) }
 
@@ -137,7 +158,7 @@ class DoctorRepositoryImpl @Inject constructor(
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
-        val list = if (!json.isNullOrEmpty()) Gson().fromJson(json, UpcomingAppointmentsResponse::class.java).responseValue else emptyList()
+        val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, UpcomingAppointmentsResponse::class.java).responseValue else emptyList()
         DomainResult.Success(list)
     } catch (e: Exception) { DomainResult.Error(e) }
 
@@ -147,7 +168,7 @@ class DoctorRepositoryImpl @Inject constructor(
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
-        val list = if (!json.isNullOrEmpty()) Gson().fromJson(json, AppointmentHistoryResponse::class.java).responseValue else emptyList()
+        val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, AppointmentHistoryResponse::class.java).responseValue else emptyList()
         DomainResult.Success(list)
     } catch (e: Exception) { DomainResult.Error(e) }
 
@@ -157,7 +178,7 @@ class DoctorRepositoryImpl @Inject constructor(
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
-        val list = if (!json.isNullOrEmpty()) Gson().fromJson(json, com.critetiontech.ctvitalio.model.ShiftTypeSettingResponse::class.java).responseValue else emptyList()
+        val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, com.critetiontech.ctvitalio.model.ShiftTypeSettingResponse::class.java).responseValue else emptyList()
         DomainResult.Success(list)
     } catch (e: Exception) { DomainResult.Error(e) }
 
@@ -169,7 +190,7 @@ class DoctorRepositoryImpl @Inject constructor(
             }
             if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
         }
-        val doctor = if (!json.isNullOrEmpty()) Gson().fromJson(json, com.critetiontech.ctvitalio.model.SingleDoctorResponse::class.java).responseValue else null
+        val doctor = if (!json.isNullOrEmpty()) AppGson.fromJson(json, com.critetiontech.ctvitalio.model.SingleDoctorResponse::class.java).responseValue else null
         DomainResult.Success(doctor)
     } catch (e: Exception) { DomainResult.Error(e) }
 
@@ -179,7 +200,7 @@ class DoctorRepositoryImpl @Inject constructor(
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
-        val list = if (!json.isNullOrEmpty()) Gson().fromJson(json, com.critetiontech.ctvitalio.model.ScheduleResponse::class.java).responseValue else emptyList()
+        val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, com.critetiontech.ctvitalio.model.ScheduleResponse::class.java).responseValue else emptyList()
         DomainResult.Success(list)
     } catch (e: Exception) { DomainResult.Error(e) }
 
@@ -189,7 +210,7 @@ class DoctorRepositoryImpl @Inject constructor(
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
-        val list = if (!json.isNullOrEmpty()) Gson().fromJson(json, com.critetiontech.ctvitalio.model.LatestTokenResponse::class.java).responseValue else emptyList()
+        val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, com.critetiontech.ctvitalio.model.LatestTokenResponse::class.java).responseValue else emptyList()
         DomainResult.Success(list)
     } catch (e: Exception) { DomainResult.Error(e) }
 
@@ -199,7 +220,7 @@ class DoctorRepositoryImpl @Inject constructor(
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
-        val list = if (!json.isNullOrEmpty()) Gson().fromJson(json, com.critetiontech.ctvitalio.model.ConsentResponse::class.java).responseValue else emptyList()
+        val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, com.critetiontech.ctvitalio.model.ConsentResponse::class.java).responseValue else emptyList()
         DomainResult.Success(list)
     } catch (e: Exception) { DomainResult.Error(e) }
 
@@ -208,7 +229,7 @@ class DoctorRepositoryImpl @Inject constructor(
             ApiClients.module4082.dynamicRawPost(url = url, body = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
-        val msg = if (!json.isNullOrEmpty()) Gson().fromJson(json, com.critetiontech.ctvitalio.model.AddConsentResponse::class.java).message else null
+        val msg = if (!json.isNullOrEmpty()) AppGson.fromJson(json, com.critetiontech.ctvitalio.model.AddConsentResponse::class.java).message else null
         DomainResult.Success(msg)
     } catch (e: Exception) { DomainResult.Error(e) }
 }

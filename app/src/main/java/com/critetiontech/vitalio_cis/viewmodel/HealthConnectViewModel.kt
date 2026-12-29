@@ -8,6 +8,7 @@ import com.critetiontech.ctvitalio.healthconnect.WearableData
 import com.critetiontech.ctvitalio.healthconnect.WearableReader
 import com.critetiontech.ctvitalio.healthconnect.WearableSnapshot
 import com.critetiontech.ctvitalio.healthconnect.WearableSync
+import com.critetiontech.ctvitalio.R
 import com.critetiontech.ctvitalio.utils.MyApplication
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +16,7 @@ import kotlinx.coroutines.launch
 
 enum class SyncState { IDLE, SYNCING, SUCCESS, ERROR, NOT_INSTALLED, UPDATE_REQUIRED, PERMISSIONS_DENIED }
 
-// ─── ViewModel ────────────────────────────────────────────────────────────────
+// ViewModel
 
 class HealthConnectViewModel : ViewModel() {
 
@@ -27,15 +28,15 @@ class HealthConnectViewModel : ViewModel() {
     private val _errorMessage = MutableStateFlow("")
     val errorMessage: StateFlow<String> = _errorMessage
 
-    private val _availabilityMessage = MutableStateFlow("Checking Health Connect…")
+    private val _availabilityMessage = MutableStateFlow(context.getString(R.string.device_hc_checking))
     val availabilityMessage: StateFlow<String> = _availabilityMessage
 
     private val _snapshot = MutableStateFlow<WearableSnapshot?>(null)
     val snapshot: StateFlow<WearableSnapshot?> = _snapshot
 
-    /** Vitals and workouts saved to the server in the last sync. */
-    private val _savedCount = MutableStateFlow(0 to 0)
-    val savedCount: StateFlow<Pair<Int, Int>> = _savedCount
+    /** Vitals saved to the server in the last sync. */
+    private val _savedCount = MutableStateFlow(0)
+    val savedCount: StateFlow<Int> = _savedCount
 
     private val _missingPermissions = MutableStateFlow<Set<String>>(emptySet())
     val missingPermissions: StateFlow<Set<String>> = _missingPermissions
@@ -49,13 +50,13 @@ class HealthConnectViewModel : ViewModel() {
     fun checkAvailability(sdkStatus: Int) {
         Log.d("HealthConnect", "SDK status = $sdkStatus")
         when (sdkStatus) {
-            HealthConnectClient.SDK_AVAILABLE -> _availabilityMessage.value = "Health Connect is available ✓"
+            HealthConnectClient.SDK_AVAILABLE -> _availabilityMessage.value = context.getString(R.string.device_hc_available)
             HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> {
-                _availabilityMessage.value = "Health Connect needs an update"
+                _availabilityMessage.value = context.getString(R.string.device_hc_needs_update)
                 _syncState.value = SyncState.UPDATE_REQUIRED
             }
             else -> {
-                _availabilityMessage.value = "Health Connect is not installed"
+                _availabilityMessage.value = context.getString(R.string.device_hc_not_installed)
                 _syncState.value = SyncState.NOT_INSTALLED
             }
         }
@@ -88,15 +89,14 @@ class HealthConnectViewModel : ViewModel() {
             _missingPermissions.value = WearableData.READ_PERMISSIONS - granted
             val result = WearableSync.sync(context, client)
             _snapshot.value = result.snapshot
-            _savedCount.value = result.vitalsSaved to result.workoutsSaved
+            _savedCount.value = result.vitalsSaved
             val snapshot = result.snapshot
-            val nothingRead = snapshot.vitals.isEmpty() && snapshot.workouts.isEmpty() &&
-                    snapshot.daily == com.critetiontech.ctvitalio.healthconnect.DailySummary()
+            val nothingRead = snapshot.vitals.isEmpty()
             _syncState.value = when {
                 result.error != null -> { _errorMessage.value = result.error; SyncState.ERROR }
                 nothingRead -> {
-                    _errorMessage.value = snapshot.readErrors.firstOrNull()?.let { "Couldn't read from Health Connect: $it" }
-                        ?: "No data found from your watch or health apps yet.\nMake sure your watch app (e.g. Samsung Health) is set to sync with Health Connect."
+                    _errorMessage.value = snapshot.readErrors.firstOrNull()?.let { context.getString(R.string.device_hc_read_error, it) }
+                        ?: context.getString(R.string.device_hc_no_data_found)
                     SyncState.ERROR
                 }
                 else -> SyncState.SUCCESS

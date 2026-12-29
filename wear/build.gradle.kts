@@ -1,3 +1,5 @@
+import java.util.Properties
+
 // Wear OS companion app. Shares the phone app's applicationId and signing key so the
 // Wearable Data Layer can pair the two installs.
 plugins {
@@ -14,8 +16,29 @@ android {
         applicationId = "com.critetiontech.ctvitalio"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        // Version lives in version.properties at the repo root (shared with :app)
+        val versionProps = Properties().apply {
+            rootProject.file("version.properties").inputStream().use { load(it) }
+        }
+        versionCode = versionProps.getProperty("WEAR_VERSION_CODE").trim().toInt()
+        versionName = versionProps.getProperty("WEAR_VERSION_NAME").trim()
+    }
+
+    // Same upload key as the phone app (RELEASE_* in local.properties). Play rejects debug-signed bundles.
+    val signingProps = Properties().apply {
+        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    val releaseStoreFile = signingProps.getProperty("RELEASE_STORE_FILE")?.let { rootProject.file(it).takeIf { f -> f.exists() } ?: file(it) }
+
+    signingConfigs {
+        if (releaseStoreFile != null && releaseStoreFile.exists()) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = signingProps.getProperty("RELEASE_STORE_PASSWORD")
+                keyAlias = signingProps.getProperty("RELEASE_KEY_ALIAS")
+                keyPassword = signingProps.getProperty("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -26,7 +49,10 @@ android {
                 "proguard-rules.pro"
             )
             // Must match the phone app's signing config (see app/build.gradle.kts)
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug").also {
+                    logger.warn("⚠ Wear release build is signed with the DEBUG key — set RELEASE_* in local.properties")
+                }
         }
     }
     compileOptions {
@@ -52,6 +78,7 @@ dependencies {
     implementation(libs.androidx.wear.compose.material3)
     implementation(libs.androidx.wear.compose.foundation)
     implementation(libs.androidx.wear.tooling.preview)
+    implementation(libs.androidx.wear.remote.interactions)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.play.services.wearable)
     implementation("com.google.code.gson:gson:2.13.1")

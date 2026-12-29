@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.critetiontech.ctvitalio.R
 import com.critetiontech.ctvitalio.ui.feedback.contentStateOf
 
 import com.critetiontech.ctvitalio.ui.feedback.ContentStateCrossfade
@@ -83,7 +85,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 
-// ─── Colors ──────────────────────────────────────────────────────────────────
+// Colors
 
 private val Blue500       = Color(0xFF2F7BF5)
 private val BlueLight: Color @Composable get() = com.critetiontech.ctvitalio.ui.theme.softTint(Blue500, Color(0xFFE6EFFF))
@@ -94,11 +96,11 @@ private val DividerColor: Color @Composable get() = if (com.critetiontech.ctvita
 private val CardWhite: Color @Composable get() = com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme.current.dashboardContainerColor
 private val TextPrimary: Color @Composable get() = com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme.current.textDarkColor
 
-// ─── Data models ─────────────────────────────────────────────────────────────
+// Data models
 
 data class CalendarDay(val number: Int, val shortName: String)
 
-// ─── Months ───────────────────────────────────────────────────────────────────
+// Months
 
 private val MONTHS = listOf(
     "January","February","March","April","May","June",
@@ -107,7 +109,7 @@ private val MONTHS = listOf(
 
 private val DAY_NAMES = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
-// ─── Calendar day generation ──────────────────────────────────────────────────
+// Calendar day generation
 
 private fun generateCalendarDays(year: Int, month: Int): List<CalendarDay> {
     val cal = Calendar.getInstance()
@@ -133,7 +135,7 @@ private fun formatDate(year: Int, month: Int, day: Int): String {
     return "$year-$mm-$dd"
 }
 
-// ─── Sizing ───────────────────────────────────────────────────────────────────
+// Sizing
 
 private val PILL_SIZE    = 38.dp
 private val PILL_SPACING = 8.dp
@@ -141,7 +143,7 @@ private val ARC_DEPTH    = 20.dp
 private val WEEKDAY_ROW  = 28.dp
 private val GRID_CELL    = 44.dp
 
-// ─── Centre-index helper ──────────────────────────────────────────────────────
+// Centre-index helper
 
 private fun centreIndexOf(listState: LazyListState): Int {
     val info   = listState.layoutInfo
@@ -155,14 +157,14 @@ private fun centreIndexOf(listState: LazyListState): Int {
 private fun rememberCentreIndex(listState: LazyListState): Int =
     remember(listState) { derivedStateOf { centreIndexOf(listState) } }.value
 
-// ─── U-curve Y offset ─────────────────────────────────────────────────────────
+// U-curve Y offset
 
 private fun uCurve(itemIndex: Int, centreIdx: Int, windowHalf: Int = 4): Float {
     val t = (abs(itemIndex - centreIdx).toFloat() / windowHalf).coerceIn(0f, 1f)
     return ((1.0 - cos(PI * t)) / 2.0).toFloat()
 }
 
-// ─── Curved-bottom card shape ────────────────────────────────────────────────
+// Curved-bottom card shape
 
 private class CurvedBottomShape(private val depth: Dp) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
@@ -178,7 +180,7 @@ private class CurvedBottomShape(private val depth: Dp) : Shape {
     }
 }
 
-// ─── Month Picker Bottom Sheet ────────────────────────────────────────────────
+// Month Picker Bottom Sheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -197,7 +199,7 @@ fun MonthPickerSheet(
     com.critetiontech.ctvitalio.ui.components.AppBottomSheet(
         onDismissRequest = onDismiss,
         sheetState       = sheetState,
-        title            = "Select month",
+        title            = stringResource(R.string.med_select_month),
         icon             = Icons.Rounded.CalendarMonth,
     ) {
         Column(
@@ -215,7 +217,7 @@ fun MonthPickerSheet(
                 modifier              = Modifier.fillMaxWidth(),
             ) {
                 HapticIconButton(onClick = { pickedYear-- }) {
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Prev year", tint = TextSecondary)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.med_prev_year), tint = TextSecondary)
                 }
                 Text(
                     text       = pickedYear.toString(),
@@ -226,7 +228,7 @@ fun MonthPickerSheet(
                     textAlign  = TextAlign.Center,
                 )
                 HapticIconButton(onClick = { pickedYear++ }) {
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Next year", tint = TextSecondary)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.med_next_year), tint = TextSecondary)
                 }
             }
 
@@ -285,13 +287,13 @@ fun MonthPickerSheet(
                     .fillMaxWidth()
                     .height(50.dp),
             ) {
-                Text("Confirm", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(stringResource(R.string.med_confirm), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
             }
         }
     }
 }
 
-// ─── Expandable calendar header ──────────────────────────────────────────────
+// Expandable calendar header
 
 /**
  * Collapsed: U-curve day strip. Swipe down on the card to drag open the full
@@ -397,7 +399,7 @@ private fun ExpandableCalendarCard(
                     Text(MONTHS[month].take(3), style = AppTextStyles.style14BCN().copy(fontSize = 16.sp))
                     Spacer(Modifier.width(2.dp))
                     Icon(
-                        Icons.Rounded.KeyboardArrowDown, "Pick month",
+                        Icons.Rounded.KeyboardArrowDown, stringResource(R.string.med_pick_month),
                         tint     = TextSecondary,
                         modifier = Modifier.size(18.dp),
                     )
@@ -470,7 +472,7 @@ private fun ExpandableCalendarCard(
     }
 }
 
-// ─── Full month grid ─────────────────────────────────────────────────────────
+// Full month grid
 
 @Composable
 private fun MonthGrid(
@@ -538,7 +540,7 @@ private fun MonthGrid(
     }
 }
 
-// ─── Scrollable U-curve calendar ─────────────────────────────────────────────
+// Scrollable U-curve calendar
 
 @Composable
 fun ScrollableUCurveCalendar(
@@ -597,7 +599,7 @@ fun ScrollableUCurveCalendar(
     }
 }
 
-// ─── Day Pill ─────────────────────────────────────────────────────────────────
+// Day Pill
 
 @Composable
 private fun DayPill(
@@ -650,7 +652,7 @@ private fun DayPill(
     }
 }
 
-// ─── Main Screen ──────────────────────────────────────────────────────────────
+// Main Screen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -700,7 +702,7 @@ fun ManageMedicationsScreen(
     }
 
     CommonAppBar(
-        title = "Manage Medications",
+        title = stringResource(R.string.med_manage_medications_title),
         actions = {
             Row(
                 verticalAlignment     = Alignment.CenterVertically,
@@ -712,14 +714,14 @@ fun ManageMedicationsScreen(
                     .clickable { navController.navigate(Routes.PRESCRIPTION) }
                     .padding(horizontal = 12.dp, vertical = 7.dp),
             ) {
-                Text("Prescription", style = AppTextStyles.style12BCN(color = Blue500).copy(fontWeight = FontWeight.SemiBold))
+                Text(stringResource(R.string.med_prescription), style = AppTextStyles.style12BCN(color = Blue500).copy(fontWeight = FontWeight.SemiBold))
                 Icon(Icons.AutoMirrored.Outlined.ReceiptLong, null, tint = Blue500, modifier = Modifier.size(16.dp))
             }
             HapticIconButton(
                 onClick  = { navController.navigate(Routes.MEDICINE_REMINDER_SETTINGS) },
                 modifier = Modifier.padding(end = 4.dp),
             ) {
-                Icon(Icons.Rounded.Settings, "Reminder settings", tint = Blue500)
+                Icon(Icons.Rounded.Settings, stringResource(R.string.med_cd_reminder_settings), tint = Blue500)
             }
         }
     ) {
@@ -768,8 +770,8 @@ fun ManageMedicationsScreen(
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Spacer(Modifier.height(20.dp))
 
-                    // ── Logged section ─────────────────────────────────────────
-                    SectionLabel("Logged")
+                    // Logged section
+                    SectionLabel(stringResource(R.string.med_logged))
                     Spacer(Modifier.height(10.dp))
                     ContentStateCrossfade(
                         state = contentStateOf(loading = loading, empty = loggedMedicines.isEmpty()),
@@ -779,7 +781,7 @@ fun ManageMedicationsScreen(
                         empty = {
                             SectionCard {
                                                         Text(
-                                                            "No medicines logged for this date",
+                                                            stringResource(R.string.med_no_medicines_logged),
                                                             color    = TextSecondary,
                                                             fontSize = 13.sp,
                                                             modifier = Modifier.padding(vertical = 16.dp)
@@ -800,10 +802,10 @@ fun ManageMedicationsScreen(
 
                     Spacer(Modifier.height(20.dp))
 
-                    // ── All Medications section ────────────────────────────────
+                    // All Medications section
                     SectionLabel(
-                        if (loading) "Your Medications"
-                        else "Your Medications (${allMedicines.size.toString().padStart(2, '0')})"
+                        if (loading) stringResource(R.string.med_your_medications)
+                        else stringResource(R.string.med_your_medications_count, allMedicines.size.toString().padStart(2, '0'))
                     )
                     Spacer(Modifier.height(10.dp))
                     ContentStateCrossfade(
@@ -814,7 +816,7 @@ fun ManageMedicationsScreen(
                         empty = {
                             SectionCard {
                                                         Text(
-                                                            "No medications found",
+                                                            stringResource(R.string.med_no_medications_found),
                                                             color    = TextSecondary,
                                                             fontSize = 13.sp,
                                                             modifier = Modifier.padding(vertical = 16.dp)
@@ -847,7 +849,7 @@ fun ManageMedicationsScreen(
                     .padding(20.dp)
                     .size(56.dp)
             ) {
-                Icon(Icons.Rounded.Add, "Add", modifier = Modifier.size(28.dp))
+                Icon(Icons.Rounded.Add, stringResource(R.string.med_cd_add), modifier = Modifier.size(28.dp))
             }
             }
         }
@@ -860,11 +862,11 @@ fun ManageMedicationsScreen(
     }
     if (showAlarmSetup) {
         com.critetiontech.ctvitalio.ui.components.AppDialog(
-            title = "Set up medicine alarms",
-            message = "Allow a few permissions so your medicine alarm rings on time and opens full screen, even while you're using your phone.",
+            title = stringResource(R.string.med_setup_alarms_title),
+            message = stringResource(R.string.med_setup_alarms_message),
             icon = Icons.Rounded.Alarm,
-            confirmText = "Set up",
-            dismissText = "Later",
+            confirmText = stringResource(R.string.med_set_up),
+            dismissText = stringResource(R.string.med_later),
             onDismiss = {
                 ReminderSettings(context).setupPromptShown = true
                 showAlarmSetup = false
@@ -890,7 +892,7 @@ fun ManageMedicationsScreen(
     }
 }
 
-// ─── Shimmer ──────────────────────────────────────────────────────────────────
+// Shimmer
 
 @Composable
 private fun medShimmerBrush(): Brush {
@@ -955,7 +957,7 @@ private fun MedChipsSectionShimmer() {
     }
 }
 
-// ─── Reusable composables ─────────────────────────────────────────────────────
+// Reusable composables
 
 @Composable
 private fun SectionLabel(text: String) {
@@ -1016,7 +1018,7 @@ private fun LoggedRow(med: LoggedMedicine) {
             }
         }
         Spacer(Modifier.width(8.dp))
-        Icon(Icons.Rounded.Check, "Taken", tint = Green500, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.Check, stringResource(R.string.med_taken), tint = Green500, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -1070,7 +1072,7 @@ private fun SmallDot() {
     )
 }
 
-// ─── Preview ─────────────────────────────────────────────────────────────────
+// Preview
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable

@@ -1,6 +1,5 @@
 package com.critetiontech.ctvitalio.voice
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  VoiceNlpParser
 //  Rule-based extraction that runs on-device in milliseconds. Used two ways:
 //    • on its own, to show the confirmation card instantly while Echo AI is still thinking
@@ -9,11 +8,10 @@ package com.critetiontech.ctvitalio.voice
 //
 //  Every keyword is matched as a whole word/phrase: "ulti" must not fire on "multivitamin",
 //  "tension" not on "hypertension", "ras" not on "rash", "tea" not on "instead".
-// ═══════════════════════════════════════════════════════════════════════════════
 
 object VoiceNlpParser {
 
-    // ── Plausible ranges — anything outside is a mis-hearing, never saved ──────
+    // Plausible ranges — anything outside is a mis-hearing, never saved
 
     private val VITAL_RANGES: Map<String, List<ClosedFloatingPointRange<Double>>> = mapOf(
         "vmValueBPSys"           to listOf(50.0..300.0),
@@ -30,7 +28,7 @@ object VoiceNlpParser {
 
     private const val DEFAULT_GLASS_ML = 250
 
-    // ── Word-boundary helpers ─────────────────────────────────────────────────
+    // Word-boundary helpers
 
     private const val WB_START = "(?<![\\p{L}\\p{N}])"
     private const val WB_END   = "(?![\\p{L}\\p{N}])"
@@ -47,7 +45,7 @@ object VoiceNlpParser {
 
     private fun normalize(text: String) = text.lowercase().replace(Regex("\\s+"), " ").trim()
 
-    // ── Public API ────────────────────────────────────────────────────────────
+    // Public API
 
     /**
      * Fills gaps in [existing] (usually the Echo AI result) from [text], then drops any
@@ -92,30 +90,30 @@ object VoiceNlpParser {
         return data.copy(vitals = clean.takeIf { it.isNotEmpty() }) to rejected
     }
 
-    // ── Vitals ────────────────────────────────────────────────────────────────
+    // Vitals
 
     // "bp 120 80", "blood pressure is 130 by 85", "bp mera 140/90"
     private val BP_WITH_KEYWORD = Regex(
-        """(?:\bbp\b|\bblood\s*pressure\b)\D{0,20}?(\d{2,3})\s*(?:/|\bby\b|\bover\b|\band\b|,|\s)\s*(\d{2,3})(?![\d.])"""
+        """(?:\bbp\b|\bblood\s*pressure\b)\D{0,20}?(\d{2,3})\s*(?:/|\bby\b|\bover\b|\band\b|,|\s)\s*(\d{2,3})(?!\d|\.\d)"""
     )
     // A bare pair needs an explicit separator, so "pulse 98 spo2 97" never becomes BP 98/97
     private val BP_WITH_SEPARATOR = Regex(
-        """(?<![\d.])(\d{2,3})\s*(?:/|\bby\b|\bover\b)\s*(\d{2,3})(?![\d.])"""
+        """(?<![\d.])(\d{2,3})\s*(?:/|\bby\b|\bover\b)\s*(\d{2,3})(?!\d|\.\d)"""
     )
 
     private val RBS_PATTERNS = listOf(
-        Regex("""(?:\brbs\b|\brandom\s*blood\s*sugar\b|\bblood\s*sugar\b|\bsugar\b|\bglucose\b)\s*(?:level|value|reading|is|was|=|:|\s)*(\d{2,3})(?![\d.])"""),
+        Regex("""(?:\brbs\b|\brandom\s*blood\s*sugar\b|\bblood\s*sugar\b|\bsugar\b|\bglucose\b)\s*(?:level|value|reading|is|was|=|:|\s)*(\d{2,3})(?!\d|\.\d)"""),
         Regex("""(?<![\d.])(\d{2,3})\s*mg\s*/?\s*dl\b""")
     )
 
     // "hr" only counts when it isn't a duration ("3 hr 30 min")
     private val PULSE_PATTERNS = listOf(
-        Regex("""(?:\bpulse(?:\s*rate)?\b|\bheart(?:\s*(?:rate|beat))?\b|(?<!\d\s)(?<!\d)\bhr\b|\bnabz\b|\bnaad\b|\bdil\s*ki\s*dhadkan\b)\s*(?:is|was|=|:)?\s*(\d{2,3})(?![\d.])"""),
+        Regex("""(?:\bpulse(?:\s*rate)?\b|\bheart(?:\s*(?:rate|beat))?\b|(?<!\d\s)(?<!\d)\bhr\b|\bnabz\b|\bnaad\b|\bdil\s*ki\s*dhadkan\b)\s*(?:is|was|=|:)?\s*(\d{2,3})(?!\d|\.\d)"""),
         Regex("""(?<![\d.])(\d{2,3})\s*(?:bpm|beats\s*per\s*minute|beats)\b""")
     )
 
     private val SPO2_PATTERNS = listOf(
-        Regex("""(?:\bspo2\b|\bsp\s*o2\b|\boxygen\s*saturation\b|\boxygen\b|\bo2\b|\bsaturation\b|\bspo\b)\s*(?:level|reading|is|was|=|:)?\s*(\d{2,3})(?![\d.])"""),
+        Regex("""(?:\bspo2\b|\bsp\s*o2\b|\boxygen\s*saturation\b|\boxygen\b|\bo2\b|\bsaturation\b|\bspo\b)\s*(?:level|reading|is|was|=|:)?\s*(\d{2,3})(?!\d|\.\d)"""),
         Regex("""(?<![\d.])(\d{2,3})\s*%?\s*(?:\bspo2\b|\boxygen\b|\bsaturation\b)""")
     )
 
@@ -153,7 +151,7 @@ object VoiceNlpParser {
         return data.copy(vitals = vitals.takeIf { it.isNotEmpty() })
     }
 
-    // ── Quantities ────────────────────────────────────────────────────────────
+    // Quantities
 
     private const val QTY  = """(\d+(?:\.\d+)?)"""
     private const val UNIT = """(millilit(?:er|re)s?|ml|lit(?:er|re)s?|ltr|l|glass(?:es)?|gilas|gilaas|cups?)"""
@@ -165,7 +163,7 @@ object VoiceNlpParser {
     fun toMl(amount: Double, unit: String?): Int? {
         val u = unit?.lowercase()
         val ml = when {
-            u == null || u.isEmpty()                         -> if (amount <= 10) amount * DEFAULT_GLASS_ML else amount
+            u.isNullOrEmpty() -> if (amount <= 10) amount * DEFAULT_GLASS_ML else amount
             u.startsWith("milli") || u == "ml"               -> amount
             u.startsWith("lit") || u == "ltr" || u == "l"    -> amount * 1000
             u.startsWith("glass") || u.startsWith("gila")    -> amount * DEFAULT_GLASS_ML
@@ -189,7 +187,7 @@ object VoiceNlpParser {
         return null
     }
 
-    // ── Fluid intake ──────────────────────────────────────────────────────────
+    // Fluid intake
 
     private data class FluidSpec(val foodId: Int, val name: String, val keywords: List<String>)
 
@@ -214,7 +212,7 @@ object VoiceNlpParser {
         return data.copy(fluidIntakes = intakes.takeIf { it.isNotEmpty() })
     }
 
-    // ── Fluid output ──────────────────────────────────────────────────────────
+    // Fluid output
 
     // Not "pee": in Hinglish "pani pee liya" means *drank*
     private val URINE_KEYWORDS = listOf(
@@ -242,7 +240,7 @@ object VoiceNlpParser {
         return VoiceFluidOutputItem(quantity = qty, colourHex = hex, colourName = name)
     }
 
-    // ── Medicines ─────────────────────────────────────────────────────────────
+    // Medicines
 
     private fun fillMedicines(
         lower: String,
@@ -269,7 +267,7 @@ object VoiceNlpParser {
         return data.copy(medicines = meds.takeIf { it.isNotEmpty() })
     }
 
-    // ── Symptoms (only when the AI found none) ────────────────────────────────
+    // Symptoms (only when the AI found none)
 
     private data class SymptomSpec(
         val keywords: List<String>,

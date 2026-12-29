@@ -14,7 +14,7 @@ import kotlinx.coroutines.runBlocking
  * host changes.
  */
 enum class ApiEnvironment(val label: String, val host: String) {
-    LOCAL("Local", "http://182.156.200.178"),
+    LOCAL("Local", "http://172.16.61.31"),
     STAGING("Staging", "https://vitaliocis.vitalio.care"),
     PRODUCTION("Production", "https://cis.vitalio.care"),
 }
@@ -91,7 +91,7 @@ object ApiConfig {
 
     private fun service(port: Int) = "$host:$port/"
 
-    // ── Vitalio backend (switches with the environment) ─────────────────────────
+    // Vitalio backend (switches with the environment)
     /** Patient, vitals, activity, media: the default for most calls. */
     val MODULE_4082 = service(4082)
     /** Doctor profiles. */
@@ -100,11 +100,21 @@ object ApiConfig {
     val MODULE_4090 = service(4090)
     /** Fluid intake. */
     val MODULE_4096 = service(4096)
+    /** Billing: Billing/AddBill. */
+    val MODULE_4088 = service(4088)
     /** Masters: country, state, city. */
     val MODULE_4119 = service(4119)
     val MODULE_44374 = service(44374)
+    /** Care-team chat: SaveUserChat, GetUserChat and the ChatHubService SignalR hub. */
+    val MODULE_7100 = service(7100)
 
-    // ── Other services (same for every environment) ─────────────────────────────
+    /**
+     * Video consultation (LiveKit) APIs: api/consultation/join, decline, end, status. Served by
+     * the 4082 service, so it follows the environment: Staging → staging, Production → production.
+     */
+    val CONSULTATION = MODULE_4082
+
+    // Other services (same for every environment)
     const val DIGI_DOCTOR = "http://52.172.134.222:205/api/v1.0/"
     /** Lab report and prescription reading (OCR). */
     const val AI_UPLOAD = "http://food.shopright.ai:3480/"
@@ -112,12 +122,6 @@ object ApiConfig {
     const val DICTATION_WS = VoiceEndpoints.DICTATION_WS
     const val NUTRI_ANALYSER = "https://nutrianalyser.com:313/api"
     /** Smart ring token storage and vitals. */
-    const val RING_TOKENS = "https://vitalioapi.medvantage.tech:5082/"
+    const val RING_TOKENS = "https://vitalioservice.vitalio.care/callback"
     const val RING_VITALS = "https://demo.vitalio.care:5082/"
-    /**
-     * Video consultation (LiveKit) APIs: api/consultation/join, decline, end, status.
-     * Only on the local test server for now; change this one line when it goes live
-     * (e.g. to MODULE_4082 once the main backend has them).
-     */
-    const val CONSULTATION = "http://172.16.61.31:4082/"
 }

@@ -32,6 +32,10 @@ class MedicineReminderViewModel : ViewModel() {
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading
 
+    /** The last load failed with nothing saved, so an empty list doesn't mean "no medicines". */
+    private val _loadFailed = MutableStateFlow(false)
+    val loadFailed: StateFlow<Boolean> = _loadFailed
+
     private val _toast = MutableStateFlow<ToastData?>(null)
     val toast: StateFlow<ToastData?> = _toast
 
@@ -50,12 +54,14 @@ class MedicineReminderViewModel : ViewModel() {
                 LocalDate.now().toString()
             else
                 java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
-            when (val r = fetchMedicineIntakeUseCase(patient.pid, givenDate, patient.clientId)) {
+            val r = fetchMedicineIntakeUseCase(patient.pid, givenDate, patient.clientId)
+            when (r) {
                 is DomainResult.Success -> _periods.value = r.data.map { period ->
                     period.copy(medicineData = period.medicineData.withLocallyTaken(MyApplication.appContext))
                 }
                 is DomainResult.Error -> Log.e("MedicineReminderVM", r.exception.message.orEmpty())
             }
+            _loadFailed.value = r is DomainResult.Error
             _loading.value = false
         }
     }
@@ -64,14 +70,14 @@ class MedicineReminderViewModel : ViewModel() {
         viewModelScope.launch {
             when (val r = markMedicineIntakeUseCase(id, scheduledDateTime)) {
                 is DomainResult.Success -> {
-                    _toast.value = ToastData("Taken", "Medication marked as taken successfully.", true)
+                    _toast.value = ToastData(MyApplication.appContext.getString(com.critetiontech.ctvitalio.R.string.med_taken), MyApplication.appContext.getString(com.critetiontech.ctvitalio.R.string.med_toast_marked_taken_success), true)
                     Haptics.success()
                     fetchMedicineIntake()
                     // Drop the alarm for the dose that was just taken.
                     MedicineReminderScheduler.requestSync(MyApplication.appContext)
                 }
                 is DomainResult.Error -> {
-                    _toast.value = ToastData("Error", r.exception.message ?: "Unknown error", false)
+                    _toast.value = ToastData(MyApplication.appContext.getString(com.critetiontech.ctvitalio.R.string.med_error_title), r.exception.message ?: MyApplication.appContext.getString(com.critetiontech.ctvitalio.R.string.med_error_unknown), false)
                     Haptics.error()
                     Log.e("MedicineReminderVM", r.exception.message.orEmpty())
                 }

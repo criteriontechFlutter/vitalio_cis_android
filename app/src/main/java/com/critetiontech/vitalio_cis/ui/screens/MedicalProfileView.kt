@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.res.stringResource
+import com.critetiontech.ctvitalio.R
 import com.critetiontech.ctvitalio.utils.AppTextStyles
 import com.critetiontech.ctvitalio.ui.components.CommonAppBar
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
@@ -20,7 +22,7 @@ fun MedicalProfileScreen() {
 
     val colors = LocalMyColorScheme.current
     CommonAppBar(
-        title = "Medical Profile",
+        title = stringResource(R.string.profile_medical_profile),
     ) {
         Column(
             modifier = Modifier
@@ -31,45 +33,45 @@ fun MedicalProfileScreen() {
 
 
 
-            /// 🔹 CARD 1
+            // CARD 1
             Card(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = colors.dashboardContainerColor // 👈 background color
+                    containerColor = colors.dashboardContainerColor  // background color
                 )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    ProfileRow("Blood Group", "AB+")
-                    ProfileRow("Weight", "56 kg")
-                    ProfileRow("Height", "170 cm")
+                    ProfileRow(stringResource(R.string.profile_blood_group), "AB+")
+                    ProfileRow(stringResource(R.string.profile_weight), "56 kg")
+                    ProfileRow(stringResource(R.string.profile_height), "170 cm")
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            /// 🔹 CARD 2
+            // CARD 2
             Card(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = colors.dashboardContainerColor // 👈 background color
+                    containerColor = colors.dashboardContainerColor  // background color
                 )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
 
-                    ProfileRow("Medical Conditions", "Hypothyroidism")
+                    ProfileRow(stringResource(R.string.profile_medical_conditions), "Hypothyroidism")
 
-                    ProfileRowWithTag("Allergies", "Rifampin", "Moderate")
+                    ProfileRowWithTag(stringResource(R.string.profile_menu_allergies), "Rifampin", "Moderate")
                     ProfileRowWithTag("", "Lemon", "Moderate")
 
                     ProfileRow(
-                        "Chronic Disease",
+                        stringResource(R.string.profile_chronic_disease),
                         "High Blood Pressure (Hypertension), Thalassemia"
                     )
 
                     ProfileRowWithTag(
-                        "Family's Health History",
+                        stringResource(R.string.profile_family_health_history_label),
                         "Blood Cancer (Leukemia)",
                         "Mother"
                     )
@@ -84,7 +86,7 @@ fun MedicalProfileScreen() {
 
             Spacer(modifier = Modifier.weight(1f))
 
-            /// 🔹 BUTTON
+            // BUTTON
             HapticButton(
                 onClick = {},
                 modifier = Modifier
@@ -92,13 +94,13 @@ fun MedicalProfileScreen() {
                     .height(55.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Edit Medical Profile")
+                Text(stringResource(R.string.profile_edit_medical_profile))
             }
         }
     }
 }
 
-/// 🔹 SIMPLE ROW
+// SIMPLE ROW
 @Composable
 fun ProfileRow(title: String, value: String) {
     Row(
@@ -121,7 +123,7 @@ fun ProfileRow(title: String, value: String) {
     Spacer(modifier = Modifier.height(8.dp))
 }
 
-/// 🔹 ROW WITH TAG (Moderate / Mother)
+// ROW WITH TAG (Moderate / Mother)
 @Composable
 fun ProfileRowWithTag(title: String, value: String, tag: String) {
 
@@ -137,7 +139,7 @@ fun ProfileRowWithTag(title: String, value: String, tag: String) {
                 style = AppTextStyles.style14GCN()
             )
         } else {
-            Spacer(modifier = Modifier.weight(0.3f)) // ✅ FIX
+            Spacer(modifier = Modifier.weight(0.3f))  // FIX
         }
 
         Row(modifier = Modifier.weight(0.7f)) {
@@ -145,7 +147,7 @@ fun ProfileRowWithTag(title: String, value: String, tag: String) {
             Text(
                 value,
                 style = AppTextStyles.style14BCN(),
-                modifier = Modifier.weight(1f) // 👈 text wrap properly
+                modifier = Modifier.weight(1f)  // text wrap properly
             )
 
             Spacer(modifier = Modifier.width(8.dp))

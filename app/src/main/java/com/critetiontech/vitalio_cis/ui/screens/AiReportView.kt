@@ -1,5 +1,10 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import com.critetiontech.ctvitalio.utils.AppGson
+
+import androidx.compose.ui.res.stringResource
+import com.critetiontech.ctvitalio.R
+
 import androidx.compose.foundation.lazy.itemsIndexed
 
 import com.critetiontech.ctvitalio.ui.feedback.AnimatedEnter
@@ -35,9 +40,7 @@ import com.critetiontech.ctvitalio.ui.theme.MyColorScheme
 import com.critetiontech.ctvitalio.viewmodel.UploadReportViewModel
 import com.google.gson.Gson
 
-// ─────────────────────────────────────────────────────────
 // SCREEN
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun AiReportScreen(viewModel: UploadReportViewModel) {
@@ -49,6 +52,15 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
     val uploadSuccess  by viewModel.uploadSuccess.collectAsStateWithLifecycle()
 
     // Navigate back to the previous screen (LabReports) after a successful save
+    val errorMessage by viewModel.errorMessage.collectAsState()
+    val toastContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let {
+            android.widget.Toast.makeText(toastContext, it, android.widget.Toast.LENGTH_LONG).show()
+            viewModel.clearError()
+        }
+    }
+
     LaunchedEffect(uploadSuccess) {
         if (uploadSuccess) {
             viewModel.resetUploadSuccess()
@@ -56,10 +68,10 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
         }
     }
 
-    // ── Parse JSON ───────────────────────────────────────
+    // Parse JSON
     val reportData = remember(responseStr) {
         if (responseStr.isNotEmpty()) {
-            try { Gson().fromJson(responseStr, ApiResponse::class.java) }
+            try { AppGson.fromJson(responseStr, ApiResponse::class.java) }
             catch (e: Exception) { ApiResponse() }
         } else ApiResponse()
     }
@@ -80,9 +92,9 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
         else -> Color(0xFFDC2626)
     }
 
-    // ── UI ───────────────────────────────────────────────
+    // UI
     CommonAppBar(
-        title = "AI Report Analysis",
+        title = stringResource(R.string.report_ai_report_analysis_title),
         actions = {
             // Save button
             val btnBg = if (isLoading) colors.borderGreyLightColor else colors.primaryBlueColor
@@ -104,11 +116,11 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                         color = Color.White
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("Saving…", style = AppTextStyles.style12WCB())
+                    Text(stringResource(R.string.report_saving_ellipsis), style = AppTextStyles.style12WCB())
                 } else {
                     Icon(Icons.Default.CloudUpload, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Save Report", style = AppTextStyles.style12WCB())
+                    Text(stringResource(R.string.report_save_report), style = AppTextStyles.style12WCB())
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -121,7 +133,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
             contentPadding = PaddingValues(bottom = 32.dp)
         ) {
 
-            // ─── Patient header card ──────────────────────
+            // Patient header card
             item {
                 Box(
                     modifier = Modifier
@@ -153,7 +165,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                             Spacer(Modifier.width(14.dp))
                             Column {
                                 Text(
-                                    text = patientDetails?.patient_name?.ifEmpty { "Patient" } ?: "Patient",
+                                    text = patientDetails?.patient_name?.ifEmpty { null } ?: stringResource(R.string.report_patient),
                                     color = Color.White,
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.Bold
@@ -186,15 +198,15 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             HeaderInfoItem(
-                                label = "Lab",
+                                label = stringResource(R.string.report_header_lab),
                                 value = patientDetails?.lab_name?.ifEmpty { "—" } ?: "—"
                             )
                             HeaderInfoItem(
-                                label = "Collected",
+                                label = stringResource(R.string.report_header_collected),
                                 value = patientDetails?.collection_date?.ifEmpty { "—" } ?: "—"
                             )
                             HeaderInfoItem(
-                                label = "Reported",
+                                label = stringResource(R.string.report_header_reported),
                                 value = patientDetails?.reported_date?.ifEmpty { "—" } ?: "—"
                             )
                         }
@@ -202,7 +214,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Status badge ─────────────────────────────
+            // Status badge
             if (status.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(16.dp))
@@ -213,7 +225,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Overall Status", style = AppTextStyles.style16BCB())
+                        Text(stringResource(R.string.report_overall_status), style = AppTextStyles.style16BCB())
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(20.dp))
@@ -240,12 +252,12 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Summary card ─────────────────────────────
+            // Summary card
             if (summary.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(16.dp))
                     AiSectionCard(
-                        title = "Summary",
+                        title = stringResource(R.string.report_summary),
                         icon = Icons.Default.Summarize,
                         colors = colors
                     ) {
@@ -258,12 +270,12 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Recommended specialty ────────────────────
+            // Recommended specialty
             if (specialty.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(12.dp))
                     AiSectionCard(
-                        title = "Recommended Specialty",
+                        title = stringResource(R.string.report_recommended_specialty),
                         icon = Icons.Default.LocalHospital,
                         colors = colors
                     ) {
@@ -290,7 +302,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Lab results section header ───────────────
+            // Lab results section header
             if (report.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(12.dp))
@@ -308,7 +320,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                                 .background(colors.primaryBlueColor)
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Test Results", style = AppTextStyles.style16BCB())
+                        Text(stringResource(R.string.report_test_results), style = AppTextStyles.style16BCB())
                         Spacer(Modifier.weight(1f))
                         Box(
                             modifier = Modifier
@@ -317,7 +329,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                "${report.size} tests",
+                                stringResource(R.string.report_tests_count, report.size),
                                 style = AppTextStyles.style12PCB()
                             )
                         }
@@ -326,7 +338,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                 }
             }
 
-            // ─── Lab result cards ─────────────────────────
+            // Lab result cards
             itemsIndexed(report) { i, item ->
                 AnimatedEnter(index = i) {
                     ReportResultCard(item = item, colors = colors)
@@ -350,7 +362,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
                         )
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            "No test results found",
+                            stringResource(R.string.report_no_test_results),
                             style = AppTextStyles.style14GCN(),
                             textAlign = TextAlign.Center
                         )
@@ -361,9 +373,7 @@ fun AiReportScreen(viewModel: UploadReportViewModel) {
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // REPORT RESULT CARD
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun ReportResultCard(item: ReportItem, colors: MyColorScheme) {
@@ -449,7 +459,7 @@ fun ReportResultCard(item: ReportItem, colors: MyColorScheme) {
                 if (!item.normal_values.isNullOrEmpty()) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            "Normal Range",
+                            stringResource(R.string.report_normal_range),
                             style = AppTextStyles.style12GCN(),
                             color = colors.textGreyColor.copy(alpha = 0.6f)
                         )
@@ -466,9 +476,7 @@ fun ReportResultCard(item: ReportItem, colors: MyColorScheme) {
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // SECTION CARD WRAPPER
-// ─────────────────────────────────────────────────────────
 
 @Composable
 fun AiSectionCard(
@@ -510,9 +518,7 @@ fun AiSectionCard(
     }
 }
 
-// ─────────────────────────────────────────────────────────
 // SMALL HELPERS
-// ─────────────────────────────────────────────────────────
 
 @Composable
 private fun PatientChip(
@@ -543,36 +549,15 @@ private fun HeaderInfoItem(label: String, value: String) {
 }
 
 /** Returns green/red/null based on whether result is within normal range */
-fun parseRangeColor(result: String, normalValues: String?): Color? {
-    if (result.isEmpty() || normalValues.isNullOrEmpty()) return null
-    return try {
-        val resultNum = result.trim().toDoubleOrNull() ?: return null
-        // Handles "3.5-5.0" or "< 200" or "> 0.5" etc.
-        when {
-            normalValues.contains("-") -> {
-                val parts = normalValues.split("-")
-                val lo = parts[0].trim().replace(",", ".").toDoubleOrNull()
-                val hi = parts[1].trim().replace(",", ".").toDoubleOrNull()
-                if (lo != null && hi != null) {
-                    if (resultNum in lo..hi) Color(0xFF16A34A) else Color(0xFFDC2626)
-                } else null
-            }
-            normalValues.startsWith("<") -> {
-                val hi = normalValues.removePrefix("<").trim().toDoubleOrNull()
-                if (hi != null) (if (resultNum < hi) Color(0xFF16A34A) else Color(0xFFDC2626)) else null
-            }
-            normalValues.startsWith(">") -> {
-                val lo = normalValues.removePrefix(">").trim().toDoubleOrNull()
-                if (lo != null) (if (resultNum > lo) Color(0xFF16A34A) else Color(0xFFDC2626)) else null
-            }
-            else -> null
-        }
-    } catch (e: Exception) { null }
-}
+/** Green inside the normal range, red outside, null when it can't be judged. Same rule as the saved isNormal. */
+fun parseRangeColor(result: String, normalValues: String?): Color? =
+    when (com.critetiontech.ctvitalio.data.repository.LabResultMapper.isWithinRange(result, normalValues)) {
+        true -> Color(0xFF16A34A)
+        false -> Color(0xFFDC2626)
+        null -> null
+    }
 
-// ─────────────────────────────────────────────────────────
 // API MODELS
-// ─────────────────────────────────────────────────────────
 
 data class ApiResponse(
     val response: List<ResponseData> = emptyList()

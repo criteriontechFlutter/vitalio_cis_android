@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// ─── Eager Grid (for small lists inside a scrollable Column) ──────────────────
+// Eager Grid (for small lists inside a scrollable Column)
 
 /**
  * Lays out [items] in a responsive grid.
@@ -58,7 +58,7 @@ fun <T> AdaptiveGrid(
     }
 }
 
-// ─── Lazy Grid (for large lists inside LazyColumn) ────────────────────────────
+// Lazy Grid (for large lists inside LazyColumn)
 
 /**
  * Extension function for [LazyListScope] that arranges items in a responsive grid.
@@ -104,7 +104,7 @@ fun <T> LazyListScope.adaptiveGridItems(
     }
 }
 
-// ─── Fixed-Column Grid ────────────────────────────────────────────────────────
+// Fixed-Column Grid
 
 /**
  * Simple grid with a fixed number of columns.

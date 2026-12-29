@@ -57,3 +57,15 @@
 -assumenosideeffects class kotlin.io.ConsoleKt {
     public static void println(...);
 }
+
+# utils/AppGson.kt reads Kotlin nullability from @kotlin.Metadata at runtime; keep the annotation
+# (and the metadata library's own classes) so release builds still fill null non-null Strings.
+-keep class kotlin.Metadata { *; }
+-keep class kotlin.metadata.** { *; }
+-dontwarn kotlin.metadata.**
+
+# SignalR (care-team chat): its hub protocol builds and reads messages with Gson reflection, and it
+# logs through slf4j with no binding on Android.
+-keep class com.microsoft.signalr.** { *; }
+-dontwarn com.microsoft.signalr.**
+-dontwarn org.slf4j.**

@@ -18,6 +18,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.critetiontech.ctvitalio.ui.screens.LoginScreen
+import com.critetiontech.ctvitalio.config.AppFeature
+import com.critetiontech.ctvitalio.ui.screens.FeatureGate
 import com.critetiontech.myapplication.utils.LocalNavController
 import com.critetiontech.ctvitalio.ui.screens.AddActivityScreen
 import com.critetiontech.ctvitalio.ui.screens.ActivityHistoryScreen
@@ -37,8 +39,10 @@ import com.critetiontech.ctvitalio.ui.screens.OmronDeviceScreen
 import com.critetiontech.ctvitalio.ui.screens.YonkerDeviceScreen
  import com.critetiontech.ctvitalio.ui.screens.DietChecklistScreen
 import com.critetiontech.ctvitalio.ui.screens.DoctorDetailsScreen
+import com.critetiontech.ctvitalio.ui.screens.SymptomHistoryScreen
 import com.critetiontech.ctvitalio.ui.screens.DrawerScreen
 import com.critetiontech.ctvitalio.ui.screens.EmergencyContactsScreen
+import com.critetiontech.ctvitalio.ui.screens.HealthShareScreen
 import com.critetiontech.ctvitalio.ui.screens.FAQScreen
 import com.critetiontech.ctvitalio.ui.screens.FamilyHealthScreen
 import com.critetiontech.ctvitalio.ui.screens.FeedbackScreen
@@ -51,6 +55,7 @@ import com.critetiontech.ctvitalio.ui.screens.InteractionInstructionView
 import com.critetiontech.ctvitalio.viewmodel.InteractionCheckerViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.critetiontech.ctvitalio.ui.screens.LabReportsScreen
+import com.critetiontech.ctvitalio.digidoctor.navigation.digiDoctorGraph
 import com.critetiontech.ctvitalio.ui.screens.ManageMedicationsPreview
 import com.critetiontech.ctvitalio.ui.screens.ManageMedicationsScreen
 import com.critetiontech.ctvitalio.ui.screens.MedicalProfileScreen
@@ -102,13 +107,30 @@ import com.critetiontech.ctvitalio.healthconnect.WearableSync
 import kotlinx.coroutines.launch
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 
 class MainActivity : ComponentActivity() {
 
+    /** Offers a newer Play Store version inside the app. */
+    private lateinit var updater: com.critetiontech.ctvitalio.update.InAppUpdater
+    private val updatePrompt = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult()
+    ) { updater.onPromptResult(it.resultCode) }
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.critetiontech.ctvitalio.utils.LocaleHelper.wrap(newBase))
+    }
+
+
     override fun onResume() {
         super.onResume()
-        // Pull new readings from the user's watch/health apps (throttled inside)
-        lifecycleScope.launch { WearableSync.syncIfDue(applicationContext) }
+        updater.check()
+        // Back in the foreground: has the plan expired (or been renewed) meanwhile?
+        com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.refresh()
+        // Pull new readings from the user's watch/health apps (throttled inside); not while locked
+        if (!com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.isLocked) {
+            lifecycleScope.launch { WearableSync.syncIfDue(applicationContext) }
+        }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -133,6 +155,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
 
         super.onCreate(savedInstanceState)
+        updater = com.critetiontech.ctvitalio.update.InAppUpdater(
+            manager = com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(applicationContext),
+            prefs = getSharedPreferences(com.critetiontech.ctvitalio.update.InAppUpdater.PREFS, MODE_PRIVATE),
+            launcher = updatePrompt,
+        )
         logPushTap(intent)
         setContent {
             val navController = rememberNavController()
@@ -162,16 +189,78 @@ class MainActivity : ComponentActivity() {
                         ) {
                             composable(Routes.DASHBOARD) { DashboardScreen() }
                             composable(Routes.LOGIN) { LoginScreen() }
-                            composable(Routes.MANAGEMEDICAIONS) { ManageMedicationsPreview() }
-                            composable(Routes.ADDMEDICINEREMINDER) { AddMedicineReminderScreen() }
-                            composable(Routes.INTERACTIONCHECKER) { InteractionCheckerScreen(viewModel = interactionViewModel) }
-                            composable(Routes.INTERACTIONINSTRUCTION) { InteractionInstructionView(viewModel = interactionViewModel) }
-                            composable(Routes.DIETCHECKLIST) { DietChecklistScreen() }
-                            composable(Routes.NUTRIENTS) { com.critetiontech.ctvitalio.ui.screens.NutrientSearchScreen() }
-                            composable(Routes.PRESCRIPTION) { PrescriptionScreen() }
-                            composable(Routes.FLUIDDATAINPUT) { FluidDataInputScreen() }
-                            composable(Routes.FLUIDOUTPUTHISTORY) { FluidOutputHistoryScreen() }
-                            composable(Routes.FLUIDINPUTHISTORY) { FluidInputHistoryScreen() }
+                            composable(Routes.LEGAL + "/{page}") { backStackEntry ->
+                                val page = backStackEntry.arguments?.getString("page")
+                                    ?.let { runCatching { com.critetiontech.ctvitalio.ui.screens.LegalPage.valueOf(it) }.getOrNull() }
+                                    ?: com.critetiontech.ctvitalio.ui.screens.LegalPage.PRIVACY
+                                com.critetiontech.ctvitalio.ui.screens.LegalWebViewScreen(page)
+                            }
+                            composable(Routes.MANAGEMEDICAIONS) { FeatureGate(AppFeature.MEDICINE) { ManageMedicationsPreview() } }
+                            composable(
+                                Routes.ADDMEDICINEREMINDER_PATTERN,
+                                arguments = listOf(
+                                    navArgument("name") { type = NavType.StringType; defaultValue = "" },
+                                    navArgument("doses") { type = NavType.IntType; defaultValue = 0 },
+                                    navArgument("note") { type = NavType.StringType; defaultValue = "" },
+                                ),
+                            ) { entry ->
+                                val args = entry.arguments
+                                FeatureGate(AppFeature.MEDICINE) {
+                                    AddMedicineReminderScreen(
+                                        prefillName = args?.getString("name").orEmpty(),
+                                        prefillDosesPerDay = args?.getInt("doses") ?: 0,
+                                        prefillNote = args?.getString("note").orEmpty(),
+                                    )
+                                }
+                            }
+                            composable(Routes.INTERACTIONCHECKER) { FeatureGate(AppFeature.INTERACTION_CHECKER) { InteractionCheckerScreen(viewModel = interactionViewModel) } }
+                            composable(Routes.INTERACTIONINSTRUCTION) { FeatureGate(AppFeature.INTERACTION_CHECKER) { InteractionInstructionView(viewModel = interactionViewModel) } }
+                            composable(Routes.DIETCHECKLIST) { FeatureGate(AppFeature.DIET) { DietChecklistScreen() } }
+                            composable(Routes.NUTRIENTS) { FeatureGate(AppFeature.DIET) { com.critetiontech.ctvitalio.ui.screens.NutrientSearchScreen() } }
+                            composable(Routes.DIET_BOX) { FeatureGate(AppFeature.DIET) { com.critetiontech.ctvitalio.ui.screens.DietBoxScreen() } }
+                            composable(
+                                Routes.DIET_PLAN_BUILDER,
+                                arguments = listOf(navArgument("planId") { type = NavType.IntType; defaultValue = -1 }),
+                            ) { entry ->
+                                val planId = entry.arguments?.getInt("planId")?.takeIf { it > 0 }
+                                FeatureGate(AppFeature.DIET) { com.critetiontech.ctvitalio.ui.screens.DietPlanBuilderScreen(planId = planId) }
+                            }
+                            composable(
+                                Routes.DIET_ADD_FOOD,
+                                arguments = listOf(navArgument("mealTimeId") { type = NavType.IntType }),
+                            ) { entry ->
+                                FeatureGate(AppFeature.DIET) { com.critetiontech.ctvitalio.ui.screens.DietAddFoodScreen(mealTimeId = entry.arguments?.getInt("mealTimeId") ?: 1) }
+                            }
+                            composable(Routes.NUTRITION_ANALYTICS) { FeatureGate(AppFeature.DIET) { com.critetiontech.ctvitalio.ui.screens.NutritionAnalyticsScreen() } }
+                            composable(Routes.PRESCRIPTION) { FeatureGate(AppFeature.PRESCRIPTIONS) { PrescriptionScreen() } }
+                            composable(Routes.PAYMENT_HISTORY) { FeatureGate(AppFeature.SUBSCRIPTION) { com.critetiontech.ctvitalio.ui.screens.PaymentHistoryScreen() } }
+                            composable(Routes.MY_SUBSCRIPTION) { FeatureGate(AppFeature.SUBSCRIPTION) { com.critetiontech.ctvitalio.ui.screens.SubscriptionScreen() } }
+                            composable(
+                                Routes.UPGRADE_PLAN_PATTERN,
+                                arguments = listOf(navArgument("mode") { type = NavType.StringType; defaultValue = "" }),
+                            ) { FeatureGate(AppFeature.SUBSCRIPTION) { com.critetiontech.ctvitalio.ui.screens.UpgradePlanScreen() } }
+                            composable(
+                                Routes.PRESCRIPTION_DETAIL,
+                                arguments = listOf(
+                                    navArgument("pmId") { type = NavType.IntType },
+                                    navArgument("doctor") { type = NavType.StringType; defaultValue = "" },
+                                    navArgument("dept") { type = NavType.StringType; defaultValue = "" },
+                                    navArgument("date") { type = NavType.StringType; defaultValue = "" },
+                                )
+                            ) { entry ->
+                                val args = entry.arguments
+                                FeatureGate(AppFeature.PRESCRIPTIONS) {
+                                    com.critetiontech.ctvitalio.ui.screens.PrescriptionDetailScreen(
+                                        pmId = args?.getInt("pmId") ?: 0,
+                                        doctorName = args?.getString("doctor")?.takeIf { it.isNotBlank() },
+                                        departmentName = args?.getString("dept")?.takeIf { it.isNotBlank() },
+                                        visitDate = args?.getString("date")?.takeIf { it.isNotBlank() },
+                                    )
+                                }
+                            }
+                            composable(Routes.FLUIDDATAINPUT) { FeatureGate(AppFeature.FLUID) { FluidDataInputScreen() } }
+                            composable(Routes.FLUIDOUTPUTHISTORY) { FeatureGate(AppFeature.FLUID) { FluidOutputHistoryScreen() } }
+                            composable(Routes.FLUIDINPUTHISTORY) { FeatureGate(AppFeature.FLUID) { FluidInputHistoryScreen() } }
                             composable(
                                 route = "${Routes.VITALHISTORY}?vitalIds={vitalIds}&vitalName={vitalName}&unit={unit}",
                                 arguments = listOf(
@@ -183,34 +272,34 @@ class MainActivity : ComponentActivity() {
                                 val vitalIds = backStackEntry.arguments?.getString("vitalIds") ?: ""
                                 val vitalName = backStackEntry.arguments?.getString("vitalName") ?: "Vital"
                                 val unit = backStackEntry.arguments?.getString("unit") ?: ""
-                                VitalHistoryScreen(vitalIds = vitalIds, vitalName = vitalName, unit = unit)
+                                FeatureGate(AppFeature.VITALS) { VitalHistoryScreen(vitalIds = vitalIds, vitalName = vitalName, unit = unit) }
                             }
                             composable(
                                 Routes.ADDLABRESULTS
                             ) {
 
-                                AddLabResultsScreen(
+                                FeatureGate(AppFeature.LAB_REPORTS) { AddLabResultsScreen(
 
                                     viewModel =
                                         uploadReportViewModel
-                                )
+                                ) }
                             }
 
                             composable(
                                 Routes.AIREPORT
                             ) {
 
-                                AiReportScreen(
+                                FeatureGate(AppFeature.LAB_REPORTS) { AiReportScreen(
 
                                     viewModel =
                                         uploadReportViewModel
-                                )
+                                ) }
                             }
                             composable(Routes.UPLOADPRESCRIPTION) {
-                                UploadPrescriptionScreen(viewModel = uploadPrescriptionViewModel)
+                                FeatureGate(AppFeature.PRESCRIPTIONS) { UploadPrescriptionScreen(viewModel = uploadPrescriptionViewModel) }
                             }
                             composable(Routes.PRESCRIPTIONANALYSIS) {
-                                PrescriptionAnalysisScreen(viewModel = uploadPrescriptionViewModel)
+                                FeatureGate(AppFeature.PRESCRIPTIONS) { PrescriptionAnalysisScreen(viewModel = uploadPrescriptionViewModel) }
                             }
                             composable(
                                 route = Routes.CONNECTION + "/{vitalName}/{unitName}"
@@ -230,16 +319,17 @@ class MainActivity : ComponentActivity() {
                             }
                             composable(Routes.ARTICALEDETAILS) { ArticleDetailScreen() }
                             composable(Routes.MYOBSERVERS) { MyObserversScreen() }
-                            composable(Routes.FAMILYHEALTH) { FamilyHealthScreen() }
-                            composable(Routes.ADDACTIVITY) { AddActivityScreen() }
-                            composable(Routes.ACTIVITYHISTORY) { ActivityHistoryScreen() }
+                            composable(Routes.FAMILYHEALTH) { FeatureGate(AppFeature.FAMILY_HEALTH_HISTORY) { FamilyHealthScreen() } }
+                            composable(Routes.ADDACTIVITY) { FeatureGate(AppFeature.ACTIVITY) { AddActivityScreen() } }
+                            composable(Routes.ACTIVITYHISTORY) { FeatureGate(AppFeature.ACTIVITY) { ActivityHistoryScreen() } }
                             composable(Routes.REMINDERS) { RemindersScreen() }
-                            composable(Routes.EMERGENCYCONTACTS) { EmergencyContactsScreen() }
+                            composable(Routes.EMERGENCYCONTACTS) { FeatureGate(AppFeature.EMERGENCY_CONTACTS) { EmergencyContactsScreen() } }
+                            composable(Routes.HEALTHSHARE) { FeatureGate(AppFeature.SHARE_HEALTH_RECORDS) { HealthShareScreen() } }
                             composable(Routes.CONNECTWATCH) { ConnectWatchScreen() }
                             composable(Routes.SHAREDACCOUNT) { SharedAccountScreen() }
                             composable(Routes.ADDMEMBER) { AddMemberScreen() }
-                            composable(Routes.FAQ) { FAQScreen() }
-                            composable(Routes.FEEDBACK) { FeedbackScreen() }
+                            composable(Routes.FAQ) { FeatureGate(AppFeature.FAQ) { FAQScreen() } }
+                            composable(Routes.FEEDBACK) { FeatureGate(AppFeature.FEEDBACK) { FeedbackScreen() } }
                             composable(
                                 Routes.OTP,
                                 arguments = listOf(navArgument("mobile") { type = NavType.StringType })
@@ -247,7 +337,7 @@ class MainActivity : ComponentActivity() {
                                 val mobile = backStackEntry.arguments?.getString("mobile") ?: ""
                                 OtpScreen(mobile = mobile)
                             }
-                            composable(Routes.SELECTCLINIC) { SelectClinicScreen() }
+                            composable(Routes.SELECTCLINIC) { FeatureGate(AppFeature.APPOINTMENTS) { SelectClinicScreen() } }
                             composable(Routes.MEDICALPROFILE) { MedicalProfileScreen() }
                             composable(Routes.BOOKINGDETAILS+"/{bookingDetails}",
                                 arguments = listOf(
@@ -258,8 +348,8 @@ class MainActivity : ComponentActivity() {
                                 val bookingDetails =
                                     Gson().fromJson(json, BookingDetails::class.java)
 
-                                BookingDetailsScreen(
-                                    bookingDetails =bookingDetails) }
+                                FeatureGate(AppFeature.APPOINTMENTS) { BookingDetailsScreen(
+                                    bookingDetails =bookingDetails) } }
 
                             composable(Routes.BOOKINGCONFERMATION+"/{bookingDetails}",
 
@@ -273,10 +363,10 @@ class MainActivity : ComponentActivity() {
                                 val bookingDetails =
                                     Gson().fromJson(json, BookingDetails::class.java)
 
-                                BookingConfirmationScreen(
+                                FeatureGate(AppFeature.APPOINTMENTS) { BookingConfirmationScreen(
                                 bookingDetails =bookingDetails
 
-                            )
+                            ) }
                             }
                             composable(Routes.DOCTORDETAILS+"/{doctorId}/{days}",
                                 arguments = listOf(
@@ -287,23 +377,26 @@ class MainActivity : ComponentActivity() {
 
                                 val doctorId = backStackEntry.arguments?.getString("doctorId") ?: ""
                                 val days = backStackEntry.arguments?.getString("days") ?: ""
-                                DoctorDetailsScreen(
+                                FeatureGate(AppFeature.APPOINTMENTS) { DoctorDetailsScreen(
                                     doctorId = doctorId,
                                     days = days,
-                                 )}
+                                 ) } }
 
 
-                            composable(Routes.ALLERGIESSCREEN) { AllergiesScreen() }
-                            composable(Routes.VITALS) { VitalsScreen() }
-                            composable(Routes.SYMPTOMSTRACKER) { SymptomTrackerScreen() }
-                            composable(Routes.APPOINTMENTS) { FindDoctorsTopSection() }
-                            composable(Routes.SYMPTOMS) { SymptomsView() }
-                            composable(Routes.MANAGE_MEDICINE) { ManageMedicationsScreen() }
-                            composable(Routes.MEDICINE) { MedicineReminderScreen() }
+                            composable(Routes.ALLERGIESSCREEN) { FeatureGate(AppFeature.ALLERGIES) { AllergiesScreen() } }
+                            composable(Routes.VITALS) { FeatureGate(AppFeature.VITALS) { VitalsScreen() } }
+                            composable(Routes.SYMPTOMSTRACKER) { FeatureGate(AppFeature.SYMPTOMS) { SymptomTrackerScreen() } }
+                            composable(Routes.APPOINTMENTS) { FeatureGate(AppFeature.APPOINTMENTS) { FindDoctorsTopSection() } }
+                            composable(Routes.SYMPTOMS) { FeatureGate(AppFeature.SYMPTOMS) { SymptomsView() } }
+                            composable(Routes.SYMPTOMSHISTORY) { FeatureGate(AppFeature.SYMPTOMS) { SymptomHistoryScreen() } }
+                            composable(Routes.MANAGE_MEDICINE) { FeatureGate(AppFeature.MEDICINE) { ManageMedicationsScreen() } }
+                            composable(Routes.MEDICINE) { FeatureGate(AppFeature.MEDICINE) { MedicineReminderScreen() } }
                             composable(Routes.DRAWER) { DrawerScreen() }
                             composable(Routes.PERSONALIFSCREEN) { PersonalInfoScreen() }
-                            composable(Routes.LABREPORTS) { LabReportsScreen() }
-                            composable(Routes.FINDDOCTOR) { PreviewFindDoctors() }
+                            composable(Routes.LABREPORTS) { FeatureGate(AppFeature.LAB_REPORTS) { LabReportsScreen() } }
+                            // Digi Doctor features (client 1285 only): see digidoctor/
+                            digiDoctorGraph()
+                            composable(Routes.FINDDOCTOR) { FeatureGate(AppFeature.APPOINTMENTS) { PreviewFindDoctors() } }
                             composable(Routes.RESEARCHARTICLES) { ResearchArticlesScreen() }
                             composable(Routes.HEALTHCONNECTSYNC) { HealthConnectSyncScreen() }
                             composable(Routes.PERMISSIONS) { com.critetiontech.ctvitalio.ui.screens.PermissionsScreen() }
@@ -334,7 +427,8 @@ class MainActivity : ComponentActivity() {
                             composable(Routes.DIGITAL_TWIN) { com.critetiontech.ctvitalio.ui.screens.DigitalTwinScreen() }
                             composable(Routes.HEALTH_ORBIT) { com.critetiontech.ctvitalio.ui.screens.HealthOrbitScreen() }
                             composable(Routes.EDITPROFILE) { com.critetiontech.ctvitalio.ui.screens.EditProfileScreen() }
-                            composable(Routes.MEDICINE_REMINDER_SETTINGS) { com.critetiontech.ctvitalio.ui.screens.MedicineReminderSettingsScreen() }
+                            composable(Routes.MEDICINE_REMINDER_SETTINGS) { FeatureGate(AppFeature.MEDICINE) { com.critetiontech.ctvitalio.ui.screens.MedicineReminderSettingsScreen() } }
+                            composable(Routes.FEATURE_FLAGS_ADMIN) { com.critetiontech.ctvitalio.ui.screens.FeatureFlagsAdminScreen() }
                         }
 
                         // Status/navigation bar icons that stay readable on every page: dark icons
@@ -342,6 +436,25 @@ class MainActivity : ComponentActivity() {
                         // login/OTP header. Home sets its own (it changes while pulling down).
                         val backStack by navController.currentBackStackEntryAsState()
                         val route = backStack?.destination?.route
+
+                        // Expired plan: the lock screen covers every page but those needed to renew,
+                        // however the page was reached (drawer, tabs, a notification, voice).
+                        val gate by com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.state.collectAsState()
+                        androidx.compose.runtime.LaunchedEffect(route) {
+                            com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.refresh()
+                        }
+                        val locked = gate as? com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.State.Locked
+                        if (locked != null && route != null &&
+                            route !in com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.allowedRoutes
+                        ) {
+                            com.critetiontech.ctvitalio.ui.screens.SubscriptionLockedScreen(locked.plan)
+                        }
+                        val updateReady by updater.readyToInstall.collectAsState()
+                        com.critetiontech.ctvitalio.ui.components.UpdateReadyBar(
+                            // Only on Home, where it covers nothing: on other pages it would sit on Login/Save buttons.
+                            visible = updateReady && route == Routes.DASHBOARD,
+                            onRestart = updater::install, onLater = updater::hideRestart,
+                        )
                         val darkTheme = com.critetiontech.ctvitalio.ui.theme.isAppDark
                         val view = androidx.compose.ui.platform.LocalView.current
                         androidx.compose.runtime.LaunchedEffect(route, darkTheme) {
@@ -362,6 +475,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        updater.release()
         VoiceNavigationManager.releaseTts()
     }
 }

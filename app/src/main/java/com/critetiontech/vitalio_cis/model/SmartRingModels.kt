@@ -15,7 +15,7 @@ data class UltrahumanResponseValue(
     val vitalInsights: List<UltrahumanVitalInsightItem>? = null
 )
 
-// ── 1. Last vital ─────────────────────────────────────────────────────────────
+// 1. Last vital
 // Gson reads numeric JSON into String fields and quoted numbers into Double,
 // so vitalPosition / userID (Int or String) and vitalValue (Int or Double) are safe.
 data class UltrahumanLastVitalItem(
@@ -40,7 +40,7 @@ data class UltrahumanLastVitalItem(
         }
 }
 
-// ── 2. Sleep metrics (vitalValue is an embedded JSON string) ─────────────────
+// 2. Sleep metrics (vitalValue is an embedded JSON string)
 data class UltrahumanSleepMetricItem(
     val pmId: Int? = null,
     val vitalID: Int? = null,
@@ -120,7 +120,7 @@ data class SleepSpo2(
 
 data class SleepCyclesData(@SerializedName("Title") val title: String? = null)
 
-// ── 3. Vital insights (insightJson is an embedded JSON string) ───────────────
+// 3. Vital insights (insightJson is an embedded JSON string)
 data class UltrahumanVitalInsightItem(
     val pid: Int? = null,
     val insightDate: String? = null,
@@ -162,7 +162,7 @@ data class InsightCategoryItem(
     val displayTag: String? get() = quality ?: status ?: progress ?: level
 }
 
-// ── Combined dashboard model ──────────────────────────────────────────────────
+// Combined dashboard model
 data class UltrahumanDashboardData(
     val lastVitals: List<UltrahumanLastVitalItem> = emptyList(),
     val sleepDetail: UltrahumanSleepDetail? = null,

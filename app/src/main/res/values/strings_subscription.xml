@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_menu_my_subscription">My Subscription</string>
+    <string name="sub_title">My Subscription</string>
+    <string name="sub_current_plan">Current Plan</string>
+    <string name="sub_per_patient_month">/ patient / month</string>
+    <plurals name="sub_renews_in_days">
+        <item quantity="one">Renews in %1$d Day</item>
+        <item quantity="other">Renews in %1$d Days</item>
+    </plurals>
+    <string name="sub_renewal_due">Renewal due</string>
+    <string name="sub_next_renewal_on">Next renewal on %1$s.</string>
+    <string name="sub_plan_details">Plan Details</string>
+    <string name="sub_plan_start_date">Plan start date</string>
+    <string name="sub_validity">Validity</string>
+    <string name="sub_next_renewal_date">Next renewal Date</string>
+    <string name="sub_status">Status</string>
+    <string name="sub_included_features">Included features in %1$s</string>
+    <string name="sub_feature_full">Full access</string>
+    <string name="sub_feature_limit">Cap %1$d</string>
+    <string name="sub_upgrade_plan">Upgrade Plan</string>
+    <string name="sub_view_payment_history">View Payment History</string>
+    <string name="sub_coming_soon">Coming soon</string>
+    <string name="sub_none_title">No active subscription</string>
+    <string name="sub_none_body">You don\'t have a subscription plan yet.</string>
+    <string name="sub_load_failed">Couldn\'t load your subscription. Please try again.</string>
+    <string name="sub_retry">Retry</string>
+    <string name="sub_renewal_notif_title">Your plan renews soon</string>
+    <string name="sub_renewal_notif_text_plan">%1$s renews on %2$s. Open My Subscription to review it.</string>
+    <string name="sub_renewal_notif_text">Your subscription renews on %1$s. Open My Subscription to review it.</string>
+    <!-- Upgrade Plan / Confirm & Pay -->
+    <string name="up_choose_plan">Choose Your Subscription Plan</string>
+    <string name="up_addons">Add-ons</string>
+    <string name="up_addon_price">%1$s / month</string>
+    <string name="up_per_cycle">/ patient / %1$s</string>
+    <string name="up_cycle_default">month</string>
+    <string name="up_included_features">Included features</string>
+    <string name="up_continue">Continue</string>
+    <string name="up_continue_with">Continue with %1$s</string>
+    <string name="up_load_failed">Couldn\'t load the plans. Please try again.</string>
+    <string name="up_no_plans">No plans are available right now.</string>
+    <string name="up_confirm_pay">Confirm &amp; Pay</string>
+    <string name="up_order_summary">Order Summary</string>
+    <string name="up_item">Item</string>
+    <string name="up_billing_cycle">Billing Cycle</string>
+    <string name="up_subtotal">Subtotal</string>
+    <string name="up_discount">Discount</string>
+    <string name="up_taxes">Taxes</string>
+    <string name="up_total_payable">Total Payable</string>
+    <string name="up_payment_method">Payment Method</string>
+    <string name="up_pay_upi_sub">Pay with any UPI app</string>
+    <string name="up_pay_card_sub">Visa Mastercard RuPay</string>
+    <string name="up_pay_netbanking_sub">All Major Banks Supported</string>
+    <string name="up_pay_cash_sub">Pay at the clinic</string>
+    <string name="up_pay_modes_failed">Couldn\'t load payment methods.</string>
+    <string name="up_continue_payment">Continue to Payment</string>
+    <string name="up_done_title">Plan upgraded</string>
+    <string name="up_done_body">You\'re now on %1$s.</string>
+    <string name="up_done_action">Done</string>
+    <string name="sub_last_plan">Last Plan</string>
+    <string name="sub_expired">Plan expired</string>
+    <string name="sub_expired_on">Plan expired on %1$s</string>
+    <string name="sub_expired_body">The app is locked until you renew. Your health records are safe and will be there when you come back.</string>
+    <string name="sub_paused_features">Paused features in %1$s</string>
+    <string name="sub_renew_tier">Renew %1$s</string>
+    <string name="sub_renew_tier_price">Renew %1$s · %2$s</string>
+    <string name="sub_choose_other_plan">Choose a different plan</string>
+    <string name="sub_view_plans">View Plans</string>
+    <string name="up_renew_plan">Renew Plan</string>
+    <string name="up_type">Type</string>
+    <string name="up_type_renewal">Renewal</string>
+    <string name="up_pay_amount">Pay · %1$s</string>
+    <string name="up_renew_done_title">Plan renewed</string>
+    <string name="up_cycle_quarter">quarter</string>
+    <string name="up_cycle_half_year">6 months</string>
+    <string name="up_cycle_year">year</string>
+    <!-- Payment History -->
+    <string name="ph_title">Payment History</string>
+    <string name="ph_subscription_payment">Subscription plan</string>
+    <string name="ph_paid">Paid</string>
+    <string name="ph_due">Due %1$s</string>
+    <string name="ph_invoice">Invoice</string>
+    <string name="ph_invoice_title">Invoice</string>
+    <string name="ph_bill_no">Bill No.</string>
+    <string name="ph_date">Date</string>
+    <string name="ph_balance">Balance</string>
+    <string name="ph_empty">No payments yet.</string>
+    <string name="ph_load_failed">Couldn\'t load your payments. Please try again.</string>
+    <string name="sub_locked_title">Your plan has expired</string>
+    <string name="sub_locked_body">Renew your plan to keep using Vitalio.</string>
+
+    <!-- Voice entries allowed by the plan -->
+    <string name="voice_limit_reached">You have used all %1$d voice entries in your plan. Renew or upgrade your plan to keep using voice, or add readings by typing.</string>
+    <string name="voice_not_in_plan">Voice entry is not included in your plan.</string>
+</resources>

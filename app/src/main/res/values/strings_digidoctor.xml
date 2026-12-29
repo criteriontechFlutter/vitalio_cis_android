@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Digi Doctor: investigation history (client 1346) -->
+    <string name="dd_inv_title">Investigations</string>
+    <string name="dd_inv_home_subtitle">Lab, radiology and microbiology reports from the hospital</string>
+    <string name="dd_inv_tab_lab">Lab tests</string>
+    <string name="dd_inv_tab_radiology">Radiology</string>
+    <string name="dd_inv_tab_microbiology">Microbiology</string>
+    <string name="dd_inv_period_all">All</string>
+    <string name="dd_inv_period_3">Last 3 months</string>
+    <string name="dd_inv_period_6">Last 6 months</string>
+    <string name="dd_inv_period_12">Last 12 months</string>
+    <string name="dd_inv_report_no">Report no. %1$s</string>
+    <string name="dd_inv_tests_count">%1$d tests</string>
+    <string name="dd_inv_tests_count_one">1 test</string>
+    <string name="dd_inv_empty_lab">No lab reports in this period</string>
+    <string name="dd_inv_empty_radiology">No radiology reports yet</string>
+    <string name="dd_inv_empty_microbiology">No microbiology reports yet</string>
+    <string name="dd_inv_empty_report">This report has no results yet</string>
+    <string name="dd_inv_load_failed">Could not load reports. Check your connection.</string>
+    <string name="dd_inv_retry">Retry</string>
+    <string name="dd_inv_col_test">Test</string>
+    <string name="dd_inv_col_result">Result</string>
+    <string name="dd_inv_col_range">Normal range</string>
+    <string name="dd_inv_abnormal">Out of range</string>
+    <string name="dd_inv_abnormal_count">%1$d out of range</string>
+    <string name="dd_inv_all_normal">All normal</string>
+    <string name="dd_inv_view_trend">View trend of %1$s</string>
+    <string name="dd_inv_trend_title">Trend</string>
+    <string name="dd_inv_trend_empty">Not enough readings for a trend</string>
+    <string name="dd_inv_trend_latest">Latest</string>
+    <string name="dd_inv_trend_range">Normal range %1$s – %2$s</string>
+    <string name="dd_inv_trend_history">All readings</string>
+    <string name="dd_inv_collected">Collected %1$s</string>
+    <string name="dd_inv_culture_sterile">Culture sterile</string>
+    <string name="dd_inv_remark">Remark</string>
+    <string name="dd_inv_open_images">Open images</string>
+    <string name="dd_inv_images_title">Radiology images</string>
+    <string name="dd_inv_image_link">Image set %1$d</string>
+    <string name="dd_inv_no_app">No app found to open this link</string>
+
+    <!-- Digi Doctor: OPD prescriptions (client 1346) -->
+    <string name="dd_rx_title">Prescriptions</string>
+    <string name="dd_rx_home_subtitle">Your doctor visits and prescribed medicines</string>
+    <string name="dd_rx_empty">No prescriptions yet</string>
+    <string name="dd_rx_doctor_unknown">Doctor</string>
+    <string name="dd_rx_detail_title">Prescription</string>
+    <string name="dd_rx_detail_empty">Nothing was recorded for this visit</string>
+    <string name="dd_rx_vitals">Vitals</string>
+    <string name="dd_rx_vital_bp">Blood pressure</string>
+    <string name="dd_rx_vital_pulse">Pulse</string>
+    <string name="dd_rx_vital_temp">Temperature</string>
+    <string name="dd_rx_vital_rbs">Blood sugar (RBS)</string>
+    <string name="dd_rx_vital_weight">Weight</string>
+    <string name="dd_rx_vital_height">Height</string>
+    <string name="dd_rx_vital_iop_right">Eye pressure (right)</string>
+    <string name="dd_rx_vital_iop_left">Eye pressure (left)</string>
+    <string name="dd_rx_vital_normal">Normal</string>
+    <string name="dd_rx_medicines">Medicines</string>
+    <string name="dd_rx_duration">for %1$s</string>
+    <string name="dd_rx_add_reminder">Add reminder</string>
+    <string name="dd_rx_clinical_notes">Doctor\'s notes</string>
+    <string name="dd_rx_notes_symptoms">Symptoms</string>
+    <string name="dd_rx_notes_history">Medical history</string>
+    <string name="dd_rx_notes_examination">Physical examination</string>
+    <string name="dd_rx_notes_diagnosis">Diagnosis</string>
+    <string name="dd_rx_notes_other">Notes</string>
+    <string name="dd_rx_diet">Diet advice</string>
+    <string name="dd_rx_diet_recommended">Recommended</string>
+    <string name="dd_rx_diet_avoid">Avoid</string>
+    <string name="dd_rx_diet_other">Other advice</string>
+    <!-- Device-only reminder for a prescribed medicine -->
+    <string name="dd_rem_title">Medicine reminder</string>
+    <string name="dd_rem_times">Remind me at</string>
+    <string name="dd_rem_add_time">Add time</string>
+    <string name="dd_rem_remove_time">Remove time</string>
+    <string name="dd_rem_ongoing">Keep reminding</string>
+    <string name="dd_rem_ongoing_hint">Until you turn it off</string>
+    <string name="dd_rem_days">For</string>
+    <plurals name="dd_rem_day_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="dd_rem_until">Last reminder on %1$s</string>
+    <string name="dd_rem_device_only">This reminder is saved on this phone only.</string>
+    <string name="dd_rem_save">Save reminder</string>
+    <string name="dd_rem_delete">Remove reminder</string>
+    <string name="dd_rem_saved">Reminder set</string>
+    <string name="dd_rem_removed">Reminder removed</string>
+    <string name="dd_rem_saved_setup">Reminder set. Allow these so it can ring on time.</string>
+    <string name="dd_rem_set_at">Reminder · %1$s</string>
+</resources>

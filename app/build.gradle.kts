@@ -16,8 +16,12 @@ android {
         applicationId = "com.critetiontech.ctvitalio"
         minSdk = 26
         targetSdk = 36
-        versionCode = 34
-        versionName = "2.0.27"
+        // Version lives in version.properties at the repo root (shared with :wear)
+        val versionProps = Properties().apply {
+            rootProject.file("version.properties").inputStream().use { load(it) }
+        }
+        versionCode = versionProps.getProperty("VERSION_CODE").trim().toInt()
+        versionName = versionProps.getProperty("VERSION_NAME").trim()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -42,8 +46,8 @@ android {
     //   RELEASE_STORE_PASSWORD=...
     //   RELEASE_KEY_ALIAS=...
     //   RELEASE_KEY_PASSWORD=...
-    // Until those are set the build falls back to the debug key, which is what
-    // Play currently has registered as the upload key.
+    // Until those are set the build falls back to the debug key. That is fine for local
+    // testing only: never upload a debug-signed bundle to Play.
     val signingProps = Properties().apply {
         rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
     }
@@ -86,6 +90,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    testOptions {
+        // JVM unit tests run against stubbed android.jar; without this any android.util.Log call in code
+        // under test (e.g. the Omron parser) throws "Method d in android.util.Log not mocked".
+        unitTests.isReturnDefaultValues = true
     }
 }
 
@@ -150,6 +159,9 @@ dependencies {
     // OkHttp Logging
     implementation(libs.logging.interceptor)
 
+    // SignalR: live chat messages from the care team (ChatService's ChatHubService)
+    implementation("com.microsoft.signalr:signalr:11.0.1")
+
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
 
@@ -179,15 +191,24 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-crashlytics:20.1.1")
     implementation("com.google.firebase:firebase-analytics:23.2.0")
+    // Feature switches: read from Remote Config; the admin page writes them to Firestore
+    implementation("com.google.firebase:firebase-config")
+    implementation("com.google.firebase:firebase-firestore")
 
     // Android Health Connect — pulls data from Wear OS / Samsung Health / Google Fit
     implementation(libs.androidx.connect.client)
     // OMRON Connectivity Library 3.5.2 (partner SDK) — Bluetooth BP monitors and scales
     implementation(files("libs/omronconnectivitylibrary.aar"))
 
+    // Offers a newer Play Store version inside the app (update/InAppUpdater.kt)
+    implementation("com.google.android.play:app-update:2.1.0")
+
     // LiveKit: video calls with the doctor (teleconsultation)
     implementation("io.livekit:livekit-android:2.29.1")
 
     // Retries medicine "taken" logs from alarms when offline
     implementation(libs.androidx.work.runtime)
+
+    // Reads Kotlin nullability at runtime so null JSON text never reaches a non-null String (utils/AppGson.kt)
+    implementation("org.jetbrains.kotlin:kotlin-metadata-jvm:2.2.10")
  }

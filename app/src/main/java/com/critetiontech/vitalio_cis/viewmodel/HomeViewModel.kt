@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.viewmodel
 
+import com.critetiontech.ctvitalio.utils.AppGson
+
 import com.critetiontech.ctvitalio.ui.feedback.Haptics
 
 import android.util.Log
@@ -23,6 +25,10 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
+import com.critetiontech.ctvitalio.data.offline.OfflineOutbox
+import com.critetiontech.ctvitalio.data.offline.PendingEntries
+import kotlinx.coroutines.flow.drop
+
 class HomeViewModel : ViewModel() {
 
     private val prefs = AppDependencies.prefs
@@ -38,55 +44,122 @@ class HomeViewModel : ViewModel() {
     private val _appointments = MutableStateFlow<List<UpcomingAppointment>>(emptyList())
     val appointments: StateFlow<List<UpcomingAppointment>> = _appointments
 
+    private val _visitInfo = MutableStateFlow<com.critetiontech.ctvitalio.model.PatientVisitInfo?>(null)
+    /** Next visit date and diagnosis from the dashboard; null when the server sent neither. */
+    val visitInfo: StateFlow<com.critetiontech.ctvitalio.model.PatientVisitInfo?> = _visitInfo
+
+    private val _careNurseId = MutableStateFlow<Int?>(null)
+    /** The nurse the chat goes to (dashboard's activeMember); null until loaded or when none is assigned. */
+    val careNurseId: StateFlow<Int?> = _careNurseId
+
+    private val _dashboardLoaded = MutableStateFlow(false)
+    /** True once the dashboard has answered, so the chat can tell "no nurse" from "still loading". */
+    val dashboardLoaded: StateFlow<Boolean> = _dashboardLoaded
+
+    private val _dashboardFailed = MutableStateFlow(false)
+    /** The dashboard couldn't be loaded and nothing was saved: "no nurse" would be a guess. */
+    val dashboardFailed: StateFlow<Boolean> = _dashboardFailed
+
     private val _dailyMedicines = MutableStateFlow<List<com.critetiontech.ctvitalio.model.MedicineItem>>(emptyList())
     val dailyMedicines: StateFlow<List<com.critetiontech.ctvitalio.model.MedicineItem>> = _dailyMedicines
 
+    private val _dietOverview = MutableStateFlow<com.critetiontech.ctvitalio.model.DailyDietOverview?>(null)
+    val dietOverview: StateFlow<com.critetiontech.ctvitalio.model.DailyDietOverview?> = _dietOverview
+
+    private val _dietOverviewLoading = MutableStateFlow(true)
+    val dietOverviewLoading: StateFlow<Boolean> = _dietOverviewLoading
+
     init {
+        // Offline logs uploaded: the dashboard's latest vitals now include them.
+        viewModelScope.launch {
+            OfflineOutbox.lastSyncedAt.drop(1).collect { fetchDashboardNoCache() }
+        }
         // A dose was logged from a medicine alarm; refresh so the card shows it as taken.
         viewModelScope.launch {
             MedicineIntakeEvents.changed.collect { refreshTodayMedicines() }
         }
     }
 
-    fun fetchDashboard() {
+    /** When the last full load finished; coming back to Home within a minute reuses it. */
+    private var lastLoadedAt = 0L
+
+    /**
+     * Loads Home. Opening Home again (e.g. back from another screen) within a minute of the last
+     * load keeps what's shown, since these APIs take 10-18 s; [force] (pull-to-refresh) always reloads.
+     */
+    fun fetchDashboard(force: Boolean = false) {
+        if (!force && _loading.value) return
+        if (!force && System.currentTimeMillis() - lastLoadedAt < 60_000L) return
         viewModelScope.launch {
             _loading.value = true
-            val patient = prefs.getPatient() ?: run { _loading.value = false; return@launch }
-            try {
-                // 1. Fetch Dashboard (Vitals + Appointments)
-                val params = mapOf("UHID" to patient.uhId, "clientId" to patient.clientId.toString())
-                val response = ApiHelper().callApi(
-                    MyApplication.appContext,
-                    endpoints.getPatientDashboardData,
-                    cacheResponse = true
-                ) { url ->
-                    ApiClients.module4082.dynamicGet(url = url, params = params)
-                }
-                if (response.isSuccessful) {
-                    val body = response.body()?.string()
-                    val parsed = Gson().fromJson(body, DashboardResponse::class.java)
-                    if (parsed.status == 1) {
-                        _vitalList.value = parsed.responseValue.latestVitals
-                        _appointments.value = parsed.responseValue.upcomingAppointments
-                    }
-                }
-
-                // 2. Fetch Full Daily Medicine Intake (To show upcoming/taken status)
-                val currentDate = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
-                val medsRes = AppDependencies.fetchMedicineIntake()(patient.pid, currentDate, patient.clientId)
-                if (medsRes is com.critetiontech.ctvitalio.domain.model.DomainResult.Success) {
-                    val allMeds = medsRes.data.flatMap { it.medicineData }
-                        .filter { it.medicineName.isNotBlank() }
-                        .sortedBy { it.scheduledDateTime }
-                        .withLocallyTaken(MyApplication.appContext)
-                    _dailyMedicines.value = allMeds
-                    MedicineReminderScheduler.requestSync(MyApplication.appContext)
-                }
-
-            } catch (e: Exception) {
-                Log.e("HomeViewModel", "fetchDashboard error: ${e.message}")
+            // Vitals/appointments and today's medicines come from two slow APIs (~10 s each);
+            // load them side by side instead of one after the other.
+            kotlinx.coroutines.coroutineScope {
+                launch { loadDashboard(cache = true) }
+                launch { refreshTodayMedicines(syncReminders = true) }
             }
+            lastLoadedAt = System.currentTimeMillis()
             _loading.value = false
+        }
+    }
+
+    /** Vitals and upcoming appointments. */
+    private suspend fun loadDashboard(cache: Boolean) {
+        val patient = prefs.getPatient() ?: return
+        // Show the saved dashboard at once; on a weak network the call below can take a while
+        if (cache && _vitalList.value.isEmpty()) {
+            ApiHelper().cachedBody(MyApplication.appContext, endpoints.getPatientDashboardData)
+                ?.let { saved -> runCatching { applyDashboard(saved, patient.pid) } }
+        }
+        try {
+            val params = mapOf("UHID" to patient.uhId, "clientId" to patient.clientId.toString())
+            val response = ApiHelper().callApi(
+                MyApplication.appContext,
+                endpoints.getPatientDashboardData,
+                cacheResponse = cache
+            ) { url ->
+                ApiClients.module4082.dynamicGet(url = url, params = params)
+            }
+            _dashboardFailed.value = !response.isSuccessful
+            if (response.isSuccessful) {
+                applyDashboard(response.body()?.string(), patient.pid)
+            }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            _dashboardFailed.value = true
+            Log.e("HomeViewModel", "loadDashboard error: ${e.message}")
+        } finally {
+            // Answered or failed: either way the chat stops waiting for a nurse id.
+            _dashboardLoaded.value = true
+        }
+    }
+
+    private fun applyDashboard(body: String?, pid: Int) {
+        val parsed = AppGson.fromJson(body, DashboardResponse::class.java) ?: return
+        if (parsed.status != 1) return
+        _vitalList.value = PendingEntries.overlayVitals(parsed.responseValue.latestVitals)
+        _appointments.value = parsed.responseValue.upcomingAppointments
+        // Latest record that has something to show.
+        _visitInfo.value = parsed.responseValue.patientInfo.orEmpty()
+            .filter { it.hasContent }
+            .maxByOrNull { it.pmId }
+        val members = parsed.responseValue.activeMember.orEmpty().filter { it.activeMemberId > 0 }
+        _careNurseId.value = (members.firstOrNull { it.pid == pid } ?: members.firstOrNull())
+            ?.activeMemberId
+    }
+
+    fun fetchDietOverview() {
+        viewModelScope.launch {
+            _dietOverviewLoading.value = true
+            val patient = prefs.getPatient()
+            if (patient != null) {
+                val result = AppDependencies.fetchDailyDietOverview()(patient.pid, patient.clientId)
+                if (result is com.critetiontech.ctvitalio.domain.model.DomainResult.Success) {
+                    // One entry per active plan; the app follows the newest.
+                    _dietOverview.value = result.data.maxByOrNull { it.dietPlanId }
+                }
+            }
+            _dietOverviewLoading.value = false
         }
     }
 
@@ -110,13 +183,13 @@ class HomeViewModel : ViewModel() {
                         if (it.id == medicine.id) it.copy(isTaken = true, takenDateTime = now) else it
                     }
                     Haptics.success()
-                    refreshTodayMedicines()
-                    // Drop the alarm for the dose that was just taken.
-                    MedicineReminderScheduler.requestSync(MyApplication.appContext)
+                    // Refresh the card, and drop the alarm for the dose just taken using the same
+                    // download (this used to fetch today's schedule twice).
+                    refreshTodayMedicines(syncReminders = true)
                 } else if (result is com.critetiontech.ctvitalio.domain.model.DomainResult.Error) {
                     Log.e("HomeViewModel", "🔴 markMedicineIntake API error: ${result.exception.message}", result.exception)
                     Haptics.error()
-                    android.widget.Toast.makeText(MyApplication.appContext, "Failed to mark medicine", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(MyApplication.appContext, MyApplication.appContext.getString(com.critetiontech.ctvitalio.R.string.home_failed_mark_medicine), android.widget.Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "🔴 Error marking intake: ${e.message}", e)
@@ -126,46 +199,32 @@ class HomeViewModel : ViewModel() {
         }
     }
 
-    private suspend fun refreshTodayMedicines() {
+    /**
+     * Today's medicines for the card. With [syncReminders], the same download is handed to the
+     * reminder scheduler so it doesn't fetch today's schedule again.
+     */
+    private suspend fun refreshTodayMedicines(syncReminders: Boolean = false) {
         val patient = prefs.getPatient() ?: return
-        val currentDate = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
-        val medsRes = AppDependencies.fetchMedicineIntake()(patient.pid, currentDate, patient.clientId)
-        if (medsRes is com.critetiontech.ctvitalio.domain.model.DomainResult.Success) {
-            _dailyMedicines.value = medsRes.data.flatMap { it.medicineData }
-                .filter { it.medicineName.isNotBlank() }
-                .sortedBy { it.scheduledDateTime }
-                .withLocallyTaken(MyApplication.appContext)
+        try {
+            val today = java.time.LocalDate.now()
+            val medsRes = AppDependencies.fetchMedicineIntake()(patient.pid, today.toString(), patient.clientId)
+            if (medsRes is com.critetiontech.ctvitalio.domain.model.DomainResult.Success) {
+                _dailyMedicines.value = medsRes.data.flatMap { it.medicineData }
+                    .filter { it.medicineName.isNotBlank() }
+                    .sortedBy { it.scheduledDateTime }
+                    .withLocallyTaken(MyApplication.appContext)
+                if (syncReminders) MedicineReminderScheduler.requestSync(MyApplication.appContext, today to medsRes.data)
+            }
+        } catch (e: Exception) {
+            Log.e("HomeViewModel", "refreshTodayMedicines error: ${e.message}")
         }
     }
 
+    /** Same as [fetchDashboard] but skips the cache, both loads side by side. */
     fun fetchDashboardNoCache() {
         viewModelScope.launch {
-            val patient = prefs.getPatient() ?: return@launch
-            try {
-                val params = mapOf("UHID" to patient.uhId, "clientId" to patient.clientId.toString())
-                val response = ApiHelper().callApi(MyApplication.appContext, endpoints.getPatientDashboardData, cacheResponse = false) { url ->
-                    ApiClients.module4082.dynamicGet(url = url, params = params)
-                }
-                if (response.isSuccessful) {
-                    val body = response.body()?.string()
-                    val parsed = Gson().fromJson(body, DashboardResponse::class.java)
-                    if (parsed.status == 1) {
-                        _vitalList.value = parsed.responseValue.latestVitals
-                        _appointments.value = parsed.responseValue.upcomingAppointments
-                    }
-                }
-                val currentDate = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
-                val medsRes = AppDependencies.fetchMedicineIntake()(patient.pid, currentDate, patient.clientId)
-                if (medsRes is com.critetiontech.ctvitalio.domain.model.DomainResult.Success) {
-                    val allMeds = medsRes.data.flatMap { it.medicineData }
-                        .filter { it.medicineName.isNotBlank() }
-                        .sortedBy { it.scheduledDateTime }
-                        .withLocallyTaken(MyApplication.appContext)
-                    _dailyMedicines.value = allMeds
-                }
-            } catch (e: Exception) {
-                Log.e("HomeViewModel", "fetchDashboardNoCache error: ${e.message}")
-            }
+            launch { loadDashboard(cache = false) }
+            launch { refreshTodayMedicines() }
         }
     }
 

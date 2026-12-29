@@ -19,7 +19,11 @@ data class WatchSession(
     val pid: Int,
     val clientId: Int,
     val uhId: String,
-    val name: String
+    val name: String,
+    /** The phone's server; the patient ids above belong to it. */
+    val apiHost: String = WatchSessionContract.DEFAULT_API_HOST,
+    /** False for clients without the voice assistant (Digi Doctor): the app shows it's not available. */
+    val voiceAllowed: Boolean = true,
 )
 
 /**
@@ -46,7 +50,10 @@ object WatchSessionStore {
                 pid = dataMap.getInt(WatchSessionContract.KEY_PID),
                 clientId = dataMap.getInt(WatchSessionContract.KEY_CLIENT_ID),
                 uhId = dataMap.getString(WatchSessionContract.KEY_UHID).orEmpty(),
-                name = dataMap.getString(WatchSessionContract.KEY_NAME).orEmpty()
+                name = dataMap.getString(WatchSessionContract.KEY_NAME).orEmpty(),
+                apiHost = dataMap.getString(WatchSessionContract.KEY_API_HOST)
+                    ?.takeIf { it.isNotBlank() } ?: WatchSessionContract.DEFAULT_API_HOST,
+                voiceAllowed = dataMap.getBoolean(WatchSessionContract.KEY_VOICE_ALLOWED, true),
             )
         } else null
         save(session)
@@ -77,6 +84,8 @@ object WatchSessionStore {
                 putInt("clientId", session.clientId)
                 putString("uhId", session.uhId)
                 putString("name", session.name)
+                putString("apiHost", session.apiHost)
+                putBoolean("voiceAllowed", session.voiceAllowed)
             }
         }
         _session.value = session
@@ -90,7 +99,9 @@ object WatchSessionStore {
             pid = pid,
             clientId = prefs.getInt("clientId", 0),
             uhId = prefs.getString("uhId", "").orEmpty(),
-            name = prefs.getString("name", "").orEmpty()
+            name = prefs.getString("name", "").orEmpty(),
+            apiHost = prefs.getString("apiHost", null) ?: WatchSessionContract.DEFAULT_API_HOST,
+            voiceAllowed = prefs.getBoolean("voiceAllowed", true),
         )
     }
 }

@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.utils.AppGson
+
 import android.content.Context
 import com.critetiontech.ctvitalio.data.remote.network.ApiClients
 import com.critetiontech.ctvitalio.data.remote.network.ApiHelper
@@ -23,7 +25,7 @@ class AllergyRepositoryImpl @Inject constructor(
 
     override suspend fun fetchAllergies(uhid: String, clientId: Int, typeAllergy: String): DomainResult<List<AllergyItem>> = try {
         val params = mapOf("uhid" to uhid, "clientId" to clientId.toString(), "typeAllergy" to typeAllergy)
-        val json = prefs.getData(key = "${endpoints.fetchAllergies}_$typeAllergy", shouldSave = false) {
+        val json = prefs.getData(key = "${endpoints.fetchAllergies}_$typeAllergy", shouldSave = true) {
             val response = ApiHelper().callApi(context, endpoints.fetchAllergies, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
@@ -31,7 +33,7 @@ class AllergyRepositoryImpl @Inject constructor(
             else throw Exception("API Error: ${response.code()}")
         }
         val list = if (!json.isNullOrEmpty()) {
-            val parsed = Gson().fromJson(json, AllergyApiResponse::class.java)
+            val parsed = AppGson.fromJson(json, AllergyApiResponse::class.java)
             if (parsed.status == 1) parsed.responseValue else emptyList()
         } else emptyList()
         DomainResult.Success(list)
@@ -39,12 +41,26 @@ class AllergyRepositoryImpl @Inject constructor(
         DomainResult.Error(e)
     }
 
-    override suspend fun addAllergy(body: Map<String, Any>): DomainResult<Unit> = try {
+    override suspend fun addAllergy(typeAllergy: String, body: Map<String, Any>): DomainResult<Unit> = try {
         val response = ApiHelper().callApi(context, endpoints.addAllergies, showNoConnectionToast = false) { url ->
-            ApiClients.module4082.dynamicRawPost(url = url, body = body)
+            // typeAllergy must be in the query string — the server ignores it in the body and
+            // falls back to FoodAllergy, which filed medicine allergies under food.
+            ApiClients.module4082.dynamicRawPost(
+                url = "$url?typeAllergy=${android.net.Uri.encode(typeAllergy)}",
+                body = body
+            )
         }
-        if (response.isSuccessful) DomainResult.Success(Unit)
-        else DomainResult.Error(Exception("API Error: ${response.code()}"))
+        val status = if (response.isSuccessful) {
+            runCatching {
+                com.google.gson.JsonParser.parseString(response.body()?.string().orEmpty())
+                    .asJsonObject.get("status")?.asInt
+            }.getOrNull()
+        } else null
+        when {
+            !response.isSuccessful -> DomainResult.Error(Exception("API Error: ${response.code()}"))
+            status == 0 -> DomainResult.Error(Exception("AddAllergies returned status 0"))
+            else -> DomainResult.Success(Unit)
+        }
     } catch (e: Exception) {
         DomainResult.Error(e)
     }

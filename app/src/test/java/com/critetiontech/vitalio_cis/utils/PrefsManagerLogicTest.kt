@@ -11,9 +11,7 @@ import org.junit.Test
  */
 class PrefsManagerLogicTest {
 
-    // ─────────────────────────────────────────────────────────────────
     // VerifyOtpPatient model tests (defined in PrefsManager.kt)
-    // ─────────────────────────────────────────────────────────────────
 
     @Test
     fun `VerifyOtpPatient default values are correct`() {
@@ -110,9 +108,7 @@ class PrefsManagerLogicTest {
         assertEquals(g1, g2)
     }
 
-    // ─────────────────────────────────────────────────────────────────
     // getData caching logic (pure Kotlin, no Android context needed)
-    // ─────────────────────────────────────────────────────────────────
 
     /**
      * A stripped testable version of PrefsManager's getData logic.

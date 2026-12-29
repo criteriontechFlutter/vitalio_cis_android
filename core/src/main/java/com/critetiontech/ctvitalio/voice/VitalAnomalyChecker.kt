@@ -2,12 +2,10 @@ package com.critetiontech.ctvitalio.voice
 
 import android.util.Log
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  VitalAnomalyChecker
 //  Clinical range validation for all voice-recorded vitals.
 //  Fires WARNING or CRITICAL alerts before saving — patient safety first.
 //  Ranges sourced from WHO / standard clinical guidelines.
-// ═══════════════════════════════════════════════════════════════════════════════
 
 private const val TAG = "VitalAnomaly"
 
@@ -31,7 +29,7 @@ object VitalAnomalyChecker {
     fun check(vitals: Map<String, String>): List<VitalAlert> {
         val alerts = mutableListOf<VitalAlert>()
 
-        // ── Blood Pressure ────────────────────────────────────────────────────
+        // Blood Pressure
         val sys  = vitals["vmValueBPSys"]?.toDoubleOrNull()
         val dias = vitals["vmValueBPDias"]?.toDoubleOrNull()
 
@@ -56,7 +54,7 @@ object VitalAnomalyChecker {
             }
         }
 
-        // ── Heart Rate / Pulse ────────────────────────────────────────────────
+        // Heart Rate / Pulse
         val pulse = (vitals["vmValuePulse"] ?: vitals["vmValueHeartRate"])?.toDoubleOrNull()
         if (pulse != null) {
             when {
@@ -71,7 +69,7 @@ object VitalAnomalyChecker {
             }
         }
 
-        // ── SpO2 ──────────────────────────────────────────────────────────────
+        // SpO2
         val spo2 = vitals["vmValueSPO2"]?.toDoubleOrNull()
         if (spo2 != null) {
             when {
@@ -84,7 +82,7 @@ object VitalAnomalyChecker {
             }
         }
 
-        // ── Temperature (stored as °F) ─────────────────────────────────────────
+        // Temperature (stored as °F)
         val temp = vitals["vmValueTemperature"]?.toDoubleOrNull()
         if (temp != null) {
             when {
@@ -97,7 +95,7 @@ object VitalAnomalyChecker {
             }
         }
 
-        // ── Blood Sugar (RBS) ─────────────────────────────────────────────────
+        // Blood Sugar (RBS)
         val rbs = vitals["vmValueRbs"]?.toDoubleOrNull()
         if (rbs != null) {
             when {
@@ -112,7 +110,7 @@ object VitalAnomalyChecker {
             }
         }
 
-        // ── Respiratory Rate ──────────────────────────────────────────────────
+        // Respiratory Rate
         val rr = vitals["vmValueRespiratoryRate"]?.toDoubleOrNull()
         if (rr != null) {
             when {
@@ -127,7 +125,7 @@ object VitalAnomalyChecker {
             }
         }
 
-        // ── Weight (sanity check only — no clinical range) ────────────────────
+        // Weight (sanity check only — no clinical range)
         val weight = vitals["weight"]?.toDoubleOrNull()
         if (weight != null && (weight !in 1.0..500.0)) {
             alerts.add(VitalAlert("weight", "Body Weight", "$weight kg",

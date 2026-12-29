@@ -11,28 +11,33 @@ data class PatientResponse(
     val responseValue: List<Patient>
 )
 
+/**
+ * VerifyOTP's patient. Text fields are nullable on purpose: Gson writes a JSON null straight into the
+ * field (ignoring Kotlin's non-null type and the default), so a non-null String here would crash login
+ * for any patient with, say, no height or email on file.
+ */
 data class VerifyOtpPatient(
     val pid: Int = 0,
     val pmId: Int = 0,
-    val uhId: String = "",
-    val firstName: String = "",
+    val uhId: String? = "",
+    val firstName: String? = "",
     val lastName: String? = null,
     val profileURL: String? = null,
-    val mobileNo: String = "",
-    val emailId: String = "",
-    val address: String = "",
-    val loginDateTime: String = "",
-    val age: String = "",
-    val ageType: String = "",
-    val dob: String = "",
+    val mobileNo: String? = "",
+    val emailId: String? = "",
+    val address: String? = "",
+    val loginDateTime: String? = "",
+    val age: String? = "",
+    val ageType: String? = "",
+    val dob: String? = "",
     val genderId: Int = 0,
     val cityId: Int = 0,
     val stateId: Int = 0,
     val clientId: Int = 0,
-    val height: String = "",
-    val weight: String = "",
+    val height: String? = "",
+    val weight: String? = "",
     val bloodGroupId: Int = 0,
-    val joinedOn: String = "",
+    val joinedOn: String? = "",
     val lastVisitDate: String? = null,
     val patientStatus: String? = null,
     val crNo: String? = null      // CR Number — used by PatientOPDAllHistory API
@@ -98,6 +103,18 @@ fun profileImageUrl(raw: String?): String {
     if (path.startsWith("http")) return path
     return com.critetiontech.ctvitalio.config.ApiConfig.MODULE_4082 + path.trimStart('/')
 }
+
+/**
+ * Tags a photo URL with a version so image caches fetch the new photo even when the server
+ * keeps the same file name. Replaces an earlier `v=` tag instead of stacking them.
+ */
+fun withPhotoVersion(url: String, version: Long): String {
+    if (url.isBlank()) return url
+    val base = url.substringBefore('?')
+    val kept = url.substringAfter('?', "").split('&')
+        .filter { it.isNotBlank() && !it.startsWith("v=") }
+    return base + "?" + (kept + "v=$version").joinToString("&")
+}
 data class EmployeeGoal(
     val pid: Int,
     val vmId: Int,
@@ -107,9 +124,16 @@ data class EmployeeGoal(
 )
 class PrefsManager(context: Context) {
     private val sharedPref = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    private val gson = Gson()
+    private val gson = AppGson
 
     companion object {
+        /**
+         * Bumped on every [savePatient]. Screens that show patient data (dashboard avatar, drawer)
+         * collect it so a new photo or name appears without reopening them.
+         */
+        private val _patientRevision = kotlinx.coroutines.flow.MutableStateFlow(0)
+        val patientRevision: kotlinx.coroutines.flow.StateFlow<Int> = _patientRevision
+
         const val PREFS_NAME = "patient_prefs"
         const val KEY_PATIENT = "current_patient"
         private const val KEY_Allergies = "allergies_length"
@@ -117,6 +141,34 @@ class PrefsManager(context: Context) {
         private const val KEY_SmartWatch = "SmartWatch_length"
         private const val KEY_DEVICE_TOKEN = "deviceToken"
         private const val KEY_IS_DARK_THEME = "is_dark_theme"
+        private const val KEY_LINKED_MEMBERS = "linked_members"
+
+        /** Device-level keys that survive a member switch; everything else in these prefs belongs to the patient. */
+        private val DEVICE_KEYS = setOf(KEY_IS_DARK_THEME, KEY_DEVICE_TOKEN, KEY_LINKED_MEMBERS)
+    }
+
+    /** Every patient linked to the logged-in mobile number, saved after OTP verification. */
+    fun saveLinkedMembers(members: List<Patient>) {
+        sharedPref.edit { putString(KEY_LINKED_MEMBERS, gson.toJson(members)) }
+    }
+
+    fun getLinkedMembers(): List<Patient> = try {
+        val json = sharedPref.getString(KEY_LINKED_MEMBERS, null)
+        if (json.isNullOrBlank()) emptyList()
+        else gson.fromJson(json, Array<Patient>::class.java)?.toList().orEmpty()
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    /**
+     * Removes the current patient and every patient-scoped cache (API responses cached by [getData],
+     * smart-ring tokens, counts) but keeps device settings and the linked members.
+     */
+    fun clearPatientScopedData() {
+        val keys = sharedPref.all.keys - DEVICE_KEYS
+        // Patient first, in its own edit, so watch-sync listeners see it go
+        sharedPref.edit { remove(KEY_PATIENT) }
+        sharedPref.edit { keys.forEach { remove(it) } }
     }
     fun saveTheme(isDark: Boolean) {
         sharedPref.edit().putBoolean(KEY_IS_DARK_THEME, isDark).apply()
@@ -139,6 +191,7 @@ class PrefsManager(context: Context) {
         sharedPref.edit {
             putString(KEY_PATIENT, gson.toJson(patient))
         }
+        _patientRevision.value++
     }
 
 
@@ -221,33 +274,40 @@ class PrefsManager(context: Context) {
                 save(key, apiResult)
             }
 
-            apiResult  // ✅ Directly return API result
+            apiResult  // Directly return API result
         } else {
             val localData = get(key, String::class.java)
             Log.d("CACHE", "API empty, fallback to cache for $key")
             localData
         }
     } catch (e: Exception) {
+        if (e is kotlinx.coroutines.CancellationException) throw e
         val localData = get(key, String::class.java)
         Log.d("CACHE", "API failed, fallback to cache for $key: ${e.message}")
+        // Offline with nothing saved: the failure must reach the screen. Returning null here read
+        // as "no records" and showed e.g. "No allergies recorded yet" to a patient who was offline.
+        // A server answer (some lists come back as HTTP 400 "No record found") keeps meaning empty.
+        val offline = !NetworkUtils.isConnected(MyApplication.appContext) ||
+            !com.critetiontech.ctvitalio.network.ServerReachability.reachable.value
+        if (localData.isNullOrEmpty() && offline) throw e
         localData
     }
 
 //    suspend fun <T> getData(
 //        key: String,
 //        clazz: Class<T>,
-//        shouldSave: Boolean = true, // 🔥 NEW FLAG
+//        shouldSave: Boolean = true, // NEW FLAG
 //        apiCall: suspend () -> T?
 //    ): T? {
 //        return withContext(Dispatchers.IO) {
 //
 //            try {
-//                // 🔥 1️⃣ API CALL
+//                // 1 API CALL
 //                val apiResult = apiCall()
 //
 //                if (apiResult != null) {
 //
-//                    // 🔥 2️⃣ SAVE ONLY IF ALLOWED
+//                    // 2 SAVE ONLY IF ALLOWED
 //                    if (shouldSave) {
 //                        save(key, apiResult)
 //                        val localData = get(key, clazz)
@@ -256,7 +316,7 @@ class PrefsManager(context: Context) {
 //                        Log.d("CACHE", "Save skipped (shouldSave = false)")
 //                    }
 //
-//                    // 🔥 3️⃣ RETURN DIRECT RESULT (no need to re-fetch)
+//                    // 3 RETURN DIRECT RESULT (no need to re-fetch)
 //                    return@withContext apiResult
 //                }
 //
@@ -264,7 +324,7 @@ class PrefsManager(context: Context) {
 //                Log.e("CACHE", "API Failed: ${e.message}")
 //            }
 //
-//            // 🔥 4️⃣ FALLBACK TO LOCAL
+//            // 4 FALLBACK TO LOCAL
 //            val localData = get(key, clazz)
 //
 //            if (localData != null) {

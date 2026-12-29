@@ -6,11 +6,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-// ═══════════════════════════════════════════════════════════════════════════════
 //  VoiceCommandViewModel
 //  Owns all voice-assistant state so the composable stays stateless.
 //  The composable wires SpeechRecognizer callbacks → these methods.
-// ═══════════════════════════════════════════════════════════════════════════════
 
 /** Every stage the voice assistant passes through during a single listen session */
 enum class ListeningState {
@@ -34,7 +32,7 @@ data class VoiceCommand(
 
 class VoiceCommandViewModel : ViewModel() {
 
-    // ── Exposed state ──────────────────────────────────────────────────────────
+    // Exposed state
 
     private val _listeningState = MutableStateFlow(ListeningState.IDLE)
     val listeningState: StateFlow<ListeningState> = _listeningState.asStateFlow()
@@ -51,7 +49,7 @@ class VoiceCommandViewModel : ViewModel() {
     private val _matchedRoute = MutableStateFlow<String?>(null)
     val matchedRoute: StateFlow<String?> = _matchedRoute.asStateFlow()
 
-    // ── Full voice command catalog ─────────────────────────────────────────────
+    // Full voice command catalog
     // To add a new route: append a VoiceCommand entry here.
     // The first 12 entries are shown as hint chips in the bottom sheet.
 
@@ -120,7 +118,7 @@ class VoiceCommandViewModel : ViewModel() {
             label = "Emergency"
         ),
 
-        // ── Less-common routes (shown if user speaks their keyword) ────────────
+        // Less-common routes (shown if user speaks their keyword)
 
         VoiceCommand(
             // Must be listed BEFORE the generic "fluid" entry to win the firstOrNull match
@@ -209,7 +207,7 @@ class VoiceCommandViewModel : ViewModel() {
             label = "Feedback"
         ),
 
-        // ── Additional routes (1.4 – full route coverage) ─────────────────────
+        // Additional routes (1.4 – full route coverage)
 
         VoiceCommand(
             // ADDACTIVITY is tab 1 on the dashboard but also its own route
@@ -256,7 +254,7 @@ class VoiceCommandViewModel : ViewModel() {
     /** First 12 commands displayed as hint chips so the user knows what to say */
     val hintCommands: List<VoiceCommand> get() = commands.take(12)
 
-    // ── State transition methods ───────────────────────────────────────────────
+    // State transition methods
     // Called from the RecognitionListener inside VoiceAssistantSheet.
 
     /** Microphone is open; reset text and enter LISTENING state */

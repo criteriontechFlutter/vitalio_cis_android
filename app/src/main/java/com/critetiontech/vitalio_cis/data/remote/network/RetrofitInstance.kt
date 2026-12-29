@@ -1,8 +1,11 @@
 package com.critetiontech.ctvitalio.networking
 
+import com.critetiontech.ctvitalio.utils.AppGson
+
 import com.critetiontech.ctvitalio.config.ApiConfig
 
 import com.critetiontech.ctvitalio.network.RetryInterceptor
+import com.critetiontech.ctvitalio.network.ServerReachability
 import com.critetiontech.ctvitalio.utils.MyApplication
 import com.critetiontech.ctvitalio.utils.NetworkUtils
 import com.critetiontech.ctvitalio.BuildConfig
@@ -37,6 +40,18 @@ object RetrofitInstance {
             .build()
     }
 
+    // Per-request read timeout for slow endpoints: send this header (seconds) and it overrides
+    // the 20 s default for that call only. The header is stripped before it reaches the server.
+    const val READ_TIMEOUT_HEADER = "X-Read-Timeout-Sec"
+
+    private val perRequestTimeoutInterceptor = Interceptor { chain ->
+        val request = chain.request()
+        val seconds = request.header(READ_TIMEOUT_HEADER)?.toIntOrNull()
+            ?: return@Interceptor chain.proceed(request)
+        chain.withReadTimeout(seconds, TimeUnit.SECONDS)
+            .proceed(request.newBuilder().removeHeader(READ_TIMEOUT_HEADER).build())
+    }
+
     // When offline, serve stale cache up to 7 days
 //    private val offlineCacheInterceptor = Interceptor { chain ->
 //        var request = chain.request()
@@ -58,7 +73,9 @@ object RetrofitInstance {
         OkHttpClient.Builder()
 //            .cache(httpCache)
 //            .addInterceptor(offlineCacheInterceptor)   // offline: serve cache
-            .addInterceptor(RetryInterceptor(maxRetries = 3))
+            .addInterceptor(perRequestTimeoutInterceptor)   // before Retry so every attempt gets it
+            .addInterceptor(RetryInterceptor())
+            .addInterceptor(ServerReachability.interceptor) // inside Retry: sees every attempt
             .addInterceptor(loggingInterceptor)
             .addNetworkInterceptor(onlineCacheInterceptor) // online: write cache headers
             .connectTimeout(10, TimeUnit.SECONDS)   // was 60 s — fail fast on no route
@@ -92,7 +109,7 @@ object RetrofitInstance {
         return Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(client)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create(AppGson))
             .build()
             .create(ApiService::class.java)
     }

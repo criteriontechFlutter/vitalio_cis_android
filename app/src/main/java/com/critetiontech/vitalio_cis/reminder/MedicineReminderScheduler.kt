@@ -7,12 +7,15 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import com.critetiontech.ctvitalio.MainActivity
+import com.critetiontech.ctvitalio.R
 import com.critetiontech.ctvitalio.di.AppDependencies
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import com.critetiontech.ctvitalio.model.MedicinePeriod
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -40,14 +43,40 @@ object MedicineReminderScheduler {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val syncLock = Mutex()
 
-    /** Fire-and-forget [sync], safe to call from ViewModels and receivers alike. */
-    fun requestSync(context: Context) {
+    /**
+     * Fire-and-forget [sync], safe to call from ViewModels. A screen that has just loaded today's
+     * schedule passes it as [today] so it isn't downloaded a second time (that API takes ~10 s).
+     */
+    fun requestSync(context: Context, today: Pair<LocalDate, List<MedicinePeriod>>? = null) {
         val app = context.applicationContext
-        scope.launch { sync(app) }
+        scope.launch { sync(app, today) }
+    }
+
+    /**
+     * For broadcast receivers (boot, app update, time change): re-arms alarms from the saved doses
+     * at once, then refreshes from the server in a WorkManager job.
+     *
+     * [sync] makes two network calls that can each take ~10 s with retries on top. Run inside a
+     * receiver's goAsync() it outlived the broadcast time limit and Android showed
+     * "Vitalio isn't responding" (seen on BOOT_COMPLETED and MY_PACKAGE_REPLACED). A worker has no
+     * such limit and waits for a network.
+     */
+    fun syncFromReceiver(context: Context) {
+        val app = context.applicationContext
+        runCatching { reschedule(app) }.onFailure { Log.e(TAG, "reschedule failed", it) }
+        val request = androidx.work.OneTimeWorkRequestBuilder<MedicineReminderSyncWorker>()
+            .setConstraints(
+                androidx.work.Constraints.Builder()
+                    .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
+                    .build()
+            )
+            .build()
+        androidx.work.WorkManager.getInstance(app)
+            .enqueueUniqueWork("medicine_reminder_sync", androidx.work.ExistingWorkPolicy.REPLACE, request)
     }
 
     /** Fetches today's and tomorrow's doses and reschedules every alarm. */
-    suspend fun sync(context: Context): Boolean = syncLock.withLock {
+    suspend fun sync(context: Context, prefetched: Pair<LocalDate, List<MedicinePeriod>>? = null): Boolean = syncLock.withLock {
         val settings = ReminderSettings(context)
         val patient = AppDependencies.prefs.getPatient()
         if (patient == null) {
@@ -58,12 +87,20 @@ object MedicineReminderScheduler {
         }
 
         val today = LocalDate.now()
-        val results = listOf(today, today.plusDays(1)).map { date ->
-            AppDependencies.fetchMedicineIntake()(patient.pid, date.toString(), patient.clientId)
+        // Reuse a day the caller already loaded; fetch the rest at the same time, not one by one
+        val results = kotlinx.coroutines.coroutineScope {
+            listOf(today, today.plusDays(1)).map { date ->
+                async {
+                    if (prefetched != null && prefetched.first == date) DomainResult.Success(prefetched.second)
+                    else AppDependencies.fetchMedicineIntake()(patient.pid, date.toString(), patient.clientId)
+                }
+            }.awaitAll()
         }
         if (results.none { it is DomainResult.Success }) {
             Log.w(TAG, "sync: could not fetch schedule, keeping existing alarms")
-            scheduleDailyResync(context)
+            // Device-only reminders need no server: bring them up to date anyway
+            settings.doses = withLocalDoses(context, settings.doses.filterNot { it.isLocal })
+            reschedule(context)
             return false
         }
 
@@ -78,16 +115,50 @@ object MedicineReminderScheduler {
 
         val now = System.currentTimeMillis()
         val pendingLocally = settings.takenLocally
-        settings.doses = items
+        val serverDoses = items
             .filter { !it.isActuallyTaken() && !it.isSkipped }
             .map { ReminderDose.from(it) }
             .filter { it.key !in pendingLocally }
             .filter { (it.scheduledMillis() ?: 0L) > now - STALE_AFTER_MS }
-            .distinctBy { it.key }
-            .sortedBy { it.scheduledDateTime }
+        settings.doses = withLocalDoses(context, serverDoses)
 
         reschedule(context)
         true
+    }
+
+    /**
+     * Re-arms alarms after a device-only reminder was added, changed or removed. No network:
+     * the server's doses already saved are kept as they are.
+     */
+    fun refreshLocalReminders(context: Context) {
+        val app = context.applicationContext
+        scope.launch {
+            syncLock.withLock {
+                val settings = ReminderSettings(app)
+                settings.doses = withLocalDoses(app, settings.doses.filterNot { it.isLocal })
+                reschedule(app)
+            }
+        }
+    }
+
+    /**
+     * [serverDoses] plus today's and tomorrow's doses of the device-only reminders, minus those
+     * already taken or long past, soonest first. Also forgets "taken" marks of old local doses.
+     */
+    private fun withLocalDoses(context: Context, serverDoses: List<ReminderDose>): List<ReminderDose> {
+        val settings = ReminderSettings(context)
+        val yesterday = LocalDate.now().minusDays(1)
+        settings.takenLocally = settings.takenLocally.filterNot { key ->
+            val id = key.substringBefore('|').toIntOrNull() ?: return@filterNot false
+            val day = runCatching { LocalDateTime.parse(key.substringAfter('|')).toLocalDate() }.getOrNull()
+            id <= -ReminderDose.LOCAL_ID_BASE && (day == null || day.isBefore(yesterday))
+        }.toSet()
+        val taken = settings.takenLocally
+        val now = System.currentTimeMillis()
+        val local = LocalMedicineReminders.upcomingDoses(context)
+            .filter { it.key !in taken }
+            .filter { (it.scheduledMillis() ?: 0L) > now - STALE_AFTER_MS }
+        return (serverDoses + local).distinctBy { it.key }.sortedBy { it.scheduledAt() ?: LocalDateTime.MAX }
     }
 
     /** The alarms the cached doses produce with the current settings, soonest first. */
@@ -135,8 +206,8 @@ object MedicineReminderScheduler {
         val at = LocalDateTime.now().plusSeconds(delaySeconds.toLong()).withNano(0)
         val dose = ReminderDose(
             intakeId = ReminderDose.TEST_INTAKE_ID,
-            medicineName = "Test reminder",
-            dose = "This is how your medicine alarm will look",
+            medicineName = context.getString(R.string.med_test_reminder_name),
+            dose = context.getString(R.string.med_test_reminder_dose),
             instructions = "",
             scheduledDateTime = at.toString(),
         )
@@ -198,5 +269,18 @@ object MedicineReminderScheduler {
             context, requestCode, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+    }
+}
+
+/** Runs [MedicineReminderScheduler.sync] outside a broadcast receiver's time limit. */
+class MedicineReminderSyncWorker(
+    context: Context,
+    params: androidx.work.WorkerParameters,
+) : androidx.work.CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        // sync() keeps the existing alarms and books a daily resync when the server can't be reached
+        runCatching { MedicineReminderScheduler.sync(applicationContext) }
+            .onFailure { Log.e("MedicineReminder", "background sync failed", it) }
+        return Result.success()
     }
 }

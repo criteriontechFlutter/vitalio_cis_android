@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.reminder
 
+import com.critetiontech.ctvitalio.utils.AppGson
+
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.edit
@@ -43,6 +45,9 @@ data class ReminderDose(
 
     val isTest: Boolean get() = intakeId == TEST_INTAKE_ID
 
+    /** A dose of a device-only [LocalMedicineReminder]: nothing to send to the server. */
+    val isLocal: Boolean get() = intakeId <= -LOCAL_ID_BASE
+
     fun scheduledAt(): LocalDateTime? =
         try { LocalDateTime.parse(scheduledDateTime) } catch (e: Exception) { null }
 
@@ -51,6 +56,11 @@ data class ReminderDose(
 
     companion object {
         const val TEST_INTAKE_ID = -1
+
+        /** Device-only reminders' dose ids are -LOCAL_ID_BASE and below. */
+        const val LOCAL_ID_BASE = 1_000_000
+
+        fun localIntakeId(reminderId: String): Int = LocalMedicineReminders.intakeIdFor(reminderId)
 
         fun from(item: MedicineItem): ReminderDose {
             val strength = item.dosageStrength.let {
@@ -86,7 +96,7 @@ data class ReminderAlarm(
 
     companion object {
         private const val EXTRA_ALARM = "reminder_alarm"
-        private val gson = Gson()
+        private val gson = AppGson
 
         fun from(intent: Intent?): ReminderAlarm? =
             intent?.getStringExtra(EXTRA_ALARM)?.let {
@@ -99,7 +109,7 @@ data class ReminderAlarm(
 class ReminderSettings(context: Context) {
 
     private val sp = context.applicationContext.getSharedPreferences("medicine_reminders", Context.MODE_PRIVATE)
-    private val gson = Gson()
+    private val gson = AppGson
 
     var enabled: Boolean
         get() = sp.getBoolean(KEY_ENABLED, true)

@@ -14,7 +14,7 @@ class VoiceNlpParserTest {
     private fun symptoms(text: String) = parse(text).symptoms.orEmpty().map { it.details }
     private fun intakes(text: String) = parse(text).fluidIntakes.orEmpty().associate { it.name to it.quantity }
 
-    // ── Whole-word matching (false positives from substring matching) ─────────
+    // Whole-word matching (false positives from substring matching)
 
     @Test fun `multivitamin is not vomiting`() {
         assertFalse("Vomiting" in symptoms("maine multivitamin li"))
@@ -59,7 +59,7 @@ class VoiceNlpParserTest {
         assertEquals("Red", VoiceNlpParser.buildUrineOutput(200, "urine 200 ml red colour").colourName)
     }
 
-    // ── Quantities ────────────────────────────────────────────────────────────
+    // Quantities
 
     @Test fun `glasses and cups convert to ml`() {
         assertEquals(500, intakes("2 glass water")["Water"])
@@ -82,7 +82,7 @@ class VoiceNlpParserTest {
         assertEquals("Dark Yellow", parse("urine output 300 ml dark yellow").fluidOutput?.colourName)
     }
 
-    // ── Vitals ────────────────────────────────────────────────────────────────
+    // Vitals
 
     @Test fun `bp with keyword or separator`() {
         assertEquals("120" to "80", bp("bp 120 80"))
@@ -110,6 +110,24 @@ class VoiceNlpParserTest {
         assertEquals("96", v["vmValueSPO2"])
     }
 
+    // The dictation backend ends each final segment with a full stop
+    @Test fun `value at the end of a sentence is read`() {
+        assertEquals("96", parse("My pulse is 96.").vitals?.get("vmValuePulse"))
+        assertEquals("72", parse("And my heart rate is 72.").vitals?.get("vmValuePulse"))
+        assertEquals("110" to "80", bp("My blood pressure is 110/80."))
+        assertEquals("125" to "82", bp("125 over 82."))
+        assertEquals("140", parse("My sugar is 140.").vitals?.get("vmValueRbs"))
+        assertEquals("97", parse("My oxygen is 97.").vitals?.get("vmValueSPO2"))
+        assertEquals("98.6", parse("My temperature is 98.6.").vitals?.get("vmValueTemperature"))
+    }
+
+    @Test fun `a decimal is not cut down to a whole number`() {
+        assertNull(parse("pulse 98.6").vitals?.get("vmValuePulse"))
+        assertNull(parse("sugar 5.6").vitals?.get("vmValueRbs"))
+        assertNull(parse("oxygen 97.5").vitals?.get("vmValueSPO2"))
+        assertNull(parse("bp 120/80.5").vitals?.get("vmValueBPSys"))
+    }
+
     @Test fun `mixed sentence`() {
         val data = parse("BP 120/80, pulse 72, 2 glass water piya aur sir dard hai")
         assertEquals("120" to "80", data.vitals?.let { it["vmValueBPSys"] to it["vmValueBPDias"] })
@@ -118,7 +136,7 @@ class VoiceNlpParserTest {
         assertEquals(listOf("Headache"), data.symptoms?.map { it.details })
     }
 
-    // ── Validation of AI values ───────────────────────────────────────────────
+    // Validation of AI values
 
     @Test fun `implausible ai values are dropped`() {
         val ai = VoiceExtractedData(vitals = mapOf(
@@ -144,7 +162,7 @@ class VoiceNlpParserTest {
         assertEquals("38.5", VoiceNlpParser.sanitize(ai).first.vitals?.get("vmValueTemperature"))
     }
 
-    // ── Medicines ─────────────────────────────────────────────────────────────
+    // Medicines
 
     private val meds = listOf(
         ScheduledMedicineRef(11, "Dolo 650", "2026-10-19 09:00", "650", "mg", isTaken = false),
@@ -165,7 +183,7 @@ class VoiceNlpParserTest {
         assertNull(parse("metformin le li", meds).medicines)
     }
 
-    // ── Data helpers ──────────────────────────────────────────────────────────
+    // Data helpers
 
     @Test fun `without keeps only new or changed items`() {
         val local = parse("bp 120/80 and 2 glass water")

@@ -57,6 +57,11 @@ object IntakeRecorder {
         if (dose.isTest) return Outcome.Recorded
         val app = context.applicationContext
         rememberTaken(app, dose)
+        // Device-only reminder: the server has no such dose, so taken is recorded here only
+        if (dose.isLocal) {
+            MedicineIntakeEvents.notifyChanged()
+            return Outcome.Recorded
+        }
 
         val confirmed = withTimeoutOrNull(CALL_TIMEOUT_MS) { sendAndVerify(dose) } == true
         return if (confirmed) {
@@ -125,8 +130,8 @@ object IntakeRecorder {
         )
         val notification = NotificationCompat.Builder(context, MedicineAlarmNotifier.CHANNEL_STATUS)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Couldn't log $medicineName")
-            .setContentText("Open the app and mark it as taken from Today's Medications.")
+            .setContentTitle(context.getString(R.string.med_notif_log_failed_title, medicineName))
+            .setContentText(context.getString(R.string.med_notif_log_failed_text))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

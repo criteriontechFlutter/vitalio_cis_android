@@ -16,6 +16,17 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 
 class ApiHelper {
 
+    /**
+     * Raw responses saved with cacheResponse = true live under their own prefix. Repositories cache
+     * through PrefsManager.getData, often keyed by the bare endpoint and stored Gson-encoded; reading
+     * one of those here as a body handed back a quoted string and broke parsing offline.
+     */
+    private fun cacheKey(endpoint: String) = "api_cache|$endpoint"
+
+    /** The last body saved for [endpoint] with cacheResponse = true, to show before the network answers. */
+    fun cachedBody(context: Context, endpoint: String): String? =
+        PrefsManager(context).getString(context, cacheKey(endpoint))
+
     suspend fun callApi(
         context: Context,
         endpoint: String,
@@ -26,7 +37,7 @@ class ApiHelper {
 
         if (!NetworkUtils.isConnected(context)) {
 
-            val cached = PrefsManager(context).getString(context, endpoint)
+            val cached = PrefsManager(context).getString(context, cacheKey(endpoint))
             if (cached != null) {
                 Log.d("ApiHelper", "Offline → Returning cached data")
                 return@withContext Response.success(
@@ -55,6 +66,7 @@ class ApiHelper {
                     ?: bodyString
                     ?: "Server error ${response.code()}"
                 Log.e("ApiHelper", "Server error ${response.code()} for $endpoint")
+                com.critetiontech.ctvitalio.utils.ApiErrorReporter.httpError(endpoint, response.code())
                 return@withContext Response.error(
                     response.code(),
                     errorBodyString.toResponseBody(null)
@@ -62,7 +74,7 @@ class ApiHelper {
             }
 
             if (cacheResponse && !bodyString.isNullOrEmpty()) {
-                PrefsManager(context).saveString(context, endpoint, bodyString)
+                PrefsManager(context).saveString(context, cacheKey(endpoint), bodyString)
                 Log.d("ApiHelper", "Cached successfully")
             }
 
@@ -73,7 +85,8 @@ class ApiHelper {
         } catch (e: Exception) {
 
             Log.e("ApiHelper", "API Failed: ${e.message}")
-            val cached = PrefsManager(context).getString(context, endpoint)
+            com.critetiontech.ctvitalio.utils.ApiErrorReporter.exception(endpoint, e)
+            val cached = PrefsManager(context).getString(context, cacheKey(endpoint))
 
             return@withContext if (cached != null) {
                 Log.d("ApiHelper", "Exception → Returning cached data")

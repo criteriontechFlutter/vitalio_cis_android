@@ -22,7 +22,7 @@ data class Drug(
 
 enum class InteractionSeverity {
     Caution, Harmful;
-    val title: String get() = if (this == Caution) "Caution" else "Harmful"
+    val titleRes: Int get() = if (this == Caution) com.critetiontech.ctvitalio.R.string.med_severity_caution else com.critetiontech.ctvitalio.R.string.med_severity_harmful
 }
 
 data class InteractionInstructionItem(
@@ -98,8 +98,8 @@ class InteractionCheckerViewModel : ViewModel() {
         val ingredients = if (med.medicineName.isEmpty()) med.dosageFormName else "${med.medicineName} • ${med.dosageFormName}"
         
         val currentList = _selectedDrugs.value.toMutableList()
-        if (currentList.none { it.medicineId == med.medicineID }) {
-            currentList.add(Drug(medicineId = med.medicineID, name = name, activeIngredients = ingredients))
+        if (currentList.none { it.medicineId == med.id }) {
+            currentList.add(Drug(medicineId = med.id, name = name, activeIngredients = ingredients))
             _selectedDrugs.value = currentList
         }
         _searchText.value = ""
@@ -125,7 +125,9 @@ class InteractionCheckerViewModel : ViewModel() {
             return
         }
 
-        val brandIdString = drugs.map { it.medicineId.toString() }.filter { it.isNotEmpty() && it != "0" }.joinToString(",,,")
+        // Send each drug's id from the brand search (GetBrandList "id"), not Drug.id, which is only a
+        // random UUID for the on-screen list and means nothing to the server.
+        val brandIdString = drugs.map { it.medicineId }.filter { it > 0 }.distinct().joinToString(",,,")
         
         if (interactionCache.containsKey(brandIdString)) {
             _displayInstructions.value = interactionCache[brandIdString] ?: emptyList()
@@ -156,7 +158,7 @@ class InteractionCheckerViewModel : ViewModel() {
                     onComplete(true)
                 }
                 is DomainResult.Error -> {
-                    _errorMessage.value = result.exception.message ?: "Failed to check interactions"
+                    _errorMessage.value = result.exception.message ?: com.critetiontech.ctvitalio.utils.MyApplication.appContext.getString(com.critetiontech.ctvitalio.R.string.med_error_check_interactions)
                     _displayInstructions.value = emptyList()
                     _isCheckingInteraction.value = false
                     onComplete(false)

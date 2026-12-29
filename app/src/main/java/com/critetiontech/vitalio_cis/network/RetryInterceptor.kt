@@ -9,18 +9,22 @@ import java.io.IOException
  * Application-level OkHttp interceptor that retries failed requests with exponential backoff.
  *
  * Retries on:
- *  - IOException (network drop, connection reset, timeout on connect)
+ *  - IOException where the connection broke midway (reset, unexpected end of stream)
  *  - HTTP 500, 502, 503, 504 (transient server errors)
  *
  * Does NOT retry:
+ *  - Timeouts, refused connections and unknown hosts: the network can't reach the server, and
+ *    each retry only made the screen wait another connect timeout (4 tries took ~47 s before the
+ *    cached data showed on a weak network).
+ *  - A call the caller cancelled (the screen was left).
  *  - 4xx client errors (bad request, unauthorized, not found — retrying won't help)
  *  - 2xx/3xx (already successful)
  *  - POST/PATCH/DELETE: the server may already have acted on the first attempt (e.g. booked an
  *    appointment and then failed), so replaying it could do the action twice.
  *
- * Backoff: 1 s → 2 s → 4 s (capped at 8 s)
+ * Backoff: 1 s → 2 s
  */
-class RetryInterceptor(private val maxRetries: Int = 3) : Interceptor {
+class RetryInterceptor(private val maxRetries: Int = 2) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
@@ -47,7 +51,7 @@ class RetryInterceptor(private val maxRetries: Int = 3) : Interceptor {
                 lastResponse = response
             } catch (e: IOException) {
                 lastException = e
-                if (attempt == maxRetries) throw e
+                if (attempt == maxRetries || !isWorthRetrying(e) || chain.call().isCanceled()) throw e
             }
 
             attempt++
@@ -60,5 +64,15 @@ class RetryInterceptor(private val maxRetries: Int = 3) : Interceptor {
 
     private companion object {
         val IDEMPOTENT_METHODS = setOf("GET", "HEAD", "OPTIONS", "PUT")
+
+        /** Only a connection that broke after it was made; not one that never got through. */
+        fun isWorthRetrying(e: IOException): Boolean = when (e) {
+            is java.net.SocketTimeoutException,
+            is java.net.ConnectException,
+            is java.net.UnknownHostException,
+            is java.net.NoRouteToHostException,
+            is javax.net.ssl.SSLException -> false
+            else -> e.message?.contains("Canceled", ignoreCase = true) != true
+        }
     }
 }
