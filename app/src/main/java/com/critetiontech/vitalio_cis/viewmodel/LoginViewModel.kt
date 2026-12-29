@@ -35,7 +35,10 @@ class LoginViewModel : ViewModel() {
     private val _navigationEvent = MutableSharedFlow<String>()
     val navigationEvent: SharedFlow<String> = _navigationEvent
 
-    fun onMobileChange(value: String) { mobile = value }
+    /** UHID / mobile accepts only English letters and digits; special characters and spaces are dropped (typed or pasted). */
+    fun onMobileChange(value: String) {
+        mobile = value.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' }
+    }
 
     fun sendOTP() {
         viewModelScope.launch {

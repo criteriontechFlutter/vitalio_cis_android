@@ -114,14 +114,15 @@ class AuthRepositoryImpl @Inject constructor(
     private val endpoints = ApiEndPointCorporateModule()
 
     override suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>> = try {
-        // JSON body: the API binds it as [FromBody] SendloginAppOtp (no longer query params).
+        // Sent as query params AND JSON body: production still binds them from the query,
+        // the testing build binds [FromBody] SendloginAppOtp. Each server ignores the other half.
         val request = mapOf<String, Any>(
             "key" to mobile,
             "deviceToken" to resolveDeviceToken(context),
             "ifLoggedOutFromAllDevices" to true
         )
         val response = ApiHelper().callApi(context, endpoints.corporateEmployeeLogin, showNoConnectionToast = true) { url ->
-            ApiClients.module4082.dynamicRawPost(url = url, body = request)
+            ApiClients.module4082.queryAndBodyPost(url = url, params = request, body = request)
         }
         if (response.isSuccessful) {
             val body = response.body()?.string()
