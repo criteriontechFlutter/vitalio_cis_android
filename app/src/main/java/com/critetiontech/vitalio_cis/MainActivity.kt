@@ -111,6 +111,12 @@ import androidx.compose.runtime.collectAsState
 
 class MainActivity : ComponentActivity() {
 
+    /** Offers a newer Play Store version inside the app. */
+    private lateinit var updater: com.critetiontech.ctvitalio.update.InAppUpdater
+    private val updatePrompt = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult()
+    ) { updater.onPromptResult(it.resultCode) }
+
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(com.critetiontech.ctvitalio.utils.LocaleHelper.wrap(newBase))
     }
@@ -118,6 +124,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        updater.check()
         // Back in the foreground: has the plan expired (or been renewed) meanwhile?
         com.critetiontech.ctvitalio.viewmodel.SubscriptionGate.refresh()
         // Pull new readings from the user's watch/health apps (throttled inside); not while locked
@@ -148,6 +155,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
 
         super.onCreate(savedInstanceState)
+        updater = com.critetiontech.ctvitalio.update.InAppUpdater(
+            manager = com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(applicationContext),
+            prefs = getSharedPreferences(com.critetiontech.ctvitalio.update.InAppUpdater.PREFS, MODE_PRIVATE),
+            launcher = updatePrompt,
+        )
         logPushTap(intent)
         setContent {
             val navController = rememberNavController()
@@ -437,6 +449,12 @@ class MainActivity : ComponentActivity() {
                         ) {
                             com.critetiontech.ctvitalio.ui.screens.SubscriptionLockedScreen(locked.plan)
                         }
+                        val updateReady by updater.readyToInstall.collectAsState()
+                        com.critetiontech.ctvitalio.ui.components.UpdateReadyBar(
+                            // Only on Home, where it covers nothing: on other pages it would sit on Login/Save buttons.
+                            visible = updateReady && route == Routes.DASHBOARD,
+                            onRestart = updater::install, onLater = updater::hideRestart,
+                        )
                         val darkTheme = com.critetiontech.ctvitalio.ui.theme.isAppDark
                         val view = androidx.compose.ui.platform.LocalView.current
                         androidx.compose.runtime.LaunchedEffect(route, darkTheme) {
@@ -457,6 +475,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        updater.release()
         VoiceNavigationManager.releaseTts()
     }
 }

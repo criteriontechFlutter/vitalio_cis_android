@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In-app update (Google Play) -->
+    <string name="update_ready">Update downloaded</string>
+    <string name="update_restart">Restart</string>
+    <string name="update_later">Later</string>
+</resources>

@@ -46,8 +46,8 @@ android {
     //   RELEASE_STORE_PASSWORD=...
     //   RELEASE_KEY_ALIAS=...
     //   RELEASE_KEY_PASSWORD=...
-    // Until those are set the build falls back to the debug key, which is what
-    // Play currently has registered as the upload key.
+    // Until those are set the build falls back to the debug key. That is fine for local
+    // testing only: never upload a debug-signed bundle to Play.
     val signingProps = Properties().apply {
         rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
     }
@@ -199,6 +199,9 @@ dependencies {
     implementation(libs.androidx.connect.client)
     // OMRON Connectivity Library 3.5.2 (partner SDK) — Bluetooth BP monitors and scales
     implementation(files("libs/omronconnectivitylibrary.aar"))
+
+    // Offers a newer Play Store version inside the app (update/InAppUpdater.kt)
+    implementation("com.google.android.play:app-update:2.1.0")
 
     // LiveKit: video calls with the doctor (teleconsultation)
     implementation("io.livekit:livekit-android:2.29.1")
