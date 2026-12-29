@@ -24,3 +24,11 @@ local.properties
 
 # Firebase functions
 firebase/functions/node_modules/
+
+# Local tool settings and logs
+.claude/
+.kotlin/
+/.idea/planningMode.xml
+
+# Local reference files, not part of the app
+/Other files/
