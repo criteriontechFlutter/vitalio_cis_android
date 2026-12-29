@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import com.critetiontech.ctvitalio.ui.components.uniqueKeys
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -162,7 +163,8 @@ fun PrescriptionScreen(vm: PrescriptionHistoryViewModel = viewModel()) {
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        itemsIndexed(s.data, key = { _, item -> item.pmId }) { index, item ->
+                        val keys = s.data.uniqueKeys { it.pmId }
+                        itemsIndexed(s.data, key = { i, _ -> keys[i] }) { index, item ->
                             AnimatedEnter(index = index) {
                                 PrescriptionListCard(item) {
                                     navController.navigate(

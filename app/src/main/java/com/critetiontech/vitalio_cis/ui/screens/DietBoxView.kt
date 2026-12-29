@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import com.critetiontech.ctvitalio.ui.components.uniqueKeys
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -78,7 +79,8 @@ fun DietBoxScreen(viewModel: DietBoxViewModel = viewModel()) {
                 contentPadding = PaddingValues(16.dp),
                 modifier = Modifier.weight(1f),
             ) {
-                itemsIndexed(plans, key = { _, p -> p.id }) { i, plan ->
+                val keys = plans.uniqueKeys { it.id }
+                itemsIndexed(plans, key = { i, _ -> keys[i] }) { i, plan ->
                     AnimatedEnter(index = i) {
                         PlanRow(
                             plan = plan,

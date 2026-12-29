@@ -1,5 +1,8 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.critetiontech.ctvitalio.ui.components.uniqueKeys
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -147,7 +150,8 @@ fun SymptomsView(viewModel: SymptomSelectionViewModel = viewModel()) {
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            items(state.icons, key = { it.problemId }) { problem ->
+                            val keys = state.icons.uniqueKeys { it.problemId }
+                            itemsIndexed(state.icons, key = { i, _ -> keys[i] }) { _, problem ->
                                 SymptomCard(
                                     name = problem.problemName,
                                     iconUrl = problem.displayIcon,
@@ -259,7 +263,8 @@ private fun SuggestionsDropdown(
             }
             suggestions.isEmpty() -> Text(stringResource(R.string.track_no_matching_symptoms), color = colors.textGreyColor, fontSize = 14.sp, modifier = Modifier.padding(14.dp))
             else -> LazyColumn(Modifier.heightIn(max = 280.dp)) {
-                items(suggestions, key = { it.problemId }) { problem ->
+                val keys = suggestions.uniqueKeys { it.problemId }
+                itemsIndexed(suggestions, key = { i, _ -> keys[i] }) { _, problem ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier

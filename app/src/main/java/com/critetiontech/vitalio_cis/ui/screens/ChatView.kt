@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.critetiontech.ctvitalio.ui.components.uniqueKeys
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -167,7 +168,8 @@ private fun MessageList(state: ChatUiState, onRetry: (String) -> Unit) {
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        items(rows, key = { it.key }) { row ->
+        val keys = rows.uniqueKeys { it.key }
+        itemsIndexed(rows, key = { i, _ -> keys[i] }) { _, row ->
             when (row) {
                 is ChatRow.Day -> DayDivider(row.label)
                 is ChatRow.Message -> MessageBubble(row.message, onRetry)

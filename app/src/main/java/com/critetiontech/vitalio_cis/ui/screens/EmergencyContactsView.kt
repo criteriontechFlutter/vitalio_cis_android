@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.critetiontech.ctvitalio.ui.components.uniqueKeys
 import com.critetiontech.ctvitalio.ui.feedback.HapticIconButton
 
 import android.content.Intent
@@ -9,7 +11,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -124,7 +125,8 @@ fun EmergencyContactsScreen(viewModel: EmergencyContactsViewModel = viewModel())
                             contentPadding = PaddingValues(16.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            items(contacts, key = { it.id }) { contact ->
+                            val keys = contacts.uniqueKeys { it.id }
+                            itemsIndexed(contacts, key = { i, _ -> keys[i] }) { _, contact ->
                                 ContactItem(
                                     relation = contact.relationship?.trim().orEmpty().let { r -> profileRelationLabelRes(r)?.let { stringResource(it) } ?: r }.ifEmpty { stringResource(R.string.profile_contact) },
                                     name = contact.contactName?.trim().orEmpty(),

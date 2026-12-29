@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.critetiontech.ctvitalio.ui.components.uniqueKeys
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -111,7 +112,8 @@ fun PaymentHistoryScreen(vm: PaymentHistoryViewModel = viewModel()) {
                     ) {
                         groups.forEach { (date, bills) ->
                             item(key = "h-$date") { DateHeader(date) }
-                            items(bills, key = { it.billMasterId }) { bill -> BillCard(bill) { invoice = bill } }
+                            val keys = bills.uniqueKeys { "$date-${it.billMasterId}" }
+                            itemsIndexed(bills, key = { i, _ -> keys[i] }) { _, bill -> BillCard(bill) { invoice = bill } }
                         }
                         item { Spacer(Modifier.height(8.dp)) }
                     }

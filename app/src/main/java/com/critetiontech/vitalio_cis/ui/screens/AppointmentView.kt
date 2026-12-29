@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import com.critetiontech.ctvitalio.ui.components.uniqueKeys
 import android.content.Context
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -278,6 +279,7 @@ fun FindDoctorsTopSection(vm: AppointmentViewModel = viewModel()) {
                         )
                     }
                     else -> {
+                        val keys = items.uniqueKeys { it.key }
                         var lastHeader: String? = null
                         items.forEachIndexed { i, appt ->
                             // Upcoming is grouped by day so "Today" stands out; history stays a plain list.
@@ -294,7 +296,7 @@ fun FindDoctorsTopSection(vm: AppointmentViewModel = viewModel()) {
                                     )
                                 }
                             }
-                            item(key = appt.key) {
+                            item(key = keys[i]) {
                                 AnimatedEnter(index = i) { AppointmentCard(appt) }
                             }
                         }

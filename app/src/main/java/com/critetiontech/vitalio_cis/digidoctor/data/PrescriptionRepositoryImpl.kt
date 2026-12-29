@@ -14,7 +14,8 @@ class PrescriptionRepositoryImpl internal constructor(
 
     override suspend fun visits(pid: String): DomainResult<List<PrescriptionVisit>> =
         hisPost(api, PrescriptionVisitsResponse::class.java, DigiDoctorHisApi.PRESCRIPTION_VISITS, mapOf("PID" to pid)) {
-            it.patientHistory.orEmpty().map(PrescriptionMapper::visit).filter { v -> v.id > 0 }
+            // The server repeats a visit once per staff member who worked on it; the list needs it once.
+            it.patientHistory.orEmpty().map(PrescriptionMapper::visit).filter { v -> v.id > 0 }.distinctBy { v -> v.id }
         }
 
     override suspend fun details(visitId: Long): DomainResult<PrescriptionDetails> =

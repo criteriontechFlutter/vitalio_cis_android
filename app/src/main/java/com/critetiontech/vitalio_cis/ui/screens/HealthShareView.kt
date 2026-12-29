@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.critetiontech.ctvitalio.ui.components.uniqueKeys
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -8,7 +10,6 @@ import android.util.Patterns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -112,11 +113,13 @@ fun HealthShareScreen(viewModel: HealthShareViewModel = viewModel()) {
                     else -> {
                         if (active.isNotEmpty()) {
                             item { SectionHeader(stringResource(R.string.share_section_active, active.size)) }
-                            items(active, key = { it.id }) { link -> ShareRow(link, onRevoke = { revoking = link }) }
+                            val activeKeys = active.uniqueKeys { "active-${it.id}" }
+                            itemsIndexed(active, key = { i, _ -> activeKeys[i] }) { _, link -> ShareRow(link, onRevoke = { revoking = link }) }
                         }
                         if (revoked.isNotEmpty()) {
                             item { SectionHeader(stringResource(R.string.share_section_revoked, revoked.size)) }
-                            items(revoked, key = { it.id }) { link -> ShareRow(link, onRevoke = null) }
+                            val revokedKeys = revoked.uniqueKeys { "revoked-${it.id}" }
+                            itemsIndexed(revoked, key = { i, _ -> revokedKeys[i] }) { _, link -> ShareRow(link, onRevoke = null) }
                         }
                     }
                 }

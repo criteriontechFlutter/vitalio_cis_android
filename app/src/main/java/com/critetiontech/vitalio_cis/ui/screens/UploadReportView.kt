@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.ui.screens
 
+import com.critetiontech.ctvitalio.ui.components.uniqueKeys
 import androidx.compose.ui.res.stringResource
 import com.critetiontech.ctvitalio.R
 
@@ -163,6 +164,8 @@ fun LabReportsScreen(
         }
     }
 
+    val reportKeys = remember(filtered) { filtered.uniqueKeys { it.downloadKey() } }
+
     // ── Downloads ──────────────────────────────────────────────────────────────
     val downloads by ReportDownloader.states.collectAsState()
     var pendingDownload by remember { mutableStateOf<MediaItem?>(null) }
@@ -254,7 +257,8 @@ fun LabReportsScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.padding(top = 18.dp),
                     ) {
-                        items(categories, key = { it.first }) { (name, count) ->
+                        val categoryKeys = categories.uniqueKeys { it.first }
+                        itemsIndexed(categories, key = { i, _ -> categoryKeys[i] }) { _, (name, count) ->
                             ReportCategoryCard(
                                 name = name,
                                 count = count,
@@ -305,7 +309,7 @@ fun LabReportsScreen(
                             onAdd = { navController.navigate(Routes.ADDLABRESULTS) },
                         )
                     }
-                    else -> itemsIndexed(filtered, key = { _, r -> r.downloadKey() }) { i, report ->
+                    else -> itemsIndexed(filtered, key = { i, _ -> reportKeys[i] }) { i, report ->
                         AnimatedEnter(index = i) {
                             LabReportCard(
                                 report = report,
