@@ -86,7 +86,7 @@ class FamilyHealthHistoryRepositoryImpl(
 
     override suspend fun removeHistory(id: Int, clientId: Int, userId: Int): DomainResult<Unit> = try {
         val response = ApiHelper().callApi(context, endpoints.deleteFamilyHealthHistory, showNoConnectionToast = false) { url ->
-            ApiClients.module4082.dynamicDelete(url = url, params = mapOf("id" to id, "clientId" to clientId, "userId" to userId))
+            ApiClients.module4082.dynamicDelete(url = url, params = mapOf("id" to id, "clientId" to clientId))
         }
         response.toUnitResult()
     } catch (e: Exception) {
