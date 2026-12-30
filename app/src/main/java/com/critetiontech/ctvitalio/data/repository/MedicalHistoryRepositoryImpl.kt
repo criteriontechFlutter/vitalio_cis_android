@@ -18,7 +18,7 @@ class MedicalHistoryRepositoryImpl(private val prefs: PrefsManager) : MedicalHis
         val body = fetchCached(
             prefs = prefs,
             cacheKey = "rx_summary_$userId",
-            path = ApiEndpoints.patientMedicalSummary,
+            path = ApiEndpoints.PATIENT_MEDICAL_SUMMARY,
             params = mapOf("uhid" to uhid, "clientId" to clientId, "userId" to userId),
             emptyBody = """{"status":1,"responseValue":[]}""",
         ) ?: throw Exception("No answer and nothing saved")
@@ -33,7 +33,7 @@ class MedicalHistoryRepositoryImpl(private val prefs: PrefsManager) : MedicalHis
         val body = fetchCached(
             prefs = prefs,
             cacheKey = "rx_detail_$pmId",
-            path = ApiEndpoints.patientMedicalDetails,
+            path = ApiEndpoints.PATIENT_MEDICAL_DETAILS,
             params = mapOf("pmId" to pmId, "clientId" to clientId, "userId" to userId),
             emptyBody = """{"status":1,"responseValue":{}}""",
         ) ?: throw Exception("No answer and nothing saved")

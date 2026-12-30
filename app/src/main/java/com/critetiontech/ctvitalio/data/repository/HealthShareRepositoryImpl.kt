@@ -28,7 +28,7 @@ class HealthShareRepositoryImpl(
     override suspend fun fetchLinks(pid: Int, clientId: Int): DomainResult<List<HealthShareLink>> = try {
         val params = mapOf("pid" to pid, "clientId" to clientId)
         // Links are created and revoked from this screen, so always ask the server instead of a cached copy.
-        val response = ApiHelper().callApi(context, endpoints.getAllHealthShareLinks, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.GET_ALL_HEALTH_SHARE_LINKS, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val (json, raw) = response.parse()
@@ -56,7 +56,7 @@ class HealthShareRepositoryImpl(
             "recipientEmail" to recipientEmail,
             "patientName" to patientName,
         )
-        val response = ApiHelper().callApi(context, endpoints.generateHealthShareLink, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.GENERATE_HEALTH_SHARE_LINK, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicRawPost(url = url, body = body)
         }
         val (json, raw) = response.parse()
@@ -71,7 +71,7 @@ class HealthShareRepositoryImpl(
 
     override suspend fun revokeLink(id: Int, clientId: Int): DomainResult<Unit> = try {
         // Query parameters with an empty POST body, as the API expects.
-        val response = ApiHelper().callApi(context, endpoints.revokeHealthShareLink, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.REVOKE_HEALTH_SHARE_LINK, showNoConnectionToast = false) { url ->
             ApiClients.module4082.queryDynamicRawPost(url = url, params = mapOf("id" to id, "clientId" to clientId))
         }
         val (json, raw) = response.parse()

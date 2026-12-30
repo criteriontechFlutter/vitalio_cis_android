@@ -36,8 +36,8 @@ class MedicineRepositoryImpl @Inject constructor(
 
     override suspend fun fetchMedicineIntake(pid: Int, givenDate: String, clientId: Int): DomainResult<List<MedicinePeriod>> = try {
         val params = mapOf("pid" to pid, "givenDate" to givenDate, "clientId" to clientId)
-        val json = prefs.getData(key = "${endpoints.fetchPatientMedicineIntake}?pid=$pid&givenDate=$givenDate", shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fetchPatientMedicineIntake, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = "${endpoints.FETCH_PATIENT_MEDICINE_INTAKE}?pid=$pid&givenDate=$givenDate", shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.FETCH_PATIENT_MEDICINE_INTAKE, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -55,7 +55,7 @@ class MedicineRepositoryImpl @Inject constructor(
     override suspend fun markIntake(id: Int, scheduledDateTime: String): DomainResult<Unit> = try {
         val body = mapOf("id" to id, "ScheduledDateTime" to scheduledDateTime)
         if (com.critetiontech.ctvitalio.BuildConfig.DEBUG) android.util.Log.d("MedicineRepo", "🔵 markIntake request → id=$id, ScheduledDateTime=$scheduledDateTime, body=$body")
-        val response = ApiHelper().callApi(context, endpoints.insertMedicineIntake, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.INSERT_MEDICINE_INTAKE, showNoConnectionToast = false) { url ->
             android.util.Log.d("MedicineRepo", "markIntake")
             ApiClients.module4082.queryRawPostApi(url = url, params = body, body = body)
         }
@@ -68,8 +68,8 @@ class MedicineRepositoryImpl @Inject constructor(
 
     override suspend fun fetchMedicineByDate(pid: Int, givenDate: String, clientId: Int): DomainResult<Pair<List<LoggedMedicine>, List<AllMedicine>>> = try {
         val params = mapOf("pid" to pid, "givenDate" to givenDate, "clientId" to clientId)
-        val body = prefs.getData(key = "${endpoints.fetchPatientMedicineIntakeByDate}?pid=$pid&givenDate=$givenDate", shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fetchPatientMedicineIntakeByDate, showNoConnectionToast = false) { url ->
+        val body = prefs.getData(key = "${endpoints.FETCH_PATIENT_MEDICINE_INTAKE_BY_DATE}?pid=$pid&givenDate=$givenDate", shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.FETCH_PATIENT_MEDICINE_INTAKE_BY_DATE, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -115,7 +115,7 @@ class MedicineRepositoryImpl @Inject constructor(
             "enddate" to request.enddate,
             "clientId" to request.clientId
         )
-        val response = ApiHelper().callApi(context, endpoints.insertMedicineIntake, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.INSERT_MEDICINE_INTAKE, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicRawPost(url = url, body = body)
         }
         if (response.isSuccessful) {

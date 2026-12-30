@@ -42,7 +42,7 @@ object VitalioAuth {
     }
 
     private fun refresh(refreshToken: String): RefreshResult = try {
-        post(ApiEndpoints.refreshToken, refreshToken) { code, body ->
+        post(ApiEndpoints.REFRESH_TOKEN, refreshToken) { code, body ->
             val tokens = Tokens.from(body)
             when {
                 code == 200 && tokens != null -> RefreshResult.Renewed(tokens)
@@ -55,7 +55,7 @@ object VitalioAuth {
     }
 
     /** Ends the login on the server, so its refresh token stops working. Throws if it can't be reached. */
-    fun revoke(refreshToken: String) = post(ApiEndpoints.revokeToken, refreshToken) { _, _ -> }
+    fun revoke(refreshToken: String) = post(ApiEndpoints.REVOKE_TOKEN, refreshToken) { _, _ -> }
 
     private fun <T> post(endpoint: String, refreshToken: String, read: (Int, String) -> T): T {
         val body = JsonObject().apply { addProperty("refreshToken", refreshToken) }.toString()

@@ -41,8 +41,8 @@ object DigiDoctorRoutes {
     internal val labReportPattern = LAB_REPORT + BILL_ARGS
     internal val radiologyReportPattern = RADIOLOGY_REPORT + BILL_ARGS
     internal val microbiologyReportPattern = MICROBIOLOGY_REPORT + BILL_ARGS
-    internal const val parameterTrendPattern = "$PARAMETER_TREND?id={id}&name={name}&unit={unit}"
-    internal const val prescriptionDetailPattern = "$PRESCRIPTION_DETAIL?id={id}&date={date}&doctor={doctor}&dept={dept}"
+    internal const val PARAMETER_TREND_PATTERN = "$PARAMETER_TREND?id={id}&name={name}&unit={unit}"
+    internal const val PRESCRIPTION_DETAIL_PATTERN = "$PRESCRIPTION_DETAIL?id={id}&date={date}&doctor={doctor}&dept={dept}"
 
     internal fun prescriptionDetail(v: PrescriptionVisit) =
         "$PRESCRIPTION_DETAIL?id=${v.id}&date=${e(v.date)}&doctor=${e(v.doctor)}&dept=${e(v.department)}"
@@ -100,7 +100,7 @@ fun NavGraphBuilder.digiDoctorGraph() {
     composable(DigiDoctorRoutes.INVESTIGATIONS) { ClientGate { InvestigationScreen() } }
     composable(DigiDoctorRoutes.PRESCRIPTIONS) { ClientGate { PrescriptionScreen() } }
     composable(
-        DigiDoctorRoutes.prescriptionDetailPattern,
+        DigiDoctorRoutes.PRESCRIPTION_DETAIL_PATTERN,
         arguments = DigiDoctorRoutes.stringArgs("id", "date", "doctor", "dept"),
     ) { entry ->
         val args = entry.arguments
@@ -123,7 +123,7 @@ fun NavGraphBuilder.digiDoctorGraph() {
         ClientGate { MicrobiologyReportScreen(DigiDoctorRoutes.billFrom(entry.arguments)) }
     }
     composable(
-        DigiDoctorRoutes.parameterTrendPattern,
+        DigiDoctorRoutes.PARAMETER_TREND_PATTERN,
         arguments = DigiDoctorRoutes.stringArgs("id", "name", "unit"),
     ) { entry ->
         val args = entry.arguments

@@ -37,8 +37,8 @@ class SymptomRepositoryImpl @Inject constructor(
 
     override suspend fun fetchSymptoms(uhid: String, clientId: String): DomainResult<List<SymptomItem>> = try {
         val params = mapOf("uhid" to uhid, "clientId" to clientId, "type" to "Symptoms")
-        val json = prefs.getData(key = endpoints.getSymptoms, shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.getSymptoms, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = endpoints.GET_SYMPTOMS, shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.GET_SYMPTOMS, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, headers = mapOf("Cache-Control" to "no-cache"), params = params)
             }
             if (response.isSuccessful) response.body()?.string()
@@ -60,7 +60,7 @@ class SymptomRepositoryImpl @Inject constructor(
         OfflineOutbox.submit(OfflineOutbox.Kind.SYMPTOMS, body, ::sendSymptoms)
 
     suspend fun sendSymptoms(body: Map<String, Any>): SendResult = try {
-        val response = ApiHelper().callApi(context, endpoints.insertSymtoms, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.INSERT_SYMTOMS, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicRawPost(url = url, body = body)
         }
         val raw = if (response.isSuccessful) null else response.errorBody()?.string()
@@ -114,8 +114,8 @@ class SymptomRepositoryImpl @Inject constructor(
 
     override suspend fun getProblemsWithIcon(): DomainResult<List<Problem>> = try {
         val params = mapOf("problemName" to "", "languageId" to "1")
-        val json = prefs.getData(key = endpoints.getProblemsWithIcon, shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.getProblemsWithIcon, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = endpoints.GET_PROBLEMS_WITH_ICON, shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.GET_PROBLEMS_WITH_ICON, showNoConnectionToast = false) { url ->
                 ApiClients.digidoctor_BaseURL.dynamicRawPost(url = url, body = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -126,8 +126,8 @@ class SymptomRepositoryImpl @Inject constructor(
 
     override suspend fun getAllProblems(query: String): DomainResult<List<Problem>> = try {
         val params = mapOf("alphabet" to query, "language" to 1)
-        val body = prefs.getData(key = "${endpoints.getAllProblems}?alphabet=${query.trim().lowercase()}", shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.getAllProblems, showNoConnectionToast = false) { url ->
+        val body = prefs.getData(key = "${endpoints.GET_ALL_PROBLEMS}?alphabet=${query.trim().lowercase()}", shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.GET_ALL_PROBLEMS, showNoConnectionToast = false) { url ->
                 ApiClients.digidoctor_BaseURL.dynamicRawPost(url = url, body = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()

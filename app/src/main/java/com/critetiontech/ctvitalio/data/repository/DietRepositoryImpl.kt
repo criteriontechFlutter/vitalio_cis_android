@@ -96,23 +96,23 @@ class DietRepositoryImpl(
     }
 
     override suspend fun fetchDietPlans(pid: Int, clientId: Int): DomainResult<List<DietPlan>> = try {
-        DomainResult.Success(parsePlans(getBody(endpoints.getAllDietPlanByPid, mapOf("pid" to pid, "clientId" to clientId))))
+        DomainResult.Success(parsePlans(getBody(endpoints.GET_ALL_DIET_PLAN_BY_PID, mapOf("pid" to pid, "clientId" to clientId))))
     } catch (e: Exception) { DomainResult.Error(e) }
 
     override suspend fun fetchDailyDietOverview(pid: Int, clientId: Int): DomainResult<List<DailyDietOverview>> = try {
-        val json = getBody(endpoints.getDailyDietOverview, mapOf("pid" to pid, "clientId" to clientId))
+        val json = getBody(endpoints.GET_DAILY_DIET_OVERVIEW, mapOf("pid" to pid, "clientId" to clientId))
         DomainResult.Success(gson.fromJson(responseList(json), Array<DailyDietOverview>::class.java).toList())
     } catch (e: Exception) { DomainResult.Error(e) }
 
     override suspend fun fetchPlanDay(pid: Int, dayId: Int, clientId: Int, planId: Int?): DomainResult<DietPlan?> = try {
-        val json = getBody(endpoints.getDietPlanByDay, mapOf("pid" to pid, "dayId" to dayId, "clientId" to clientId), planDayHeaders)
+        val json = getBody(endpoints.GET_DIET_PLAN_BY_DAY, mapOf("pid" to pid, "dayId" to dayId, "clientId" to clientId), planDayHeaders)
         val plans = parsePlans(json)
         DomainResult.Success(if (planId != null) plans.firstOrNull { it.id == planId } else plans.maxByOrNull { it.id })
     } catch (e: Exception) { DomainResult.Error(e) }
 
     override suspend fun updateDietPlanStatus(id: Int, pid: Int, clientId: Int, isActive: Boolean): DomainResult<Unit> {
         val params = mapOf<String, Any>("id" to id, "pid" to pid, "clientId" to clientId, "isActive" to isActive)
-        return dietWrite(endpoints.updateDietPlanStatus) { url -> ApiClients.module4094.dynamicPut(url = url, params = params) }
+        return dietWrite(endpoints.UPDATE_DIET_PLAN_STATUS) { url -> ApiClients.module4094.dynamicPut(url = url, params = params) }
     }
 
     override suspend fun activatePlan(id: Int, pid: Int, clientId: Int): DomainResult<Unit> {
@@ -131,12 +131,12 @@ class DietRepositoryImpl(
 
     override suspend fun removeDietPlan(id: Int, pid: Int, clientId: Int): DomainResult<Unit> {
         val params = mapOf<String, Any>("id" to id, "pid" to pid, "clientId" to clientId)
-        return dietWrite(endpoints.removeDietPlan) { url -> ApiClients.module4094.dynamicDelete(url = url, params = params) }
+        return dietWrite(endpoints.REMOVE_DIET_PLAN) { url -> ApiClients.module4094.dynamicDelete(url = url, params = params) }
     }
 
     override suspend fun updateDietIntake(id: Int, pid: Int, clientId: Int, isTaken: Boolean): DomainResult<Unit> {
         val params = mapOf<String, Any>("id" to id, "pid" to pid, "clientId" to clientId, "isTaken" to isTaken)
-        return dietWrite(endpoints.updateDietIntake) { url -> ApiClients.module4094.dynamicPut(url = url, params = params) }
+        return dietWrite(endpoints.UPDATE_DIET_INTAKE) { url -> ApiClients.module4094.dynamicPut(url = url, params = params) }
     }
 
     /** A write that succeeds only on HTTP success with status 1 (when the body has a status). */
@@ -174,7 +174,7 @@ class DietRepositoryImpl(
             "requiredCalories" to requiredCalories,
             "userId" to userId,
         )
-        val response = ApiHelper().callApi(context, endpoints.insertDietPlan, showNoConnectionToast = true) { url ->
+        val response = ApiHelper().callApi(context, endpoints.INSERT_DIET_PLAN, showNoConnectionToast = true) { url ->
             ApiClients.module4094.dynamicRawPost(url = url, headers = slowHeaders, body = body)
         }
         val text = response.body()?.string()

@@ -77,7 +77,7 @@ class ChatRepositoryImpl(
             "pConversionType" to "",
         )
         // Never cached: an old copy would hide the nurse's newest replies.
-        val response = ApiHelper().callApi(context, endpoints.getUserChat, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.GET_USER_CHAT, showNoConnectionToast = false) { url ->
             ApiClients.chat.dynamicGet(url = url, params = params)
         }
         val raw = response.rawText()
@@ -121,7 +121,7 @@ class ChatRepositoryImpl(
             "pConversionType" to "",
         )
         val parts = fields.map { (name, value) -> MultipartBody.Part.createFormData(name, value) }
-        val response = ApiHelper().callApi(context, endpoints.saveUserChat, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.SAVE_USER_CHAT, showNoConnectionToast = false) { url ->
             ApiClients.chat.dynamicMultipartPost(url = url, parts = parts)
         }
         val raw = response.rawText()
@@ -188,7 +188,7 @@ class ChatRepositoryImpl(
                 "id" to patient.id,
             ),
         )
-        val response = ApiHelper().callApi(context, endpoints.chatCreateGroup, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.CHAT_CREATE_GROUP, showNoConnectionToast = false) { url ->
             ApiClients.chat.queryAndBodyPost(url = url, params = params, body = body)
         }
         val raw = response.rawText()

@@ -32,8 +32,8 @@ class VitalRepositoryImpl @Inject constructor(
 
     override suspend fun fetchLastVital(uhid: String, clientId: String, userId: String): DomainResult<List<Vital>> = try {
         val params = mapOf("uhid" to uhid, "ClientId" to clientId, "userId" to userId)
-        val json = prefs.getData(key = endpoints.fetchLastVital, shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fetchLastVital, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = endpoints.FETCH_LAST_VITAL, shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.FETCH_LAST_VITAL, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string()
@@ -50,7 +50,7 @@ class VitalRepositoryImpl @Inject constructor(
         OfflineOutbox.submit(OfflineOutbox.Kind.VITAL, body, ::sendVital)
 
     suspend fun sendVital(body: Map<String, Any>): SendResult = try {
-        val response = ApiHelper().callApi(context, endpoints.addVital, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.ADD_VITAL, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicRawPost(url = url, body = body)
         }
         // The server may answer 200 or 500 with {"status":0,"responseValue":"<reason>"} when it refuses.
@@ -68,9 +68,9 @@ class VitalRepositoryImpl @Inject constructor(
 
     override suspend fun fetchVitalAnalytics(params: Map<String, Any>): DomainResult<List<VitalGraphEntry>> = try {
         // Offline, the last result for the same range and vitals is shown instead.
-        val key = "${endpoints.fetchVitalAnalytics}?" + params.toSortedMap().entries.joinToString("&") { "${it.key}=${it.value}" }
+        val key = "${endpoints.FETCH_VITAL_ANALYTICS}?" + params.toSortedMap().entries.joinToString("&") { "${it.key}=${it.value}" }
         val body = prefs.getData(key = key, shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fetchVitalAnalytics, showNoConnectionToast = false) { url ->
+            val response = ApiHelper().callApi(context, endpoints.FETCH_VITAL_ANALYTICS, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()

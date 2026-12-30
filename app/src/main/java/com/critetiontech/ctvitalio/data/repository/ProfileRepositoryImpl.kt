@@ -76,7 +76,7 @@ class ProfileRepositoryImpl(
         }
 
         val response = ApiClients.module4082.dynamicMultipartPut(
-            url = endpoints.updatePatientProfile,
+            url = endpoints.UPDATE_PATIENT_PROFILE,
             headers = emptyMap(),
             parts = parts
         )
@@ -134,7 +134,7 @@ class ProfileRepositoryImpl(
     override suspend fun fillMissingDetails(patient: Patient): Patient = try {
         val params = mapOf("mobileNo" to patient.mobileNo, "uhid" to patient.uhId, "ClientId" to patient.clientId)
         val response = com.critetiontech.ctvitalio.data.remote.network.ApiHelper()
-            .callApi(context, endpoints.getPatientDetailsByMobileNo, showNoConnectionToast = false) { url ->
+            .callApi(context, endpoints.GET_PATIENT_DETAILS_BY_MOBILE_NO, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
         val body = if (response.isSuccessful) response.body()?.string().orEmpty() else ""

@@ -61,8 +61,8 @@ class ReportRepositoryImpl @Inject constructor(
 
     override suspend fun fetchMedia(uhid: String, clientId: String): DomainResult<List<MediaItem>> = try {
         val params = mapOf("uhid" to uhid, "ClientId" to clientId)
-        val json = prefs.getData(key = endpoints.fetchMedia, shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fetchMedia, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = endpoints.FETCH_MEDIA, shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.FETCH_MEDIA, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()

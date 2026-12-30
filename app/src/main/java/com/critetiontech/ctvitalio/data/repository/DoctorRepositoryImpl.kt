@@ -42,8 +42,8 @@ class DoctorRepositoryImpl @Inject constructor(
         if (departmentId != "0" && departmentId.isNotEmpty()) {
             params["departmentId"] = departmentId
         }
-        val json = prefs.getData(key = "${endpoints.fetchDoctorsAvalability}_${clientId}_$departmentId", shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fetchDoctorsAvalability, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = "${endpoints.FETCH_DOCTORS_AVALABILITY}_${clientId}_$departmentId", shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.FETCH_DOCTORS_AVALABILITY, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -58,8 +58,8 @@ class DoctorRepositoryImpl @Inject constructor(
     override suspend fun fetchDepartments(clientId: String): DomainResult<List<com.critetiontech.ctvitalio.model.Department>> = try {
         val params = mapOf("clientId" to clientId)
         // Departments are read through the module 4082 client.
-        val json = prefs.getData(key = endpoints.getAllDepartmentMaster, shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.getAllDepartmentMaster, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = endpoints.GET_ALL_DEPARTMENT_MASTER, shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.GET_ALL_DEPARTMENT_MASTER, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -70,8 +70,8 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun fetchDoctorProfile(clientId: String, doctorId: String): DomainResult<DoctorDetails?> = try {
         val params = mapOf("clientID" to clientId, "doctorId" to doctorId)
-        val json = prefs.getData(key = "${endpoints.getDoctorProfile}_${clientId}_$doctorId", shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.getDoctorProfile, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = "${endpoints.GET_DOCTOR_PROFILE}_${clientId}_$doctorId", shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.GET_DOCTOR_PROFILE, showNoConnectionToast = false) { url ->
                 ApiClients.module4084.dynamicGet(url = url, params = params as Map<String, @JvmSuppressWildcards Any>)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -101,7 +101,7 @@ class DoctorRepositoryImpl @Inject constructor(
         // Availability changes by the minute, so never fall back to a cached copy (it could be
         // another doctor's or day's slots). The server answers 400 "No record found" for a day
         // without slots.
-        val response = ApiHelper().callApi(context, endpoints.fetchAvailableSlots, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.FETCH_AVAILABLE_SLOTS, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = when {
@@ -114,7 +114,7 @@ class DoctorRepositoryImpl @Inject constructor(
     } catch (e: Exception) { DomainResult.Error(e) }
 
     override suspend fun bookAppointment(params: Map<String, Any>): DomainResult<String?> = try {
-        val response = ApiHelper().callApi(context, endpoints.bookAppointment, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.BOOK_APPOINTMENT, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicRawPost(url = url, body = params)
         }
         // Success: {"status":1,"responseValue":[{"visitNo":"VNO…", …}]}.
@@ -155,7 +155,7 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun fetchUpcomingAppointments(pid: String, clientId: String): DomainResult<List<UpcomingAppointmentItem>> = try {
         val params = mapOf("pid" to pid, "ClientId" to clientId)
-        val response = ApiHelper().callApi(context, endpoints.fetchUpcomingAppointmentList, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.FETCH_UPCOMING_APPOINTMENT_LIST, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -165,7 +165,7 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun fetchAppointmentHistory(pid: String, clientId: String, userId: String): DomainResult<List<AppointmentHistoryItem>> = try {
         val params = mapOf("pid" to pid, "clientId" to clientId, "userId" to userId)
-        val response = ApiHelper().callApi(context, endpoints.appointmentHistory, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.APPOINTMENT_HISTORY, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -175,7 +175,7 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun fetchShiftTypeSetting(doctorId: String, clientId: String): DomainResult<List<com.critetiontech.ctvitalio.model.ShiftTypeSetting>> = try {
         val params = mapOf("assigneduserId" to doctorId, "clientId" to clientId)
-        val response = ApiHelper().callApi(context, endpoints.fetchShiftTypeSetting, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.FETCH_SHIFT_TYPE_SETTING, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -185,8 +185,8 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun fetchDoctorShiftConfig(doctorId: String, clientId: String): DomainResult<com.critetiontech.ctvitalio.model.Doctor?> = try {
         val params = mapOf("doctorId" to doctorId, "clientId" to clientId)
-        val json = prefs.getData(key = "${endpoints.fetchDoctorShiftConfig}_$doctorId", shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fetchDoctorShiftConfig, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = "${endpoints.FETCH_DOCTOR_SHIFT_CONFIG}_$doctorId", shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.FETCH_DOCTOR_SHIFT_CONFIG, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -197,7 +197,7 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun fetchSchedule(doctorId: String, clientId: String, dayId: String): DomainResult<List<com.critetiontech.ctvitalio.model.DoctorSchedule>> = try {
         val params = mapOf("doctorId" to doctorId, "clientId" to clientId, "dayId" to dayId)
-        val response = ApiHelper().callApi(context, endpoints.fetchSchedule, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.FETCH_SCHEDULE, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -207,7 +207,7 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun getLatestToken(doctorId: String, scheduleDate: String, shiftId: String, departmentId: String, clientId: String): DomainResult<List<com.critetiontech.ctvitalio.model.LatestToken>> = try {
         val params = mapOf("doctorId" to doctorId, "targetDate" to scheduleDate, "shiftId" to shiftId, "clientId" to clientId)
-        val response = ApiHelper().callApi(context, endpoints.getLatestToken, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.GET_LATEST_TOKEN, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -217,7 +217,7 @@ class DoctorRepositoryImpl @Inject constructor(
 
     override suspend fun fetchConsent(clientId: String): DomainResult<List<com.critetiontech.ctvitalio.model.ConsentItem>> = try {
         val params = mapOf("clientId" to clientId)
-        val response = ApiHelper().callApi(context, endpoints.fetchConsent, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.FETCH_CONSENT, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -226,7 +226,7 @@ class DoctorRepositoryImpl @Inject constructor(
     } catch (e: Exception) { DomainResult.Error(e) }
 
     override suspend fun addConsent(params: Map<String, Any>): DomainResult<String?> = try {
-        val response = ApiHelper().callApi(context, endpoints.addConsent, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.ADD_CONSENT, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicRawPost(url = url, body = params)
         }
         val json = if (response.isSuccessful) response.body()?.string() else throw response.serverError()

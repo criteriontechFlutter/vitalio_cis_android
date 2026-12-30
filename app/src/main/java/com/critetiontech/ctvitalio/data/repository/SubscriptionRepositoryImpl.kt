@@ -37,7 +37,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
         val body = fetchCached(
             prefs = prefs,
             cacheKey = "subscription_$pid",
-            path = endpoints.getSubscriptionDetails,
+            path = endpoints.GET_SUBSCRIPTION_DETAILS,
             params = mapOf("pid" to pid, "ClientId" to clientId),
             emptyBody = """{"status":1,"responseValue":[]}""",
         ) ?: throw Exception("No answer and nothing saved")
@@ -49,13 +49,13 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
     }
 
     override suspend fun fetchPlans(): DomainResult<List<PlanOption>> =
-        result { getList(endpoints.getAllSubscriptionPlans, Array<PlanOption>::class.java) }
+        result { getList(endpoints.GET_ALL_SUBSCRIPTION_PLANS, Array<PlanOption>::class.java) }
 
     override suspend fun fetchAddOns(): DomainResult<List<AddOnOption>> =
-        result { getList(endpoints.getAllFeatureAddOn, Array<AddOnOption>::class.java) }
+        result { getList(endpoints.GET_ALL_FEATURE_ADD_ON, Array<AddOnOption>::class.java) }
 
     override suspend fun fetchPaymentModes(clientId: Int): DomainResult<List<PaymentMode>> = result {
-        getList(endpoints.getPaymentModes, Array<PaymentMode>::class.java, ApiClients.module4119, mapOf("clientId" to clientId))
+        getList(endpoints.GET_PAYMENT_MODES, Array<PaymentMode>::class.java, ApiClients.module4119, mapOf("clientId" to clientId))
     }
 
     /** Query parameters, no body. */
@@ -66,7 +66,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
             "addOnjson" to URLEncoder.encode(addOnJson(addOnIds), "UTF-8"),
             "clientId" to patient.clientId,
         )
-        val response = ApiClients.module4082.queryDynamicRawPost(url = endpoints.upgradePatientPlan, params = params)
+        val response = ApiClients.module4082.queryDynamicRawPost(url = endpoints.UPGRADE_PATIENT_PLAN, params = params)
         val json = response.parseJson()
         if (!response.isSuccessful || json?.status() != 1) {
             throw response.serverError(json?.toString())
@@ -118,7 +118,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
             "fromDate" to today.toString(),
             "toDate" to today.plusMonths(bill.months.toLong()).toString(),
         )
-        val response = ApiClients.module4088.dynamicRawPost(url = endpoints.addBill, body = body)
+        val response = ApiClients.module4088.dynamicRawPost(url = endpoints.ADD_BILL, body = body)
         val json = response.parseJson()
         if (!response.isSuccessful || json?.status() != 1) {
             throw response.serverError(json?.toString())
@@ -127,7 +127,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
 
     override suspend fun fetchBills(uhid: String, clientId: Int, pid: Int): DomainResult<List<PatientBill>> = result {
         val response = ApiClients.module4088.dynamicGet(
-            url = endpoints.fetchPreviousBills,
+            url = endpoints.FETCH_PREVIOUS_BILLS,
             params = mapOf("uhId" to uhid, "clientId" to clientId, "userId" to pid, "pmId" to 0),
         )
         val json = response.parseJson() ?: throw response.serverError(null)
@@ -144,7 +144,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
 
     override suspend fun fetchFeatureUsage(pid: Int, planId: Int, featureId: Int): DomainResult<FeatureUsage> = result {
         val response = ApiClients.module4082.dynamicGet(
-            url = endpoints.getFeatureUsage,
+            url = endpoints.GET_FEATURE_USAGE,
             params = mapOf("pid" to pid, "activePlanId" to planId),
         )
         if (!response.isSuccessful) throw response.serverError()
@@ -161,7 +161,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
         pid: Int, planId: Int, featureId: Int, activityType: String, exhausted: Boolean,
     ): DomainResult<Unit> = result {
         val response = ApiClients.module4082.dynamicRawPost(
-            url = endpoints.logFeatureUse,
+            url = endpoints.LOG_FEATURE_USE,
             body = mapOf(
                 "pid" to pid,
                 "featureId" to featureId,

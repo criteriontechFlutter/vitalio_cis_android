@@ -44,8 +44,8 @@ class FluidRepositoryImpl @Inject constructor(
 
     // Cache keys include uhid so a different patient logging in on the same device never sees
     // the previous patient's data.
-    private fun manualFoodKey(uhid: String) = "${endpoints.getManualFoodAssignList}_$uhid"
-    private fun intakeKey(uhid: String, fromDate: String) = "${endpoints.fetchIntake}_${uhid}_$fromDate"
+    private fun manualFoodKey(uhid: String) = "${endpoints.GET_MANUAL_FOOD_ASSIGN_LIST}_$uhid"
+    private fun intakeKey(uhid: String, fromDate: String) = "${endpoints.FETCH_INTAKE}_${uhid}_$fromDate"
 
     private fun parseManualFood(json: String?): List<ManualFoodAssignItem> {
         if (json.isNullOrEmpty()) return emptyList()
@@ -68,7 +68,7 @@ class FluidRepositoryImpl @Inject constructor(
     override suspend fun getManualFoodList(uhid: String): DomainResult<List<ManualFoodAssignItem>> = try {
         val params = mapOf("Uhid" to uhid, "intervalTimeInHour" to 24)
         val json = prefs.getData(key = manualFoodKey(uhid), shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.getManualFoodAssignList, showNoConnectionToast = false) { url ->
+            val response = ApiHelper().callApi(context, endpoints.GET_MANUAL_FOOD_ASSIGN_LIST, showNoConnectionToast = false) { url ->
                 ApiClients.module4094.dynamicGet(url = url, headers = slowHeaders, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -79,7 +79,7 @@ class FluidRepositoryImpl @Inject constructor(
     override suspend fun fetchIntakeItems(uhid: String, clientId: String, fromDate: String): DomainResult<List<IntakeItem>> = try {
         val params = mapOf("Uhid" to uhid, "entryType" to "N", "clientId" to clientId, "fromDate" to fromDate)
         val json = prefs.getData(key = intakeKey(uhid, fromDate), shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fetchIntake, showNoConnectionToast = false) { url ->
+            val response = ApiHelper().callApi(context, endpoints.FETCH_INTAKE, showNoConnectionToast = false) { url ->
                 ApiClients.module4094.dynamicGet(url = url, headers = slowHeaders, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -90,7 +90,7 @@ class FluidRepositoryImpl @Inject constructor(
     override suspend fun addIntake(body: Map<String, Any>): DomainResult<Unit> =
         OfflineOutbox.submit(OfflineOutbox.Kind.INTAKE, body, ::sendIntake)
 
-    suspend fun sendIntake(body: Map<String, Any>): SendResult = post(endpoints.addIntake, body) { url ->
+    suspend fun sendIntake(body: Map<String, Any>): SendResult = post(endpoints.ADD_INTAKE, body) { url ->
         ApiClients.module4094.dynamicRawPost(url = url, body = body)
     }
 
@@ -106,8 +106,8 @@ class FluidRepositoryImpl @Inject constructor(
 
     override suspend fun fetchOutput(uhid: String, clientId: String, userId: String, fromDate: String): DomainResult<List<OutputItem>> = try {
         val params = mapOf("uhid" to uhid, "clientId" to clientId, "userId" to userId, "fromdate" to fromDate)
-        val json = prefs.getData(key = "${endpoints.fetchOutput}_$fromDate", shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fetchOutput, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = "${endpoints.FETCH_OUTPUT}_$fromDate", shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.FETCH_OUTPUT, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -122,14 +122,14 @@ class FluidRepositoryImpl @Inject constructor(
     override suspend fun addOutput(body: Map<String, Any>): DomainResult<Unit> =
         OfflineOutbox.submit(OfflineOutbox.Kind.OUTPUT, body, ::sendOutput)
 
-    suspend fun sendOutput(body: Map<String, Any>): SendResult = post(endpoints.addOutput, body) { url ->
+    suspend fun sendOutput(body: Map<String, Any>): SendResult = post(endpoints.ADD_OUTPUT, body) { url ->
         ApiClients.module4082.dynamicRawPost(url = url, body = body)
     }
 
     override suspend fun fetchFluidSummary(uhid: String, fromDate: String, toDate: String): DomainResult<List<FluidSummaryItem>> = try {
         val params = mapOf("Uhid" to uhid, "fromDate" to fromDate, "toDate" to toDate)
-        val json = prefs.getData(key = "${endpoints.fluidSummaryByDateRange}_${fromDate}_$toDate", shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.fluidSummaryByDateRange, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = "${endpoints.FLUID_SUMMARY_BY_DATE_RANGE}_${fromDate}_$toDate", shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.FLUID_SUMMARY_BY_DATE_RANGE, showNoConnectionToast = false) { url ->
                 ApiClients.module4094.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -143,8 +143,8 @@ class FluidRepositoryImpl @Inject constructor(
 
     override suspend fun fetchOutputSummary(uhid: String, clientId: String, fromDate: String, toDate: String): DomainResult<List<OutputSummaryItem>> = try {
         val params = mapOf("Uhid" to uhid, "clientId" to clientId, "fromDate" to fromDate, "toDate" to toDate)
-        val json = prefs.getData(key = "${endpoints.outputSummaryByDateRange}_${fromDate}_$toDate", shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.outputSummaryByDateRange, showNoConnectionToast = false) { url ->
+        val json = prefs.getData(key = "${endpoints.OUTPUT_SUMMARY_BY_DATE_RANGE}_${fromDate}_$toDate", shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.OUTPUT_SUMMARY_BY_DATE_RANGE, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()

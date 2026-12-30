@@ -135,7 +135,7 @@ class AuthRepositoryImpl @Inject constructor(
             "deviceToken" to resolveDeviceToken(context),
             "ifLoggedOutFromAllDevices" to true
         )
-        val response = ApiHelper().callApi(context, endpoints.corporateEmployeeLogin, showNoConnectionToast = true) { url ->
+        val response = ApiHelper().callApi(context, endpoints.CORPORATE_EMPLOYEE_LOGIN, showNoConnectionToast = true) { url ->
             ApiClients.module4082.queryAndBodyPost(url = url, params = request, body = request)
         }
         if (response.isSuccessful) {
@@ -157,7 +157,7 @@ class AuthRepositoryImpl @Inject constructor(
             "deviceToken" to deviceToken,
             "ifLoggedOutFromAllDevices" to true
         )
-        val response = ApiHelper().callApi(context, endpoints.verifyPatientOtp, showNoConnectionToast = true) { url ->
+        val response = ApiHelper().callApi(context, endpoints.VERIFY_PATIENT_OTP, showNoConnectionToast = true) { url ->
             val withToken = ApiClients.module4084.dynamicRawPost(url = url, body = request)
             // Staging and Production don't have the token sign-in yet; use the older API there.
             if (withToken.code() == HTTP_NOT_FOUND) verifyOtpWithoutToken(request) else withToken
@@ -183,7 +183,7 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     private suspend fun verifyOtpWithoutToken(request: Map<String, Any>): Response<ResponseBody> {
-        val url = endpoints.verifyLogInOTPForSHFCApp
+        val url = endpoints.VERIFY_LOG_IN_OTP_FOR_SHFC_APP
         val posted = ApiClients.module4082.dynamicRawPost(url = url, body = request)
         // Servers with an older build have this as a GET and answer 405 to a POST.
         return if (posted.code() == HTTP_METHOD_NOT_ALLOWED) ApiClients.module4082.dynamicGet(url = url, params = request)
@@ -194,7 +194,7 @@ class AuthRepositoryImpl @Inject constructor(
         // The tokens are already off the phone by now, so this call carries its own.
         val headers = tokens?.let { mapOf(TokenAuth.HEADER to TokenAuth.BEARER + it.access) }.orEmpty()
         val params = mapOf("UHID" to uhid, "deviceToken" to deviceToken)
-        val response = ApiHelper().callApi(context, endpoints.logout, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.LOGOUT, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, headers = headers, params = params)
         }
         tokens?.refresh?.let { refresh ->

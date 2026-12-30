@@ -29,7 +29,7 @@ class AllergyRepositoryImpl @Inject constructor(
         val key = cacheKey(typeAllergy)
         return try {
             val params = mapOf("uhid" to uhid, "clientId" to clientId.toString(), "typeAllergy" to typeAllergy)
-            val response = ApiHelper().callApi(context, endpoints.fetchAllergies, showNoConnectionToast = false) { url ->
+            val response = ApiHelper().callApi(context, endpoints.FETCH_ALLERGIES, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             val body = (if (response.isSuccessful) response.body() else response.errorBody())?.string()
@@ -56,13 +56,13 @@ class AllergyRepositoryImpl @Inject constructor(
             "allergy" to item.allergy,
             "reaction" to item.reaction,
         )
-        return change(endpoints.updateAllergies, mapOf("jsonAllergy" to AppGson.toJson(listOf(row)))) { list ->
+        return change(endpoints.UPDATE_ALLERGIES, mapOf("jsonAllergy" to AppGson.toJson(listOf(row)))) { list ->
             list.map { if (it.id == item.id) item else it }
         }
     }
 
     override suspend fun deleteAllergy(id: Int): DomainResult<Unit> =
-        change(endpoints.deleteAllergies, mapOf("id" to id)) { list -> list.filterNot { it.id == id } }
+        change(endpoints.DELETE_ALLERGIES, mapOf("id" to id)) { list -> list.filterNot { it.id == id } }
 
     /** POSTs a change; once accepted, makes the same [edit] to the saved lists so they don't show the old one. */
     private suspend fun change(
@@ -90,13 +90,13 @@ class AllergyRepositoryImpl @Inject constructor(
         DomainResult.Error(e)
     }
 
-    private fun cacheKey(typeAllergy: String) = "${endpoints.fetchAllergies}_$typeAllergy"
+    private fun cacheKey(typeAllergy: String) = "${endpoints.FETCH_ALLERGIES}_$typeAllergy"
 
     private fun cached(key: String): List<AllergyItem>? =
         prefs.get(key, String::class.java)?.let { parseAllergies(true, it) }
 
     override suspend fun addAllergy(typeAllergy: String, body: Map<String, Any>): DomainResult<Unit> = try {
-        val response = ApiHelper().callApi(context, endpoints.addAllergies, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.ADD_ALLERGIES, showNoConnectionToast = false) { url ->
             // typeAllergy must be in the query string — the server ignores it in the body and
             // falls back to FoodAllergy, which filed medicine allergies under food.
             ApiClients.module4082.dynamicRawPost(

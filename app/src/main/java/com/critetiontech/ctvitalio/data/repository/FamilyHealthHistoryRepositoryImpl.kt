@@ -30,7 +30,7 @@ class FamilyHealthHistoryRepositoryImpl(
 
     override suspend fun fetchHistory(pid: Int, clientId: Int): DomainResult<List<FamilyHealthHistoryRow>> = try {
         // Entries change from this screen, so always ask the server instead of a cached copy.
-        val response = ApiHelper().callApi(context, endpoints.getFamilyHealthHistory, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.GET_FAMILY_HEALTH_HISTORY, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = mapOf("pid" to pid, "clientId" to clientId))
         }
         val raw = response.rawText()
@@ -50,8 +50,8 @@ class FamilyHealthHistoryRepositoryImpl(
 
     override suspend fun fetchDiseases(): DomainResult<List<Disease>> = try {
         diseases?.let { return DomainResult.Success(it) }
-        val body = prefs.getData(key = endpoints.getAllDiseases, shouldSave = true) {
-            val response = ApiHelper().callApi(context, endpoints.getAllDiseases, showNoConnectionToast = false) { url ->
+        val body = prefs.getData(key = endpoints.GET_ALL_DISEASES, shouldSave = true) {
+            val response = ApiHelper().callApi(context, endpoints.GET_ALL_DISEASES, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = emptyMap())
             }
             if (response.isSuccessful) response.body()?.string() else throw response.serverError()
@@ -76,7 +76,7 @@ class FamilyHealthHistoryRepositoryImpl(
             "userId" to pid,
             "clientId" to clientId,
         )
-        val response = ApiHelper().callApi(context, endpoints.insertFamilyHealthHistory, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.INSERT_FAMILY_HEALTH_HISTORY, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicRawPost(url = url, body = body)
         }
         response.toUnitResult()
@@ -85,7 +85,7 @@ class FamilyHealthHistoryRepositoryImpl(
     }
 
     override suspend fun removeHistory(id: Int, clientId: Int, userId: Int): DomainResult<Unit> = try {
-        val response = ApiHelper().callApi(context, endpoints.deleteFamilyHealthHistory, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.DELETE_FAMILY_HEALTH_HISTORY, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicDelete(url = url, params = mapOf("id" to id, "clientId" to clientId))
         }
         response.toUnitResult()

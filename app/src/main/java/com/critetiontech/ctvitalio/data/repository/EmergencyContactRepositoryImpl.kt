@@ -24,7 +24,7 @@ class EmergencyContactRepositoryImpl(
     override suspend fun fetchContacts(pid: Int, clientId: Int): DomainResult<List<EmergencyContact>> = try {
         val params = mapOf("pid" to pid, "clientId" to clientId)
         // Contacts change from this screen, so always ask the server instead of a cached copy.
-        val response = ApiHelper().callApi(context, endpoints.getEmergencyContacts, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.GET_EMERGENCY_CONTACTS, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         val body = (if (response.isSuccessful) response.body() else response.errorBody())?.string()
@@ -53,7 +53,7 @@ class EmergencyContactRepositoryImpl(
             "clientId" to contact.clientId,
         )
         val isNew = contact.id == 0
-        val endpoint = if (isNew) endpoints.insertEmergencyContact else endpoints.updateEmergencyContact
+        val endpoint = if (isNew) endpoints.INSERT_EMERGENCY_CONTACT else endpoints.UPDATE_EMERGENCY_CONTACT
         val response = ApiHelper().callApi(context, endpoint, showNoConnectionToast = false) { url ->
             if (isNew) ApiClients.module4082.dynamicRawPost(url = url, body = body)
             else ApiClients.module4082.dynamicRawPut(url = url, body = body)
@@ -64,7 +64,7 @@ class EmergencyContactRepositoryImpl(
     }
 
     override suspend fun removeContact(id: Int): DomainResult<Unit> = try {
-        val response = ApiHelper().callApi(context, endpoints.removeEmergencyContact, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.REMOVE_EMERGENCY_CONTACT, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicDelete(url = url, params = mapOf("id" to id))
         }
         response.toUnitResult()

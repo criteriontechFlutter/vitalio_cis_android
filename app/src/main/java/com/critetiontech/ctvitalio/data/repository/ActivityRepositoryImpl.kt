@@ -27,7 +27,7 @@ class ActivityRepositoryImpl(
     private val endpoints = ApiEndpoints
 
     override suspend fun fetchActivityMaster(): DomainResult<List<ActivityModel>> = try {
-        val response = ApiHelper().callApi(context, endpoints.getAllActivityMaster, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.GET_ALL_ACTIVITY_MASTER, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = emptyMap())
         }
         if (!response.isSuccessful) throw response.serverError()
@@ -47,7 +47,7 @@ class ActivityRepositoryImpl(
             "userId" to request.userId,
             "clientID" to request.clientID,
         )
-        val response = ApiHelper().callApi(context, endpoints.addPatientActivity, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.ADD_PATIENT_ACTIVITY, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicRawPost(url = url, body = body)
         }
         // Server answers 500 {"status":0,"responseValue":"Already Exists!"} for an activity it already has
@@ -65,7 +65,7 @@ class ActivityRepositoryImpl(
 
     override suspend fun fetchPatientActivity(uhid: String, date: String, clientId: Int): DomainResult<List<PatientActivityItem>> = try {
         val params = mapOf("uhid" to uhid, "date" to date, "clientId" to clientId)
-        val response = ApiHelper().callApi(context, endpoints.fetchPatientActivity, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.FETCH_PATIENT_ACTIVITY, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
         if (response.isSuccessful) {
@@ -82,7 +82,7 @@ class ActivityRepositoryImpl(
 
     override suspend fun removePatientActivity(id: Int, clientId: Int, userId: Int): DomainResult<Unit> = try {
         val params = mapOf("id" to id, "clientId" to clientId, "userId" to userId)
-        val response = ApiHelper().callApi(context, endpoints.removePatientActivity, showNoConnectionToast = false) { url ->
+        val response = ApiHelper().callApi(context, endpoints.REMOVE_PATIENT_ACTIVITY, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicDelete(url = url, params = params)
         }
         val raw = (if (response.isSuccessful) response.body() else response.errorBody())?.string().orEmpty()

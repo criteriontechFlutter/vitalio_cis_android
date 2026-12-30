@@ -13,7 +13,7 @@ import kotlinx.coroutines.CancellationException
 
 class DashboardRepositoryImpl(private val context: Context) : DashboardRepository {
 
-    private val endpoint = ApiEndpoints.getPatientDashboardData
+    private val endpoint = ApiEndpoints.GET_PATIENT_DASHBOARD_DATA
 
     override fun savedDashboard(): DashboardResponse? =
         ApiHelper().cachedBody(context, endpoint)?.let { runCatching { parse(it) }.getOrNull() }

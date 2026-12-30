@@ -28,7 +28,7 @@ class ConsultationRepositoryImpl(
             put("role", "patient")
             avatarUrl?.takeIf { it.isNotBlank() }?.let { put("avatarUrl", it) }
         }
-        val json = post(endpoints.consultationJoin, body)
+        val json = post(endpoints.CONSULTATION_JOIN, body)
         // Field names vary between LiveKit backends; accept the common spellings
         val token = json.firstString("token", "accessToken", "participantToken", "jwt")
         val url = json.firstString("serverUrl", "url", "wsUrl", "livekitUrl", "liveKitUrl", "host")
@@ -39,14 +39,14 @@ class ConsultationRepositoryImpl(
     }
 
     override suspend fun decline(roomName: String, patientUserId: String, reason: String): DomainResult<Unit> = try {
-        post(endpoints.consultationDecline, mapOf("roomName" to roomName, "patientUserId" to patientUserId, "reason" to reason))
+        post(endpoints.CONSULTATION_DECLINE, mapOf("roomName" to roomName, "patientUserId" to patientUserId, "reason" to reason))
         DomainResult.Success(Unit)
     } catch (e: Exception) {
         DomainResult.Error(e)
     }
 
     override suspend fun end(roomName: String, endedByUserId: String, reason: String): DomainResult<Unit> = try {
-        post(endpoints.consultationEnd, mapOf("roomName" to roomName, "endedByUserId" to endedByUserId, "reason" to reason))
+        post(endpoints.CONSULTATION_END, mapOf("roomName" to roomName, "endedByUserId" to endedByUserId, "reason" to reason))
         DomainResult.Success(Unit)
     } catch (e: Exception) {
         DomainResult.Error(e)

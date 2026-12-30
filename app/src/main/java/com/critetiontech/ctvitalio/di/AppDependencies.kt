@@ -156,7 +156,7 @@ object AppDependencies {
     val chatRepository: ChatRepository by lazy {
         ChatRepositoryImpl(
             MyApplication.appContext,
-            ChatHubClient(ApiConfig.MODULE_4100 + ApiEndpoints.chatHub) { SessionTokens.get()?.access },
+            ChatHubClient(ApiConfig.MODULE_4100 + ApiEndpoints.CHAT_HUB) { SessionTokens.get()?.access },
         )
     }
 

@@ -52,9 +52,9 @@ class PrefsManager(context: Context) {
 
         const val PREFS_NAME = "patient_prefs"
         const val KEY_PATIENT = "current_patient"
-        private const val KEY_Allergies = "allergies_length"
-        private const val KEY_Emergency = "Emergency_length"
-        private const val KEY_SmartWatch = "SmartWatch_length"
+        private const val KEY_ALLERGIES = "allergies_length"
+        private const val KEY_EMERGENCY = "Emergency_length"
+        private const val KEY_SMART_WATCH = "SmartWatch_length"
         private const val KEY_DEVICE_TOKEN = "deviceToken"
         private const val KEY_IS_DARK_THEME = "is_dark_theme"
         private const val KEY_LINKED_MEMBERS = "linked_members"
@@ -115,7 +115,7 @@ class PrefsManager(context: Context) {
 
     fun saveSmartWatch(smartWatchLength: String) {
         sharedPref.edit {
-            putString(KEY_SmartWatch,smartWatchLength)
+            putString(KEY_SMART_WATCH,smartWatchLength)
         }
     }
 
@@ -150,7 +150,7 @@ class PrefsManager(context: Context) {
     fun getAllergies(): String? {
         return try {
 
-            return sharedPref.getString(KEY_Allergies, "")
+            return sharedPref.getString(KEY_ALLERGIES, "")
         } catch (e: Exception) {
             ""
         }
@@ -159,7 +159,7 @@ class PrefsManager(context: Context) {
     fun getEmergency(): String? {
         return try {
 
-            return sharedPref.getString(KEY_Emergency, "")
+            return sharedPref.getString(KEY_EMERGENCY, "")
         } catch (e: Exception) {
             ""
         }
@@ -167,7 +167,7 @@ class PrefsManager(context: Context) {
     fun getSmartWatch(): String? {
         return try {
 
-            return sharedPref.getString(KEY_SmartWatch, "")
+            return sharedPref.getString(KEY_SMART_WATCH, "")
         } catch (e: Exception) {
             ""
         }
@@ -176,9 +176,9 @@ class PrefsManager(context: Context) {
     // Clear patient data
     fun clearPatient() {
         sharedPref.edit { remove(KEY_PATIENT) }
-        sharedPref.edit { remove(KEY_Allergies) }
-        sharedPref.edit { remove(KEY_Emergency) }
-        sharedPref.edit { remove(KEY_SmartWatch) }
+        sharedPref.edit { remove(KEY_ALLERGIES) }
+        sharedPref.edit { remove(KEY_EMERGENCY) }
+        sharedPref.edit { remove(KEY_SMART_WATCH) }
         sharedPref.edit { remove(KEY_DEVICE_TOKEN) }
     }
 
