@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Watch implementation of [VoiceBackend]: calls the same Vitalio APIs as the phone
- * (see RetrofitInstance / ApiEndPointCorporateModule in :app) using the synced session.
+ * (see RetrofitInstance / ApiEndpoints in :app) using the synced session.
  */
 object WearVoiceBackend : VoiceBackend {
 
