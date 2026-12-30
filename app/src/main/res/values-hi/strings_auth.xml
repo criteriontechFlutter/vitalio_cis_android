@@ -218,4 +218,5 @@
         <item>नवंबर</item>
         <item>दिसंबर</item>
     </string-array>
+    <string name="auth_session_expired">आपका लॉगिन समाप्त हो गया है। कृपया फिर से साइन इन करें।</string>
 </resources>

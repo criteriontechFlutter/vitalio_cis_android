@@ -25,6 +25,7 @@ object ApiConfig {
     private const val PREFS = "app_environment"
     private const val KEY_ENV = "api_env"
     private const val KEY_LOCAL_HOST = "local_host"
+    private const val KEY_LOCAL_GATEWAY = "local_gateway"
 
     /**
      * Whether testers can change the server from inside the app (tap the login picture 7 times).
@@ -55,6 +56,13 @@ object ApiConfig {
     val host: String = if (environment == ApiEnvironment.LOCAL) localHost else environment.host
 
     /**
+     * Whether calls go through [ApiGateway]. Only Local has one so far, switched on by the tester;
+     * Staging and Production call the services directly until their gateways are up.
+     */
+    val usesGateway: Boolean = canSwitch && environment == ApiEnvironment.LOCAL &&
+        prefs(MyApplication.appContext).getBoolean(KEY_LOCAL_GATEWAY, false)
+
+    /**
      * Turns what a tester typed ("192.168.1.10", "http://192.168.1.10/") into "http://192.168.1.10",
      * or null if it isn't a usable host. Ports are added per service, so none is allowed here.
      */
@@ -72,12 +80,13 @@ object ApiConfig {
      * Saves [env], signs the user out (accounts and data differ per server) and restarts the app
      * so every API client is rebuilt against the new host.
      */
-    fun switchTo(context: Context, env: ApiEnvironment, localHost: String = this.localHost) {
+    fun switchTo(context: Context, env: ApiEnvironment, localHost: String = this.localHost, gateway: Boolean = usesGateway) {
         if (!canSwitch) return
-        if (env == environment && (env != ApiEnvironment.LOCAL || localHost == this.localHost)) return
+        if (env == environment && (env != ApiEnvironment.LOCAL || (localHost == this.localHost && gateway == usesGateway))) return
         val app = context.applicationContext
         // commit(): the process is killed right after, so the writes must be on disk first
-        prefs(app).edit().putString(KEY_ENV, env.name).putString(KEY_LOCAL_HOST, localHost).commit()
+        prefs(app).edit().putString(KEY_ENV, env.name).putString(KEY_LOCAL_HOST, localHost)
+            .putBoolean(KEY_LOCAL_GATEWAY, gateway && env == ApiEnvironment.LOCAL).commit()
         SignOut.clearPatientData(app)
         SignOut.clearCachedFiles(app)
         // clearAll() uses apply(); flush it the same way before the process exits
@@ -90,11 +99,17 @@ object ApiConfig {
         Runtime.getRuntime().exit(0)
     }
 
-    private fun service(port: Int) = "$host:$port/"
+    private fun service(port: Int) = ApiGateway.serviceUrl(host, port, usesGateway)
 
     // Vitalio backend (switches with the environment)
     /** Patient, vitals, activity, media: the default for most calls. */
     val MODULE_4082 = service(4082)
+    /** OTP sending and older OTP check. Direct: the gateway doesn't let these through without a token yet. */
+    val SIGN_IN_OTP = ApiGateway.serviceUrl(host, 4082, viaGateway = false)
+    /** Sign-in with a token, token refresh and revoke. Direct for the same reason. */
+    val SIGN_IN = ApiGateway.serviceUrl(host, 4084, viaGateway = false)
+    /** Uploaded photos and reports; the gateway only serves "api/…" paths. */
+    val FILES = ApiGateway.serviceUrl(host, 4082, viaGateway = false)
     /** Doctor profiles. */
     val MODULE_4084 = service(4084)
     /** Lab investigations and results. */

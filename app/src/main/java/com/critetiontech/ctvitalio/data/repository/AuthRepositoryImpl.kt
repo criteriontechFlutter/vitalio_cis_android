@@ -3,6 +3,10 @@ package com.critetiontech.ctvitalio.data.repository
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import android.content.Context
+import com.critetiontech.ctvitalio.data.remote.auth.SessionTokens
+import com.critetiontech.ctvitalio.data.remote.auth.TokenAuth
+import com.critetiontech.ctvitalio.data.remote.auth.Tokens
+import com.critetiontech.ctvitalio.data.remote.auth.VitalioAuth
 import com.critetiontech.ctvitalio.data.remote.network.ApiClients
 import com.critetiontech.ctvitalio.data.remote.network.ApiHelper
 import com.critetiontech.ctvitalio.data.remote.network.ApiEndpoints
@@ -21,6 +25,10 @@ import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.ResponseBody
+import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -107,6 +115,7 @@ internal fun attachProfiles(members: List<LoginPatient>, body: String?): List<Lo
     return members.map { m -> profiles[m.uhid]?.let { m.copy(profile = it.toPatient()) } ?: m }
 }
 
+private const val HTTP_NOT_FOUND = 404
 private const val HTTP_METHOD_NOT_ALLOWED = 405
 
 @Singleton
@@ -125,7 +134,7 @@ class AuthRepositoryImpl @Inject constructor(
             "ifLoggedOutFromAllDevices" to true
         )
         val response = ApiHelper().callApi(context, endpoints.corporateEmployeeLogin, showNoConnectionToast = true) { url ->
-            ApiClients.module4082.queryAndBodyPost(url = url, params = request, body = request)
+            ApiClients.signInOtp.queryAndBodyPost(url = url, params = request, body = request)
         }
         if (response.isSuccessful) {
             val body = response.body()?.string()
@@ -146,17 +155,17 @@ class AuthRepositoryImpl @Inject constructor(
             "deviceToken" to deviceToken,
             "ifLoggedOutFromAllDevices" to true
         )
-        val response = ApiHelper().callApi(context, endpoints.verifyLogInOTPForSHFCApp, showNoConnectionToast = true) { url ->
-            val posted = ApiClients.module4082.dynamicRawPost(url = url, body = request)
-            // The current API is a POST. Production still has the older GET and answers 405 to a POST.
-            if (posted.code() == HTTP_METHOD_NOT_ALLOWED) ApiClients.module4082.dynamicGet(url = url, params = request)
-            else posted
+        val response = ApiHelper().callApi(context, endpoints.verifyPatientOtp, showNoConnectionToast = true) { url ->
+            val withToken = ApiClients.signIn.dynamicRawPost(url = url, body = request)
+            // Staging and Production don't have the token sign-in yet; use the older API there.
+            if (withToken.code() == HTTP_NOT_FOUND) verifyOtpWithoutToken(request) else withToken
         }
         if (response.isSuccessful) {
             val body = response.body()?.string()
             val parsed = AppGson.fromJson(body, VerifyOtpResponse::class.java)
             if (parsed.status == 1 && parsed.responseValue != null) {
                 val patient = parsed.responseValue.toPatient()
+                SessionTokens.set(Tokens.from(body))
                 prefs.savePatient(patient)
                 prefs.saveLoginUhid(uhid)
                 DomainResult.Success(patient)
@@ -164,16 +173,33 @@ class AuthRepositoryImpl @Inject constructor(
                 DomainResult.Error(Exception(parsed.message.ifEmpty { "OTP verification failed" }))
             }
         } else {
-            DomainResult.Error(Exception("API Error: ${response.code()}"))
+            // e.g. 401 {"status":0,"message":"No record found."} for a wrong OTP
+            val message = runCatching {
+                AppGson.fromJson(response.errorBody()?.string(), VerifyOtpResponse::class.java)?.message
+            }.getOrNull()
+            DomainResult.Error(Exception(message?.takeIf { it.isNotBlank() } ?: "API Error: ${response.code()}"))
         }
     } catch (e: Exception) {
         DomainResult.Error(e)
     }
 
-    override suspend fun logout(uhid: String, deviceToken: String): DomainResult<Unit> = try {
+    private suspend fun verifyOtpWithoutToken(request: Map<String, Any>): Response<ResponseBody> {
+        val url = endpoints.verifyLogInOTPForSHFCApp
+        val posted = ApiClients.signInOtp.dynamicRawPost(url = url, body = request)
+        // Servers with an older build have this as a GET and answer 405 to a POST.
+        return if (posted.code() == HTTP_METHOD_NOT_ALLOWED) ApiClients.signInOtp.dynamicGet(url = url, params = request)
+        else posted
+    }
+
+    override suspend fun logout(uhid: String, deviceToken: String, tokens: Tokens?): DomainResult<Unit> = try {
+        // The tokens are already off the phone by now, so this call carries its own.
+        val headers = tokens?.let { mapOf(TokenAuth.HEADER to TokenAuth.BEARER + it.access) }.orEmpty()
         val params = mapOf("UHID" to uhid, "deviceToken" to deviceToken)
         val response = ApiHelper().callApi(context, endpoints.logout, showNoConnectionToast = false) { url ->
-            ApiClients.module4082.dynamicGet(url = url, params = params)
+            ApiClients.module4082.dynamicGet(url = url, headers = headers, params = params)
+        }
+        tokens?.refresh?.let { refresh ->
+            withContext(Dispatchers.IO) { runCatching { VitalioAuth.revoke(refresh) } }
         }
         when {
             response.isSuccessful -> DomainResult.Success(Unit)

@@ -57,6 +57,7 @@ object ReportDownloader {
         OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
+            .apply { com.critetiontech.ctvitalio.data.remote.auth.VitalioAuth.tokenAuth.applyTo(this) }
             .build()
     }
 

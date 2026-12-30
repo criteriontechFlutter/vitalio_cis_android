@@ -49,6 +49,7 @@ import com.critetiontech.ctvitalio.domain.usecase.allergy.DeleteAllergyUseCase
 import com.critetiontech.ctvitalio.domain.usecase.allergy.FetchAllergiesUseCase
 import com.critetiontech.ctvitalio.domain.usecase.allergy.UpdateAllergyUseCase
 import com.critetiontech.ctvitalio.domain.usecase.auth.SendOtpUseCase
+import com.critetiontech.ctvitalio.data.remote.auth.SessionTokens
 import com.critetiontech.ctvitalio.domain.usecase.auth.LogoutUseCase
 import com.critetiontech.ctvitalio.domain.usecase.auth.VerifyOtpUseCase
 import com.critetiontech.ctvitalio.domain.usecase.chat.EnsureChatGroupUseCase
@@ -155,7 +156,7 @@ object AppDependencies {
     val chatRepository: ChatRepository by lazy {
         ChatRepositoryImpl(
             MyApplication.appContext,
-            ChatHubClient(ApiConfig.MODULE_4100 + ApiEndpoints.chatHub),
+            ChatHubClient(ApiConfig.MODULE_4100 + ApiEndpoints.chatHub) { SessionTokens.get()?.access },
         )
     }
 

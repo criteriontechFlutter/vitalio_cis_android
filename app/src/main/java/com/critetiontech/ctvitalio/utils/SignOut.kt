@@ -4,6 +4,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.util.Log
 import coil.imageLoader
+import com.critetiontech.ctvitalio.data.remote.auth.SessionTokens
 import com.critetiontech.ctvitalio.data.repository.ChatRepositoryImpl
 import com.critetiontech.ctvitalio.di.AppDependencies
 import com.critetiontech.ctvitalio.domain.model.DomainResult
@@ -30,6 +31,7 @@ object SignOut {
         // Read before clearing. The server knows this phone under the member who entered the OTP.
         val uhid = prefs.getLoginUhid() ?: prefs.getPatient()?.uhId
         val savedToken = prefs.getDeviceToken()
+        val tokens = SessionTokens.get()
 
         clearPatientData(app)
         scope.launch { clearCachedFiles(app) }
@@ -40,7 +42,7 @@ object SignOut {
 
         if (!uhid.isNullOrBlank()) scope.launch {
             val token = savedToken?.takeIf { it.isNotBlank() } ?: resolveDeviceToken(app)
-            val result = AppDependencies.logout()(uhid, token)
+            val result = AppDependencies.logout()(uhid, token, tokens)
             if (result is DomainResult.Error) Log.w(TAG, "server logout failed: ${result.exception.message}")
         }
     }
@@ -51,6 +53,7 @@ object SignOut {
      */
     fun clearPatientData(context: Context) {
         PrefsManager(context).clearAll()
+        SessionTokens.set(null)
         context.getSharedPreferences(ChatRepositoryImpl.GROUP_PREFS, Context.MODE_PRIVATE).edit().clear().commit()
         context.getSystemService(NotificationManager::class.java)?.cancelAll()
     }

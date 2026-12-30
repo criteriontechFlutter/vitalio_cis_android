@@ -4,6 +4,8 @@ import com.critetiontech.ctvitalio.utils.AppGson
 
 import com.critetiontech.ctvitalio.config.ApiConfig
 
+import com.critetiontech.ctvitalio.data.remote.auth.TokenAuth
+import com.critetiontech.ctvitalio.data.remote.auth.VitalioAuth
 import com.critetiontech.ctvitalio.network.RetryInterceptor
 import com.critetiontech.ctvitalio.network.ServerReachability
 import com.critetiontech.ctvitalio.utils.MyApplication
@@ -66,6 +68,7 @@ object RetrofitInstance {
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY
                 else HttpLoggingInterceptor.Level.NONE
+        redactHeader(TokenAuth.HEADER)
     }
 
     // Shared base client — all per-URL clients derive from this
@@ -74,6 +77,7 @@ object RetrofitInstance {
 //            .cache(httpCache)
 //            .addInterceptor(offlineCacheInterceptor)   // offline: serve cache
             .addInterceptor(perRequestTimeoutInterceptor)   // before Retry so every attempt gets it
+            .apply { VitalioAuth.tokenAuth.applyTo(this) }
             .addInterceptor(RetryInterceptor())
             .addInterceptor(ServerReachability.interceptor) // inside Retry: sees every attempt
             .addInterceptor(loggingInterceptor)

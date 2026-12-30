@@ -23,7 +23,7 @@ fun profileImageUrl(raw: String?): String {
     val path = raw?.trim()?.replace('\\', '/').orEmpty()
     if (path.isBlank()) return ""
     if (path.startsWith("http")) return path
-    return com.critetiontech.ctvitalio.config.ApiConfig.MODULE_4082 + path.trimStart('/')
+    return com.critetiontech.ctvitalio.config.ApiConfig.FILES + path.trimStart('/')
 }
 
 /**

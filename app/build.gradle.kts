@@ -126,6 +126,7 @@ dependencies {
     implementation(libs.ui)
     implementation(libs.androidx.contentpager)
     testImplementation(libs.junit)
+    testImplementation("com.squareup.okhttp3:mockwebserver3:${libs.versions.okhttp.get()}")
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")

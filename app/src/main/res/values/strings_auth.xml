@@ -218,4 +218,5 @@
         <item>November</item>
         <item>December</item>
     </string-array>
+    <string name="auth_session_expired">Your login has ended. Please sign in again.</string>
 </resources>

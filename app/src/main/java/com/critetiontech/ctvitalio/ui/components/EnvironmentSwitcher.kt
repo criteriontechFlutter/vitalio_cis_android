@@ -92,6 +92,7 @@ fun EnvironmentSheet(onDismiss: () -> Unit) {
     val colors = LocalMyColorScheme.current
     var selected by remember { mutableStateOf(ApiConfig.environment) }
     var localInput by remember { mutableStateOf(ApiConfig.localHost.removePrefix("http://")) }
+    var gateway by remember { mutableStateOf(ApiConfig.usesGateway) }
     val localHost = ApiConfig.normalizeHost(localInput)
     val localError = when {
         localHost == null -> "Enter an address like 192.168.1.10, without a port"
@@ -102,7 +103,7 @@ fun EnvironmentSheet(onDismiss: () -> Unit) {
         else -> null
     }
     val changed = selected != ApiConfig.environment ||
-        (selected == ApiEnvironment.LOCAL && localHost != ApiConfig.localHost)
+        (selected == ApiEnvironment.LOCAL && (localHost != ApiConfig.localHost || gateway != ApiConfig.usesGateway))
     val canSwitch = changed && (selected != ApiEnvironment.LOCAL || localError == null)
 
     AppBottomSheet(
@@ -171,6 +172,13 @@ fun EnvironmentSheet(onDismiss: () -> Unit) {
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Use API gateway", color = colors.textDarkColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Port 4108. Needs a login token.", color = colors.textGreyColor, fontSize = 12.sp)
+                            }
+                            androidx.compose.material3.Switch(checked = gateway, onCheckedChange = { gateway = it })
+                        }
                     }
                 }
             }
@@ -194,7 +202,7 @@ fun EnvironmentSheet(onDismiss: () -> Unit) {
 
             Spacer(Modifier.height(4.dp))
             HapticButton(
-                onClick = { ApiConfig.switchTo(context, selected, localHost ?: ApiConfig.localHost) },
+                onClick = { ApiConfig.switchTo(context, selected, localHost ?: ApiConfig.localHost, gateway) },
                 enabled = canSwitch,
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 shape = RoundedCornerShape(25.dp),

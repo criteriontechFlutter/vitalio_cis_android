@@ -173,6 +173,17 @@ class MainActivity : ComponentActivity() {
                     Surface(
                         modifier = androidx.compose.ui.Modifier.fillMaxSize(),
                      ) {
+                        val sessionExpired by com.critetiontech.ctvitalio.data.remote.auth.VitalioAuth.sessionExpired.collectAsState()
+                        androidx.compose.runtime.LaunchedEffect(sessionExpired) {
+                            if (!sessionExpired) return@LaunchedEffect
+                            // Several calls can fail together; only the first signs out.
+                            if (PrefsManager(context).getPatient() != null) {
+                                android.widget.Toast.makeText(context, context.getString(R.string.auth_session_expired), android.widget.Toast.LENGTH_LONG).show()
+                                com.critetiontech.ctvitalio.utils.SignOut.run(context)
+                                navController.navigate(Routes.LOGIN) { popUpTo(0) { inclusive = true } }
+                            }
+                            com.critetiontech.ctvitalio.data.remote.auth.VitalioAuth.expiryHandled()
+                        }
                         NavHost(
                             navController = navController,
                             // The window is adjustResize (manifest), which on Android 15+ no

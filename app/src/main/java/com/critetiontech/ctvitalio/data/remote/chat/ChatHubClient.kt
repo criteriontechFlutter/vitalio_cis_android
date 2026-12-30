@@ -6,6 +6,7 @@ import com.microsoft.signalr.Action1
 import com.microsoft.signalr.HubConnection
 import com.microsoft.signalr.HubConnectionBuilder
 import com.microsoft.signalr.OnClosedCallback
+import io.reactivex.rxjava3.core.Single
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +25,7 @@ import java.util.concurrent.TimeUnit
  * cancelling the collector stops it. A drop or a failed start ends the flow with an error, so the
  * caller decides how to retry.
  */
-class ChatHubClient(private val hubUrl: String) {
+class ChatHubClient(private val hubUrl: String, private val accessToken: () -> String?) {
 
     sealed interface Event {
         /** [groups] are the user's chat groups from AddUser, or null if the hub refused it. */
@@ -38,7 +39,9 @@ class ChatHubClient(private val hubUrl: String) {
 
     /** Connects and registers [userId] (the patient's pid) under [clientId] with the hub's AddUser. */
     fun events(clientId: Int, userId: Int): Flow<Event> = callbackFlow {
-        val connection = HubConnectionBuilder.create(hubUrl).build()
+        val connection = HubConnectionBuilder.create(hubUrl)
+            .withAccessTokenProvider(Single.fromCallable { accessToken().orEmpty() })
+            .build()
 
         connection.on(RECEIVE_MESSAGE, Action1<JsonElement> { payload ->
             trySend(Event.Received(payload))
