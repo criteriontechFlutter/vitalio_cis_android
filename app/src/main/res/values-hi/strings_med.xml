@@ -205,4 +205,5 @@
     <string name="med_setup_alarms_message">कुछ अनुमतियाँ दें ताकि दवा का अलार्म समय पर बजे और फ़ुल स्क्रीन खुले, फ़ोन इस्तेमाल करते समय भी।</string>
     <string name="med_set_up">सेट करें</string>
     <string name="med_later">बाद में</string>
+    <string name="med_edit_allergy_title">एलर्जी बदलें</string>
 </resources>

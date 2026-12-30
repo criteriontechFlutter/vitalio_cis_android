@@ -239,4 +239,9 @@
     <string name="profile_weight_placeholder">जैसे 65</string>
     <string name="profile_zip_code">पिन कोड</string>
     <string name="profile_zip_required_for_photo">फोटो बदलने से पहले Edit Profile में अपना पिन कोड जोड़ें।</string>
+    <string name="profile_allergy_update_failed">एलर्जी अपडेट नहीं हो पाई।</string>
+    <string name="profile_allergy_delete_failed">एलर्जी हट नहीं पाई।</string>
+    <string name="profile_delete">हटाएँ</string>
+    <string name="profile_delete_allergy_title">एलर्जी हटाएँ?</string>
+    <string name="profile_delete_allergy_message">%1$s आपकी एलर्जी की सूची से हट जाएगी।</string>
 </resources>

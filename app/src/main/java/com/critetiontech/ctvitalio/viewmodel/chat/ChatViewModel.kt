@@ -42,7 +42,7 @@ class ChatViewModel : ViewModel() {
     private val getHistory = deps.getChatHistory()
     private val sendMessage = deps.sendChatMessage()
     private val observeChat = deps.observeChat()
-    private val createChatGroup = deps.createChatGroup()
+    private val ensureChatGroup = deps.ensureChatGroup()
 
     private val _state = MutableStateFlow(ChatUiState())
     val state: StateFlow<ChatUiState> = _state.asStateFlow()
@@ -52,9 +52,8 @@ class ChatViewModel : ViewModel() {
     private var patientInfo: ChatPatientInfo? = null
 
     /**
-     * True until the chat group (CreateGroup, with the patient's details) has been made. The
-     * repository makes it once per patient and nurse, when the chat is first started; later
-     * messages and visits skip it.
+     * True until the chat group's id is known. The group is made with the chat's first message;
+     * later messages and visits use the id that AddUser gives.
      */
     private var needsChatGroup = true
     private val chatGroupLock = Mutex()
@@ -130,7 +129,7 @@ class ChatViewModel : ViewModel() {
 
     private fun deliver(p: ChatPeer, local: ChatMessage) {
         viewModelScope.launch {
-            createGroupIfFirst(p)
+            ensureGroup(p)
             when (val r = sendMessage(p, local.text)) {
                 is DomainResult.Success -> {
                     Haptics.success()
@@ -148,20 +147,16 @@ class ChatViewModel : ViewModel() {
     }
 
     /**
-     * Creates the chat group before the chat's first message. Best effort: a failure
-     * doesn't stop the message, and the request is tried again with the next one.
+     * Gets the chat group ready before a message, creating it for the first one. Best effort: on a
+     * failure the message goes directly to the nurse, and the group is tried again with the next one.
      */
-    private suspend fun createGroupIfFirst(p: ChatPeer) {
+    private suspend fun ensureGroup(p: ChatPeer) {
         chatGroupLock.withLock {
             if (!needsChatGroup || peer != p) return
             val info = patientInfo ?: return
-            when (val r = createChatGroup(p, info)) {
-                is DomainResult.Success -> {
-                    needsChatGroup = false
-                    // The hub joins a user to their groups in AddUser: reconnect to join the new one.
-                    if (r.data) listen(p)
-                }
-                is DomainResult.Error -> Log.e(TAG, "create chat group failed: ${r.exception.message}")
+            when (val r = ensureChatGroup(p, info)) {
+                is DomainResult.Success -> needsChatGroup = false
+                is DomainResult.Error -> Log.e(TAG, "chat group not ready: ${r.exception.message}")
             }
         }
     }
@@ -199,10 +194,11 @@ class ChatViewModel : ViewModel() {
             // The repository reconnects by itself; "live" drops while it does.
             observeChat(p).collect { event ->
                 when (event) {
-                    ChatLiveEvent.Connected -> {
+                    is ChatLiveEvent.Connected -> {
                         _state.update { it.copy(live = true) }
-                        // After a drop, fetch whatever arrived while we were away.
-                        if (connectedBefore) loadHistory(p, showSpinner = false)
+                        // After a drop, fetch whatever arrived while we were away. The first time, only if
+                        // the group wasn't known yet when the history was loaded.
+                        if (connectedBefore || event.groupChanged) loadHistory(p, showSpinner = false)
                         connectedBefore = true
                     }
                     ChatLiveEvent.Disconnected -> _state.update { it.copy(live = false) }

@@ -2,10 +2,13 @@ package com.critetiontech.ctvitalio.data.repository
 
 import android.content.Context
 import android.util.Log
+import com.critetiontech.ctvitalio.data.remote.chat.ChatGroupDto
 import com.critetiontech.ctvitalio.data.remote.chat.ChatHubClient
 import com.critetiontech.ctvitalio.data.remote.chat.ChatMessageDto
 import com.critetiontech.ctvitalio.data.remote.chat.belongsTo
+import com.critetiontech.ctvitalio.data.remote.chat.chatGroupName
 import com.critetiontech.ctvitalio.data.remote.chat.isText
+import com.critetiontech.ctvitalio.data.remote.chat.pickChatGroup
 import com.critetiontech.ctvitalio.data.remote.chat.toDomain
 import com.critetiontech.ctvitalio.data.remote.network.ApiClients
 import com.critetiontech.ctvitalio.data.remote.network.ApiHelper
@@ -22,6 +25,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -66,6 +70,8 @@ class ChatRepositoryImpl(
             "sendFrom" to peer.patientId,
             "sendTo" to if (groupId > 0L) 0 else peer.peerId,
             "groupId" to groupId,
+            // The server's maximum; it sends only the newest 20 without this.
+            "pageSize" to 100,
             "pConversionType" to "",
         )
         // Never cached: an old copy would hide the nurse's newest replies.
@@ -94,7 +100,7 @@ class ChatRepositoryImpl(
     }
 
     override suspend fun sendText(peer: ChatPeer, text: String): DomainResult<ChatMessage> = try {
-        // Field names (typo included) as the deployed ChatService (port 7100) documents them.
+        // Field names (typo included) as the deployed ChatService documents them.
         // In the group, as the nurse's web chat reads it; a group message has no single receiver.
         val groupId = groupIdOf(peer)
         val inGroup = groupId > 0L
@@ -130,18 +136,45 @@ class ChatRepositoryImpl(
         DomainResult.Error(e)
     }
 
-    override suspend fun createChatGroup(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Boolean> {
-        val key = groupKey(peer)
-        // Only once per patient and nurse: after that the saved group stands.
-        if (groupPrefs.contains(key)) return DomainResult.Success(false)
-        return postGroup(peer, patient, key)
+    override suspend fun ensureChatGroup(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Unit> = try {
+        when {
+            groupIdOf(peer) > 0L -> DomainResult.Success(Unit)
+            // Ask the hub first: the group may have been made on another phone or before a reinstall.
+            // Without an answer nothing is created, so a retry can't leave a second group behind.
+            !refreshGroup(peer) -> DomainResult.Error(Exception("The chat hub refused AddUser"))
+            groupIdOf(peer) > 0L -> DomainResult.Success(Unit)
+            else -> when (val made = postGroup(peer, patient)) {
+                is DomainResult.Error -> made
+                is DomainResult.Success -> {
+                    // CreateGroup doesn't return the new id; AddUser lists it (and joins us to it).
+                    refreshGroup(peer)
+                    if (groupIdOf(peer) > 0L) made
+                    else DomainResult.Error(Exception("The new chat group is not in AddUser's list"))
+                }
+            }
+        }
+    } catch (e: TimeoutCancellationException) {
+        DomainResult.Error(Exception("Chat is not connected", e))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        DomainResult.Error(e)
     }
 
-    private suspend fun postGroup(peer: ChatPeer, patient: ChatPatientInfo, key: String): DomainResult<Boolean> = try {
-        // ChatService GroupModel: a new group (id 0) of the patient and their nurse.
+    private suspend fun postGroup(peer: ChatPeer, patient: ChatPatientInfo): DomainResult<Unit> {
+        val name = chatGroupName(peer.patientName, patient.id)
+        // The deployed ChatService (port 4100) reads query params and ignores a JSON body; the
+        // build on port 7100 reads the body, with the patient's details. Both are sent.
+        val params = mapOf<String, Any>(
+            "Id" to 0,
+            "GroupName" to name,
+            "MemberIdList[0]" to peer.patientId,
+            "MemberIdList[1]" to peer.peerId,
+            "UserID" to peer.patientId,
+        )
         val body = mapOf<String, Any>(
             "id" to 0,
-            "groupName" to peer.patientName.ifBlank { patient.name },
+            "groupName" to name,
             "memberIdList" to listOf(peer.patientId, peer.peerId),
             "userID" to peer.patientId,
             "userInfo" to patient.profile + mapOf(
@@ -152,24 +185,34 @@ class ChatRepositoryImpl(
             ),
         )
         val response = ApiHelper().callApi(context, endpoints.chatCreateGroup, showNoConnectionToast = false) { url ->
-            ApiClients.chat.dynamicRawPost(url = url, body = body)
+            ApiClients.chat.queryAndBodyPost(url = url, params = params, body = body)
         }
         val json = response.parseJson()
-        if (response.isSuccessful && json?.status() != 0) {
-            val groupId = json?.get("responseValue")?.takeIf { it.isJsonObject }?.asJsonObject
-                ?.get("groupId")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asLong }.getOrNull() } ?: 0L
-            groupPrefs.edit().putLong(key, groupId).apply()
-            DomainResult.Success(true)
-        } else {
-            DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
-        }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        DomainResult.Error(e)
+        return if (response.isSuccessful && json?.status() != 0) DomainResult.Success(Unit)
+        else DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
     }
 
-    /** Chat groups this device has created, by patient and nurse, with the server's groupId. */
+    /** Reads the group's id from a new AddUser. False if the hub refused it. */
+    private suspend fun refreshGroup(peer: ChatPeer): Boolean {
+        val groups = hub.refreshGroups(clientId = peer.clientId, userId = peer.patientId) ?: return false
+        saveGroup(peer, groups)
+        return true
+    }
+
+    /** Remembers which of [groups] is the chat with [peer]. True if that changed. */
+    private fun saveGroup(peer: ChatPeer, groups: List<ChatGroupDto>): Boolean {
+        val key = groupKey(peer)
+        val before = groupIdOf(peer)
+        val otherNurses = groupPrefs.all
+            .filterKeys { it != key && it.startsWith("group_${peer.clientId}_${peer.patientId}_") }
+            .values.filterIsInstance<Long>().toSet()
+        val now = pickChatGroup(groups, saved = before, name = chatGroupName(peer.patientName, ""), otherNurses = otherNurses)
+        if (now == before) return false
+        groupPrefs.edit().putLong(key, now).apply()
+        return true
+    }
+
+    /** The server's groupId of each patient and nurse's chat group, as AddUser last gave it. */
     private val groupPrefs by lazy { context.getSharedPreferences(GROUP_PREFS, Context.MODE_PRIVATE) }
 
     /** The chat group shared with [peer], or 0 when none has been made yet. */
@@ -181,7 +224,8 @@ class ChatRepositoryImpl(
         hub.events(clientId = peer.clientId, userId = peer.patientId)
             .mapNotNull { event ->
                 when (event) {
-                    ChatHubClient.Event.Connected -> ChatLiveEvent.Connected
+                    is ChatHubClient.Event.Connected ->
+                        ChatLiveEvent.Connected(groupChanged = event.groups?.let { saveGroup(peer, it) } ?: false)
                     is ChatHubClient.Event.Received -> event.payload.toLiveMessage(peer)
                 }
             }

@@ -45,6 +45,10 @@ object ApiEndpoints {
     const val updatePatientProfile = "api/PatientRegistration/UpdatePatientProfile"
     const val addAllergies = "api/PatientPrescription/AddAllergies"
     const val fetchAllergies = "api/PatientPrescription/FetchAllergies"
+    /** jsonAllergy: a JSON array of one allergy, found by its `id`. Says success even if no record matches. */
+    const val updateAllergies = "api/PatientPrescription/UpdateAllergies"
+    /** id: the allergy's `id` from FetchAllergies. Says success even if no record matches. */
+    const val deleteAllergies = "api/PatientPrescription/DeleteAllergies"
     const val getPatientDashboardData = "api/PatientDashboard/GetPatientDashboardData"
     const val fetchUpcomingAppointmentList = "api/PatientRegistration/FetchUpcomingAppointmentList"
     const val appointmentHistory = "api/PatientRegistration/AppointmentHistory"
@@ -85,9 +89,9 @@ object ApiEndpoints {
     // Care-team chat (ApiClients.chat). Routes sit at the server root, no "api/" prefix.
     const val saveUserChat = "SaveUserChat"
     const val getUserChat = "GetUserChat"
-    /** Creates the patient's chat group with the nurse; sent with the first message of a chat visit. */
+    /** Creates the patient's chat group with the nurse, for the first message. Its id comes from the hub's AddUser. */
     const val chatCreateGroup = "CreateGroup"
-    /** SignalR hub path, appended to ApiConfig.MODULE_7100. */
+    /** SignalR hub path, appended to ApiConfig.MODULE_4100. */
     const val chatHub = "ChatHubService"
 
     // Subscription and billing (plans on 4082, payment modes on 4119, bills on 4088)

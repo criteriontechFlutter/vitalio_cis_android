@@ -45,10 +45,12 @@ import com.critetiontech.ctvitalio.domain.repository.SubscriptionRepository
 import com.critetiontech.ctvitalio.domain.usecase.activity.AddPatientActivityUseCase
 import com.critetiontech.ctvitalio.domain.usecase.activity.FetchActivityMasterUseCase
 import com.critetiontech.ctvitalio.domain.usecase.allergy.AddAllergyUseCase
+import com.critetiontech.ctvitalio.domain.usecase.allergy.DeleteAllergyUseCase
 import com.critetiontech.ctvitalio.domain.usecase.allergy.FetchAllergiesUseCase
+import com.critetiontech.ctvitalio.domain.usecase.allergy.UpdateAllergyUseCase
 import com.critetiontech.ctvitalio.domain.usecase.auth.SendOtpUseCase
 import com.critetiontech.ctvitalio.domain.usecase.auth.VerifyOtpUseCase
-import com.critetiontech.ctvitalio.domain.usecase.chat.CreateChatGroupUseCase
+import com.critetiontech.ctvitalio.domain.usecase.chat.EnsureChatGroupUseCase
 import com.critetiontech.ctvitalio.domain.usecase.chat.GetChatHistoryUseCase
 import com.critetiontech.ctvitalio.domain.usecase.chat.ObserveChatUseCase
 import com.critetiontech.ctvitalio.domain.usecase.chat.SendChatMessageUseCase
@@ -152,7 +154,7 @@ object AppDependencies {
     val chatRepository: ChatRepository by lazy {
         ChatRepositoryImpl(
             MyApplication.appContext,
-            ChatHubClient(ApiConfig.MODULE_7100 + ApiEndpoints.chatHub),
+            ChatHubClient(ApiConfig.MODULE_4100 + ApiEndpoints.chatHub),
         )
     }
 
@@ -170,6 +172,8 @@ object AppDependencies {
     fun fetchVitalAnalytics() = FetchVitalAnalyticsUseCase(vitalRepository)
     fun fetchAllergies() = FetchAllergiesUseCase(allergyRepository)
     fun addAllergy() = AddAllergyUseCase(allergyRepository)
+    fun updateAllergy() = UpdateAllergyUseCase(allergyRepository)
+    fun deleteAllergy() = DeleteAllergyUseCase(allergyRepository)
     fun getManualFoodList() = GetManualFoodListUseCase(fluidRepository)
     fun fetchIntake() = FetchIntakeUseCase(fluidRepository)
     fun addIntake() = AddIntakeUseCase(fluidRepository)
@@ -229,7 +233,7 @@ object AppDependencies {
     fun getChatHistory() = GetChatHistoryUseCase(chatRepository)
     fun sendChatMessage() = SendChatMessageUseCase(chatRepository)
     fun observeChat() = ObserveChatUseCase(chatRepository)
-    fun createChatGroup() = CreateChatGroupUseCase(chatRepository)
+    fun ensureChatGroup() = EnsureChatGroupUseCase(chatRepository)
     fun getSavedDashboard() = GetSavedDashboardUseCase(dashboardRepository)
     fun fetchDashboard() = FetchDashboardUseCase(dashboardRepository)
     fun fetchMedicalSummaries() = FetchMedicalSummariesUseCase(medicalHistoryRepository)

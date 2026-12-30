@@ -205,4 +205,5 @@
     <string name="med_setup_alarms_message">Allow a few permissions so your medicine alarm rings on time and opens full screen, even while you\'re using your phone.</string>
     <string name="med_set_up">Set up</string>
     <string name="med_later">Later</string>
+    <string name="med_edit_allergy_title">Edit Allergy</string>
 </resources>

@@ -239,4 +239,9 @@
     <string name="profile_weight_placeholder">e.g. 65</string>
     <string name="profile_zip_code">Zip Code</string>
     <string name="profile_zip_required_for_photo">Add your PIN code in Edit Profile first, then change the photo.</string>
+    <string name="profile_allergy_update_failed">Failed to update allergy.</string>
+    <string name="profile_allergy_delete_failed">Failed to delete allergy.</string>
+    <string name="profile_delete">Delete</string>
+    <string name="profile_delete_allergy_title">Delete allergy?</string>
+    <string name="profile_delete_allergy_message">%1$s will be removed from your allergies.</string>
 </resources>

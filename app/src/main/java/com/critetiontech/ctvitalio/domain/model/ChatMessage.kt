@@ -43,8 +43,11 @@ data class ChatPatientInfo(
 
 /** What the live connection reports. */
 sealed interface ChatLiveEvent {
-    /** Connected, or reconnected after a drop: messages may have been missed meanwhile. */
-    data object Connected : ChatLiveEvent
+    /**
+     * Connected, or reconnected after a drop: messages may have been missed meanwhile.
+     * [groupChanged] when the server named a different chat group than the one known so far.
+     */
+    data class Connected(val groupChanged: Boolean) : ChatLiveEvent
     /** The connection dropped; it is being retried. */
     data object Disconnected : ChatLiveEvent
     data class NewMessage(val message: ChatMessage) : ChatLiveEvent

@@ -790,20 +790,28 @@ fun MedicineSuccessSheet(onAddMore: () -> Unit, onDone: () -> Unit) {
 fun AddAllergyBottomSheet(
     onDismiss: () -> Unit,
     onSubmit: (substanceName: String, severity: String, reaction: String, details: String, typeAllergy: String) -> Unit,
-    isLoading: Boolean = false
+    isLoading: Boolean = false,
+    /** The allergy to edit; null to add one. Its type can't be changed, so that field is left out. */
+    editing: com.critetiontech.ctvitalio.model.AllergyItem? = null
 ) {
     val allergyTypes = listOf("MedicineAllergy", "FoodAllergy")
     var typeExpanded by remember { mutableStateOf(false) }
     var selectedType by remember { mutableStateOf("MedicineAllergy") }
 
-    var substanceName by remember { mutableStateOf("") }
-    var reaction by remember { mutableStateOf("") }
-    var details by remember { mutableStateOf("") }
-    var selectedSeverity by remember { mutableStateOf("Mild") }
+    var substanceName by remember { mutableStateOf(editing?.substanceName.orEmpty()) }
+    var reaction by remember { mutableStateOf(editing?.reaction.orEmpty()) }
+    var details by remember {
+        // The automatic note names the substance; leave it out so it is written again on saving.
+        mutableStateOf(editing?.details.orEmpty().takeUnless { it == com.critetiontech.ctvitalio.viewmodel.profile.defaultDetails(editing?.substanceName.orEmpty()) }.orEmpty())
+    }
+    var selectedSeverity by remember {
+        // A severity this form doesn't offer is kept as it is, not turned into Mild.
+        mutableStateOf(editing?.allergy?.let { saved -> listOf("Mild", "Moderate", "Severe").firstOrNull { it.equals(saved, ignoreCase = true) } ?: saved } ?: "Mild")
+    }
 
     com.critetiontech.ctvitalio.ui.components.AppBottomSheet(
         onDismissRequest = onDismiss,
-        title = stringResource(R.string.med_add_allergy_title),
+        title = stringResource(if (editing != null) R.string.med_edit_allergy_title else R.string.med_add_allergy_title),
         subtitle = stringResource(R.string.med_add_allergy_subtitle),
         icon = Icons.Rounded.HealthAndSafety,
         iconTint = Color(0xFFE5484D),
@@ -815,6 +823,7 @@ fun AddAllergyBottomSheet(
                 .padding(bottom = 16.dp)
         ) {
 
+            if (editing == null) {
             // Substance Type dropdown
             Text(stringResource(R.string.med_substance_type), style = com.critetiontech.ctvitalio.ui.theme.AppTextStyles.style12GCN())
             Spacer(modifier = Modifier.height(6.dp))
@@ -849,6 +858,7 @@ fun AddAllergyBottomSheet(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
+            }
 
             // Substance Name
             Text(stringResource(R.string.med_substance_name), style = com.critetiontech.ctvitalio.ui.theme.AppTextStyles.style12GCN())

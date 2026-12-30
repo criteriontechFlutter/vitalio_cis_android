@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.domain.usecase
 
+import kotlinx.coroutines.runBlocking
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import com.critetiontech.ctvitalio.domain.model.LoginPatient
 import com.critetiontech.ctvitalio.domain.repository.AllergyRepository
@@ -39,6 +40,9 @@ class UseCaseTest {
     ) : AllergyRepository {
         override suspend fun fetchAllergies(uhid: String, clientId: Int, typeAllergy: String): DomainResult<List<AllergyItem>> = fetchResult
         override suspend fun addAllergy(typeAllergy: String, body: Map<String, Any>): DomainResult<Unit> = addResult
+        val changed = mutableListOf<Int>()
+        override suspend fun updateAllergy(item: AllergyItem): DomainResult<Unit> { changed += item.id; return DomainResult.Success(Unit) }
+        override suspend fun deleteAllergy(id: Int): DomainResult<Unit> { changed += id; return DomainResult.Success(Unit) }
     }
 
     private class FakeVitalRepository(
@@ -210,5 +214,15 @@ class UseCaseTest {
             stateName = "Maharashtra", countryName = "India",
             genderName = "Male", guardianRelationName = null, bloodGroupName = "O+"
         )
+    }
+
+    @Test
+    fun `an allergy without a record id is never sent for editing or deleting`() = runBlocking<Unit> {
+        val repo = FakeAllergyRepository()
+        assertTrue(com.critetiontech.ctvitalio.domain.usecase.allergy.UpdateAllergyUseCase(repo)(AllergyItem(detailID = 5)) is DomainResult.Error)
+        assertTrue(com.critetiontech.ctvitalio.domain.usecase.allergy.DeleteAllergyUseCase(repo)(0) is DomainResult.Error)
+        assertTrue(repo.changed.isEmpty())
+        com.critetiontech.ctvitalio.domain.usecase.allergy.DeleteAllergyUseCase(repo)(812)
+        assertEquals(listOf(812), repo.changed)
     }
 }

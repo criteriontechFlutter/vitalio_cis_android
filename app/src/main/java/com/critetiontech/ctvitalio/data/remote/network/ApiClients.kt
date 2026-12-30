@@ -12,6 +12,6 @@ object ApiClients {
     val module44374 = RetrofitInstance.createApiService(includeAuthHeader = true, baseUrl = ApiConfig.MODULE_44374)
     val digidoctor_BaseURL = RetrofitInstance.createApiService(includeAuthHeader = true, baseUrl = ApiConfig.DIGI_DOCTOR)
     val module4119 = RetrofitInstance.createApiService(includeAuthHeader = true, baseUrl = ApiConfig.MODULE_4119)
-    val chat = RetrofitInstance.createApiService(includeAuthHeader = true, baseUrl = ApiConfig.MODULE_7100)
+    val chat = RetrofitInstance.createApiService(includeAuthHeader = true, baseUrl = ApiConfig.MODULE_4100)
     val consultation = RetrofitInstance.createApiService(includeAuthHeader = true, baseUrl = ApiConfig.CONSULTATION)
 }

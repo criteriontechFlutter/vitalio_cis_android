@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,7 +26,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.critetiontech.ctvitalio.ui.theme.AppTextStyles
 import com.critetiontech.ctvitalio.model.AllergyItem as ApiAllergyItem
 import com.critetiontech.ctvitalio.ui.components.AddPillButton
+import com.critetiontech.ctvitalio.ui.components.AppDialog
 import com.critetiontech.ctvitalio.ui.components.CommonAppBar
+import com.critetiontech.ctvitalio.ui.components.DialogDangerColor
 import com.critetiontech.ctvitalio.ui.theme.LocalMyColorScheme
 import com.critetiontech.ctvitalio.viewmodel.profile.AllergyViewModel
 import com.critetiontech.ctvitalio.ui.adaptive.rememberResponsiveDimens
@@ -54,7 +57,9 @@ private fun String.toAllergySeverity(): AllergySeverity = when (lowercase()) {
 data class Allergy(
     val name: String,
     val symptoms: String,
-    val severity: AllergySeverity
+    val severity: AllergySeverity,
+    /** The server record behind this row, for editing and deleting. */
+    val source: ApiAllergyItem = ApiAllergyItem()
 )
 
 data class AllergyGroup(
@@ -78,7 +83,12 @@ fun AllergiesScreen(
     val loadFailed by viewModel.loadFailed.collectAsState()
     val addSuccess by viewModel.addSuccess.collectAsState()
 
+    val deleting by viewModel.deleting.collectAsState()
+    val deleteDone by viewModel.deleteDone.collectAsState()
+
     var showSheet by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<ApiAllergyItem?>(null) }
+    var toDelete by remember { mutableStateOf<ApiAllergyItem?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.fetchAllergies()
@@ -87,8 +97,41 @@ fun AllergiesScreen(
     LaunchedEffect(addSuccess) {
         if (addSuccess) {
             showSheet = false
+            editing = null
             viewModel.resetAddSuccess()
         }
+    }
+
+    LaunchedEffect(deleteDone) {
+        if (deleteDone) {
+            toDelete = null
+            viewModel.resetDeleteDone()
+        }
+    }
+
+    toDelete?.let { item ->
+        AppDialog(
+            title = stringResource(R.string.profile_delete_allergy_title),
+            message = stringResource(R.string.profile_delete_allergy_message, item.substanceName),
+            icon = Icons.Rounded.DeleteOutline,
+            confirmText = stringResource(R.string.profile_delete),
+            dismissText = stringResource(R.string.profile_cancel),
+            destructive = true,
+            loading = deleting,
+            onConfirm = { viewModel.deleteAllergy(item) },
+            onDismiss = { toDelete = null },
+        )
+    }
+
+    editing?.let { item ->
+        AddAllergyBottomSheet(
+            onDismiss = { editing = null },
+            isLoading = addLoading,
+            editing = item,
+            onSubmit = { substanceName, severity, reaction, details, _ ->
+                viewModel.updateAllergy(item, substanceName, severity, reaction, details)
+            }
+        )
     }
 
     if (showSheet) {
@@ -173,7 +216,11 @@ fun AllergiesScreen(
                                     )
                                 }
                                 item {
-                                    AllergyGroupCard(allergies = group.allergies)
+                                    AllergyGroupCard(
+                                        allergies = group.allergies,
+                                        onEdit = { editing = it },
+                                        onDelete = { toDelete = it },
+                                    )
                                 }
                             }
                             item { Spacer(modifier = Modifier.height(16.dp)) }
@@ -222,13 +269,18 @@ private fun buildAllergyGroups(
 private fun ApiAllergyItem.toUiAllergy(context: android.content.Context) = Allergy(
     name = substanceName.ifBlank { context.getString(R.string.profile_unknown) },
     symptoms = reaction.ifBlank { details.take(60) },
-    severity = allergy.toAllergySeverity()
+    severity = allergy.toAllergySeverity(),
+    source = this
 )
 
 // Group Card
 
 @Composable
-fun AllergyGroupCard(allergies: List<Allergy>) {
+fun AllergyGroupCard(
+    allergies: List<Allergy>,
+    onEdit: (ApiAllergyItem) -> Unit = {},
+    onDelete: (ApiAllergyItem) -> Unit = {},
+) {
     val colors = LocalMyColorScheme.current
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -239,7 +291,7 @@ fun AllergyGroupCard(allergies: List<Allergy>) {
         Column {
             allergies.forEachIndexed { index, allergy ->
                 AnimatedEnter(index = index) {
-                    AllergyItem(allergy = allergy)
+                    AllergyItem(allergy = allergy, onEdit = { onEdit(allergy.source) }, onDelete = { onDelete(allergy.source) })
                     if (index < allergies.lastIndex) {
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -256,7 +308,8 @@ fun AllergyGroupCard(allergies: List<Allergy>) {
 // Single Allergy Row
 
 @Composable
-fun AllergyItem(allergy: Allergy) {
+fun AllergyItem(allergy: Allergy, onEdit: () -> Unit = {}, onDelete: () -> Unit = {}) {
+    var menuOpen by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -269,17 +322,26 @@ fun AllergyItem(allergy: Allergy) {
             Text(text = allergy.symptoms, style = AppTextStyles.style12GCN())
         }
         SeverityBadge(severity = allergy.severity)
-        Spacer(modifier = Modifier.width(8.dp))
-        HapticIconButton(
-            onClick = {},
-            modifier = Modifier.size(24.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.MoreVert,
-                contentDescription = stringResource(R.string.profile_cd_more_options),
-                tint = Color(0xFFB0B5C0),
-                modifier = Modifier.size(18.dp)
-            )
+        // Without a record id the server can't be told which allergy to change.
+        if (allergy.source.id > 0) Box {
+            HapticIconButton(onClick = { menuOpen = true }) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = stringResource(R.string.profile_cd_more_options),
+                    tint = Color(0xFFB0B5C0),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.profile_edit)) },
+                    onClick = { menuOpen = false; onEdit() }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.profile_delete), color = DialogDangerColor) },
+                    onClick = { menuOpen = false; onDelete() }
+                )
+            }
         }
     }
 }

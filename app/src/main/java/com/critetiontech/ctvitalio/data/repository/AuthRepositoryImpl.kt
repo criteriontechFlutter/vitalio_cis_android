@@ -106,6 +106,8 @@ internal fun attachProfiles(members: List<LoginPatient>, body: String?): List<Lo
     return members.map { m -> profiles[m.uhid]?.let { m.copy(profile = it.toPatient()) } ?: m }
 }
 
+private const val HTTP_METHOD_NOT_ALLOWED = 405
+
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -136,9 +138,18 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun verifyOtp(uhid: String, otp: String, deviceToken: String): DomainResult<Patient> = try {
-        val params = mapOf("key" to uhid, "otp" to otp, "deviceToken" to deviceToken, "ifLoggedOutFromAllDevices" to true)
+        // The API documents otp as a number.
+        val request = mapOf<String, Any>(
+            "key" to uhid,
+            "otp" to (otp.toIntOrNull() ?: 0),
+            "deviceToken" to deviceToken,
+            "ifLoggedOutFromAllDevices" to true
+        )
         val response = ApiHelper().callApi(context, endpoints.verifyLogInOTPForSHFCApp, showNoConnectionToast = true) { url ->
-            ApiClients.module4082.dynamicGet(url = url, params = params)
+            val posted = ApiClients.module4082.dynamicRawPost(url = url, body = request)
+            // The current API is a POST. Production still has the older GET and answers 405 to a POST.
+            if (posted.code() == HTTP_METHOD_NOT_ALLOWED) ApiClients.module4082.dynamicGet(url = url, params = request)
+            else posted
         }
         if (response.isSuccessful) {
             val body = response.body()?.string()

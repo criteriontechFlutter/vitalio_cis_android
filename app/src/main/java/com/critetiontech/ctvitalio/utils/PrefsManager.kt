@@ -254,7 +254,7 @@ class PrefsManager(context: Context) {
 //    }
 
     // Save any object to SharedPreferences as JSON
-    private fun <T> save(key: String, obj: T) {
+    fun <T> save(key: String, obj: T) {
         val json = gson.toJson(obj)
         sharedPref.edit().putString(key, json).apply()
     }
