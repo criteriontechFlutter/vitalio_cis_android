@@ -58,7 +58,7 @@ class ConsultationRepositoryImpl(
         }
         val raw = (if (response.isSuccessful) response.body() else response.errorBody())?.string().orEmpty()
         if (!response.isSuccessful) {
-            Log.w(TAG, "$endpoint failed: ${response.code()} $raw")
+            Log.w(TAG, "$endpoint failed: ${response.code()}")
             // ApiHelper turns "offline" into 504 and network failures into 500 "Exception: …"
             if (response.code() == 504 && raw.startsWith("No Connection")) throw Exception("No internet connection. Check your network and try again.")
             if (raw.startsWith("Exception:")) throw Exception("Couldn't reach the server. Check your internet connection.")

@@ -39,7 +39,7 @@ fun withPhotoVersion(url: String, version: Long): String {
 }
 
 class PrefsManager(context: Context) {
-    private val sharedPref = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val sharedPref = com.critetiontech.ctvitalio.data.local.SecureStore.prefs(context, PREFS_NAME)
     private val gson = AppGson
 
     companion object {
@@ -58,9 +58,10 @@ class PrefsManager(context: Context) {
         private const val KEY_DEVICE_TOKEN = "deviceToken"
         private const val KEY_IS_DARK_THEME = "is_dark_theme"
         private const val KEY_LINKED_MEMBERS = "linked_members"
+        private const val KEY_LOGIN_UHID = "login_uhid"
 
         /** Device-level keys that survive a member switch; everything else in these prefs belongs to the patient. */
-        private val DEVICE_KEYS = setOf(KEY_IS_DARK_THEME, KEY_DEVICE_TOKEN, KEY_LINKED_MEMBERS)
+        private val DEVICE_KEYS = setOf(KEY_IS_DARK_THEME, KEY_DEVICE_TOKEN, KEY_LINKED_MEMBERS, KEY_LOGIN_UHID)
     }
 
     /** Every patient linked to the logged-in mobile number, saved after OTP verification. */
@@ -124,6 +125,11 @@ class PrefsManager(context: Context) {
             putString(KEY_DEVICE_TOKEN,deviceToken)
         }
     }
+
+    /** The member who entered the OTP; the server registered this phone under them, whoever is selected now. */
+    fun saveLoginUhid(uhid: String) = sharedPref.edit { putString(KEY_LOGIN_UHID, uhid) }
+
+    fun getLoginUhid(): String? = sharedPref.getString(KEY_LOGIN_UHID, null)
 
     fun getDeviceToken(): String? {
         return sharedPref.getString(KEY_DEVICE_TOKEN, null)

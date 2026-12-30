@@ -144,11 +144,7 @@ fun DrawerScreen() {
             onDismiss = { showLogoutDialog = false },
             onConfirm = {
                 showLogoutDialog = false
-                PrefsManager(context).clearAll()
-                com.critetiontech.ctvitalio.viewmodel.subscription.SubscriptionGate.reset()
-                // Patient is gone, so this cancels every medicine alarm.
-                com.critetiontech.ctvitalio.reminder.MedicineReminderScheduler.requestSync(context)
-                com.critetiontech.ctvitalio.reminder.AppointmentReminders.requestSync(context)
+                com.critetiontech.ctvitalio.utils.SignOut.run(context)
                 navController.navigate(Routes.LOGIN) {
                     popUpTo(0) { inclusive = true }
                 }

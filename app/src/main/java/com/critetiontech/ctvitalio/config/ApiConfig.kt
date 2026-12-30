@@ -5,7 +5,7 @@ import android.content.Intent
 import com.critetiontech.ctvitalio.BuildConfig
 import com.critetiontech.ctvitalio.reminder.MedicineReminderScheduler
 import com.critetiontech.ctvitalio.utils.MyApplication
-import com.critetiontech.ctvitalio.utils.PrefsManager
+import com.critetiontech.ctvitalio.utils.SignOut
 import com.critetiontech.ctvitalio.voice.VoiceEndpoints
 import kotlinx.coroutines.runBlocking
 
@@ -78,7 +78,8 @@ object ApiConfig {
         val app = context.applicationContext
         // commit(): the process is killed right after, so the writes must be on disk first
         prefs(app).edit().putString(KEY_ENV, env.name).putString(KEY_LOCAL_HOST, localHost).commit()
-        PrefsManager(app).clearAll()
+        SignOut.clearPatientData(app)
+        SignOut.clearCachedFiles(app)
         // clearAll() uses apply(); flush it the same way before the process exits
         app.getSharedPreferences("patient_prefs", Context.MODE_PRIVATE).edit().commit()
         // No patient now, so this cancels every medicine alarm; quick, it doesn't hit the network

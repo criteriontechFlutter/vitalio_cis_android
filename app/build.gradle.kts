@@ -75,9 +75,6 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("debug").also {
-                    logger.warn("⚠ Release build is signed with the DEBUG key — set RELEASE_* in local.properties")
-                }
         }
     }
     compileOptions {
@@ -212,3 +209,12 @@ dependencies {
     // Reads Kotlin nullability at runtime so null JSON text never reaches a non-null String (utils/AppGson.kt)
     implementation("org.jetbrains.kotlin:kotlin-metadata-jvm:2.2.10")
  }
+
+// Without the company key a release build stops here instead of coming out unsigned.
+if (android.signingConfigs.findByName("release") == null) {
+    tasks.configureEach {
+        if (name in setOf("packageRelease", "packageReleaseBundle", "signReleaseBundle")) doFirst {
+            throw GradleException("Release signing key not found. Set RELEASE_* in local.properties.")
+        }
+    }
+}

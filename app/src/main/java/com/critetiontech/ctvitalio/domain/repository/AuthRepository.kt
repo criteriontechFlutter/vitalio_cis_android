@@ -8,4 +8,6 @@ interface AuthRepository {
     /** Sends the OTP and returns the registered patients for [mobile]; an empty list means not registered. */
     suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>>
     suspend fun verifyOtp(uhid: String, otp: String, deviceToken: String): DomainResult<Patient>
+    /** Tells the server that [uhid] signed out on the phone with [deviceToken]. */
+    suspend fun logout(uhid: String, deviceToken: String): DomainResult<Unit>
 }

@@ -393,7 +393,7 @@ object OmronManager {
         callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 // TEMP: every advertiser once, with its manufacturer ids (Omron is 0x020E)
-                if (seen.add(result.device.address)) runCatching {
+                if (com.critetiontech.ctvitalio.BuildConfig.DEBUG && seen.add(result.device.address)) runCatching {
                     val mfr = result.scanRecord?.manufacturerSpecificData
                     java.io.File(context.filesDir, "omron_diag.txt").appendText(
                         "${java.time.LocalTime.now()} adv ${result.device.address} rec=${result.scanRecord?.deviceName} " +
@@ -405,7 +405,7 @@ object OmronManager {
                 if (!name.startsWith("BLEsmart_", ignoreCase = true)) return
                 val match = identify(null, null, name, candidates)
                 Log.d(TAG, "nearby $name rssi ${result.rssi} → ${match?.first?.code}")
-                runCatching { java.io.File(context.filesDir, "omron_diag.txt").appendText("${java.time.LocalTime.now()} nearby $name → ${match?.first?.code}\n") } // TEMP
+                if (com.critetiontech.ctvitalio.BuildConfig.DEBUG) runCatching { java.io.File(context.filesDir, "omron_diag.txt").appendText("${java.time.LocalTime.now()} nearby $name → ${match?.first?.code}\n") } // TEMP
                 if (match != null) finish(Result.success(match)) else unknown = name
             }
 
@@ -429,7 +429,7 @@ object OmronManager {
         m.startScanPeripherals { list, info ->
             if (done.get()) return@startScanPeripherals
             // TEMP diagnostics: this phone drops app logcat
-            runCatching {
+            if (com.critetiontech.ctvitalio.BuildConfig.DEBUG) runCatching {
                 java.io.File(context.filesDir, "omron_diag.txt").appendText(
                     "${java.time.LocalTime.now()} scan ok=${info.isSuccess} code=${info.resultCode} " +
                         "${list?.map { "${it.localName}|${it.modelName}|${it.deviceGroupIncludedGroupIDKey}" }}\n"

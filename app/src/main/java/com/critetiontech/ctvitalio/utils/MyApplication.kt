@@ -35,5 +35,7 @@ class MyApplication : Application() {
         OmronManager.init(this)
         VoiceCore.backend = AppVoiceBackend
         WatchSessionSync.start(this)
+        // Older releases logged nearby Bluetooth devices here
+        if (!com.critetiontech.ctvitalio.BuildConfig.DEBUG) java.io.File(filesDir, "omron_diag.txt").delete()
     }
 }

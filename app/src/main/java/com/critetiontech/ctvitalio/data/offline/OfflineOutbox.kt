@@ -15,6 +15,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.data.local.SecureStore
+import com.critetiontech.ctvitalio.data.local.TextCipher
 import com.critetiontech.ctvitalio.di.AppDependencies
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import com.critetiontech.ctvitalio.utils.MyApplication
@@ -72,6 +74,8 @@ object OfflineOutbox {
         val createdAt: Long,
         /** Set once the server refused it; the entry then waits for the user to retry or discard. */
         val error: String? = null,
+        /** UHID of the patient it was logged for; null on entries queued by older versions. */
+        val uhid: String? = null,
     ) {
         val failed: Boolean get() = error != null
         fun body(): Map<String, Any> = gson.fromJson(bodyJson, mapType)
@@ -110,8 +114,11 @@ object OfflineOutbox {
             }
         }
 
-    /** Queued entries of [kind] still waiting to upload (not the refused ones). */
-    fun pending(kind: Kind): List<Entry> = _entries.value.filter { it.kind == kind && !it.failed }
+    /** The signed-in patient's queued entries of [kind] still waiting to upload (not the refused ones). */
+    fun pending(kind: Kind): List<Entry> {
+        val uhid = AppDependencies.prefs.getPatient()?.uhId
+        return _entries.value.filter { it.kind == kind && !it.failed && (it.uhid == null || it.uhid == uhid) }
+    }
 
     /** Starts an upload as soon as there's a network; safe to call any time. */
     fun requestSync(context: Context) {
@@ -132,7 +139,8 @@ object OfflineOutbox {
     suspend fun discardFailed() = update { list -> list.filterNot { it.failed } }
 
     private suspend fun enqueue(kind: Kind, body: Map<String, Any>) {
-        val entry = Entry(UUID.randomUUID().toString(), kind, gson.toJson(body), System.currentTimeMillis())
+        val entry = Entry(UUID.randomUUID().toString(), kind, gson.toJson(body), System.currentTimeMillis(),
+            uhid = AppDependencies.prefs.getPatient()?.uhId)
         update { it + entry }
         Log.d(TAG, "queued $kind (${_entries.value.size} waiting)")
         requestSync(MyApplication.appContext)
@@ -178,7 +186,13 @@ object OfflineOutbox {
 
     private fun load(): List<Entry> = try {
         if (!file.baseFile.exists()) emptyList()
-        else gson.fromJson<List<Entry>>(String(file.readFully()), listType).orEmpty()
+        else {
+            val saved = String(file.readFully())
+            val list = gson.fromJson<List<Entry>>(SecureStore.decrypt(MyApplication.appContext, saved), listType).orEmpty()
+            // Written by a version that saved it as plain text
+            if (list.isNotEmpty() && !TextCipher.isEncrypted(saved)) save(list)
+            list
+        }
     } catch (e: Exception) {
         Log.e(TAG, "could not read queue", e)
         emptyList()
@@ -187,7 +201,7 @@ object OfflineOutbox {
     private fun save(list: List<Entry>) {
         val out = file.startWrite()
         try {
-            out.write(gson.toJson(list).toByteArray())
+            out.write(SecureStore.encrypt(MyApplication.appContext, gson.toJson(list)).toByteArray())
             file.finishWrite(out)
         } catch (e: Exception) {
             file.failWrite(out)

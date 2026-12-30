@@ -240,7 +240,7 @@ class ReportRepositoryImpl @Inject constructor(
 
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "InsertResult → POST ${ApiConfig.MODULE_4090}$endpointUrl")
-            Log.d(TAG, "InsertResult → payload=${gson.toJson(payload)}")
+            if (BuildConfig.DEBUG) Log.d(TAG, "InsertResult → payload=${gson.toJson(payload)}")
         }
 
         val response = ApiClients.module4090.dynamicRawPost(

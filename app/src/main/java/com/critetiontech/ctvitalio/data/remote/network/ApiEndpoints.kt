@@ -6,6 +6,8 @@ import com.critetiontech.ctvitalio.config.ApiConfig
 object ApiEndpoints {
     const val corporateEmployeeLogin = "api/LogInForVitalioApp/SendLoginOtp"
     const val verifyLogInOTPForSHFCApp = "api/LogInForVitalioApp/VerifyOTP"
+    /** GET UHID, deviceToken: stops this phone's pushes for the patient. */
+    const val logout = "api/LogInForVitalioApp/LogOutOTPForVitalioApp"
     const val getPatientDetailsByMobileNo = "api/PatientRegistration/GetPatientDetailsByMobileNo"
     const val fetchLastVital = "api/PatientVital/FetchLastVital"
     const val addVital = "api/PatientVital/AddVital"

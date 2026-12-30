@@ -541,7 +541,7 @@ object VoiceNavigationManager {
     /** Runs once per turn with everything the user said. */
     private suspend fun analyzeTurn() {
         val text = pickTextForAnalysis()
-        Log.d(TAG, "Turn ended. Analysing: \"$text\"")
+        Log.d(TAG, "Turn ended. Analysing ${text.length} chars")
 
         if (text.length < 2 || !text.any { it.isLetter() }) {
             withContext(Dispatchers.Main) {
@@ -634,7 +634,7 @@ object VoiceNavigationManager {
         val alerts = if (vitals.isEmpty()) emptyList() else VitalAnomalyChecker.check(vitals)
         if (alerts.isNotEmpty() && alerts != _anomalyAlerts.value) {
             VoiceSessionAnalytics.onAnomalyDetected(alerts)
-            Log.w(TAG, "Anomalies: ${alerts.map { it.vitalLabel }}")
+            Log.w(TAG, "Anomalies: ${alerts.size}")
         }
         _anomalyAlerts.value = alerts
         _vitalTrends.value = if (vitals.isNotEmpty() && sessionContext.lastVitals.isNotEmpty())
@@ -734,7 +734,7 @@ object VoiceNavigationManager {
             val dept     = "GENERAL_MEDICINE"
 
             val wsUrl = "$DICTATION_WS_BASE/$language/$dept/$userId/"
-            Log.d(TAG, "Connecting WebSocket: $wsUrl")
+            Log.d(TAG, "Connecting WebSocket")
 
             val request = Request.Builder().url(wsUrl).build()
             webSocket = httpClient.newWebSocket(request, object : WebSocketListener() {
@@ -773,7 +773,7 @@ object VoiceNavigationManager {
      * when the turn ends — so the user can keep talking for as long as they like.
      */
     private fun handleWebSocketMessage(raw: String) {
-        Log.d(TAG, "WS RAW: $raw")
+        Log.d(TAG, "WS message, ${raw.length} chars")
         val json = try { org.json.JSONObject(raw) } catch (e: Exception) {
             if (!raw.startsWith("{") && raw.isNotBlank()) {
                 synchronized(transcriptLock) { currentPartial = raw.trim() }
@@ -1066,7 +1066,7 @@ object VoiceNavigationManager {
         }
         val saved  = intakes.filterIndexed { i, _ -> ok[i] }
         val failed = intakes.filterIndexed { i, _ -> !ok[i] }
-        failed.forEach { Log.e(TAG, "Error saving intake: ${it.name}") }
+        if (failed.isNotEmpty()) Log.e(TAG, "Error saving ${failed.size} intakes")
         return SaveOutcome(
             summary    = saved.takeIf { it.isNotEmpty() }
                 ?.let { list -> "Logged Intake: ${list.joinToString(", ") { "${it.name} ${it.quantity}ml" }}" },
@@ -1105,7 +1105,7 @@ object VoiceNavigationManager {
         }
         val saved  = medicines.filterIndexed { i, _ -> ok[i] }
         val failed = medicines.filterIndexed { i, _ -> !ok[i] }
-        failed.forEach { Log.e(TAG, "Error marking medicine: ${it.medicineName}") }
+        if (failed.isNotEmpty()) Log.e(TAG, "Error marking ${failed.size} medicines")
         return SaveOutcome(
             summary    = saved.takeIf { it.isNotEmpty() }?.let { list -> "Taken: ${list.joinToString(", ") { it.medicineName }}" },
             savedCount = saved.size,

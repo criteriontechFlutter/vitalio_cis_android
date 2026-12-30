@@ -32,6 +32,7 @@ class UseCaseTest {
     ) : AuthRepository {
         override suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>> = sendOtpResult
         override suspend fun verifyOtp(uhid: String, otp: String, deviceToken: String): DomainResult<Patient> = verifyOtpResult
+        override suspend fun logout(uhid: String, deviceToken: String): DomainResult<Unit> = DomainResult.Success(Unit)
     }
 
     private class FakeAllergyRepository(
@@ -88,6 +89,7 @@ class UseCaseTest {
     fun `SendOtpUseCase delegates to repository with correct mobile`() = runTest {
         var capturedMobile = ""
         val repo = object : AuthRepository {
+            override suspend fun logout(uhid: String, deviceToken: String): DomainResult<Unit> = DomainResult.Success(Unit)
             override suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>> {
                 capturedMobile = mobile
                 return DomainResult.Success(listOf(TEST_LOGIN_PATIENT))
@@ -125,6 +127,7 @@ class UseCaseTest {
     fun `VerifyOtpUseCase passes all params to repository`() = runTest {
         var capturedUhid = ""; var capturedOtp = ""; var capturedToken = ""
         val repo = object : AuthRepository {
+            override suspend fun logout(uhid: String, deviceToken: String): DomainResult<Unit> = DomainResult.Success(Unit)
             override suspend fun sendOtp(mobile: String): DomainResult<List<LoginPatient>> = DomainResult.Error(Exception())
             override suspend fun verifyOtp(uhid: String, otp: String, deviceToken: String): DomainResult<Patient> {
                 capturedUhid = uhid; capturedOtp = otp; capturedToken = deviceToken

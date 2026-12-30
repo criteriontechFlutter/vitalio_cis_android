@@ -17,13 +17,15 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        Log.d(TAG, "New FCM token: $token")
         PrefsManager(applicationContext).saveDeviceToken(token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
-        Log.d(TAG, "Push received: ${describe(message)}")
+        if (com.critetiontech.ctvitalio.BuildConfig.DEBUG) Log.d(TAG, "Push received: ${describe(message)}")
+
+        // Signed out: anything still sent to this phone is about a patient who left it.
+        if (PrefsManager(applicationContext).getPatient() == null) return
 
         // Doctor's video call (needs a data-only push so it also arrives with the app closed)
         when (val call = CallPush.parse(message.data)) {

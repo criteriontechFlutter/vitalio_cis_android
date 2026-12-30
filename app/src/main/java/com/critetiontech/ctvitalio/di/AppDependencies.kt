@@ -49,6 +49,7 @@ import com.critetiontech.ctvitalio.domain.usecase.allergy.DeleteAllergyUseCase
 import com.critetiontech.ctvitalio.domain.usecase.allergy.FetchAllergiesUseCase
 import com.critetiontech.ctvitalio.domain.usecase.allergy.UpdateAllergyUseCase
 import com.critetiontech.ctvitalio.domain.usecase.auth.SendOtpUseCase
+import com.critetiontech.ctvitalio.domain.usecase.auth.LogoutUseCase
 import com.critetiontech.ctvitalio.domain.usecase.auth.VerifyOtpUseCase
 import com.critetiontech.ctvitalio.domain.usecase.chat.EnsureChatGroupUseCase
 import com.critetiontech.ctvitalio.domain.usecase.chat.GetChatHistoryUseCase
@@ -167,6 +168,7 @@ object AppDependencies {
     // Use cases — created fresh each time (they're stateless wrappers)
     fun sendOtp() = SendOtpUseCase(authRepository)
     fun verifyOtp() = VerifyOtpUseCase(authRepository)
+    fun logout() = LogoutUseCase(authRepository)
     fun fetchLastVital() = FetchLastVitalUseCase(vitalRepository)
     fun addVital() = AddVitalUseCase(vitalRepository)
     fun fetchVitalAnalytics() = FetchVitalAnalyticsUseCase(vitalRepository)

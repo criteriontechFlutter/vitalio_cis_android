@@ -53,7 +53,7 @@ class MedicineRepositoryImpl @Inject constructor(
 
     override suspend fun markIntake(id: Int, scheduledDateTime: String): DomainResult<Unit> = try {
         val body = mapOf("id" to id, "ScheduledDateTime" to scheduledDateTime)
-        android.util.Log.d("MedicineRepo", "🔵 markIntake request → id=$id, ScheduledDateTime=$scheduledDateTime, body=$body")
+        if (com.critetiontech.ctvitalio.BuildConfig.DEBUG) android.util.Log.d("MedicineRepo", "🔵 markIntake request → id=$id, ScheduledDateTime=$scheduledDateTime, body=$body")
         val response = ApiHelper().callApi(context, endpoints.insertMedicineIntake, showNoConnectionToast = false) { url ->
             android.util.Log.d("MedicineRepo", "🔵 markIntake URL → $url")
             ApiClients.module4082.queryRawPostApi(url = url, params = body, body = body)

@@ -20,6 +20,7 @@ import com.critetiontech.ctvitalio.utils.resolveDeviceToken
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -157,6 +158,7 @@ class AuthRepositoryImpl @Inject constructor(
             if (parsed.status == 1 && parsed.responseValue != null) {
                 val patient = parsed.responseValue.toPatient()
                 prefs.savePatient(patient)
+                prefs.saveLoginUhid(uhid)
                 DomainResult.Success(patient)
             } else {
                 DomainResult.Error(Exception(parsed.message.ifEmpty { "OTP verification failed" }))
@@ -164,6 +166,19 @@ class AuthRepositoryImpl @Inject constructor(
         } else {
             DomainResult.Error(Exception("API Error: ${response.code()}"))
         }
+    } catch (e: Exception) {
+        DomainResult.Error(e)
+    }
+
+    override suspend fun logout(uhid: String, deviceToken: String): DomainResult<Unit> = try {
+        val params = mapOf("UHID" to uhid, "deviceToken" to deviceToken)
+        val response = ApiHelper().callApi(context, endpoints.logout, showNoConnectionToast = false) { url ->
+            ApiClients.module4082.dynamicGet(url = url, params = params)
+        }
+        if (response.isSuccessful) DomainResult.Success(Unit)
+        else DomainResult.Error(Exception("API Error: ${response.code()}"))
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         DomainResult.Error(e)
     }

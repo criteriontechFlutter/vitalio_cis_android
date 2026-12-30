@@ -115,7 +115,16 @@ object MedicineAlarmNotifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(if (ringing) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_LOW)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            // With "hide sensitive content" on, the lock screen shows only that it's medicine time.
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(
+                NotificationCompat.Builder(context, channel)
+                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setContentTitle(context.getString(R.string.med_notif_locked_title))
+                    .setContentText(context.getString(R.string.med_notif_locked_text))
+                    .setCategory(NotificationCompat.CATEGORY_ALARM)
+                    .build()
+            )
             .setContentIntent(fullScreen)
             .setAutoCancel(false)
             .setOngoing(true)

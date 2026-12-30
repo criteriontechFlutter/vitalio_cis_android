@@ -50,9 +50,6 @@ android {
             )
             // Must match the phone app's signing config (see app/build.gradle.kts)
             signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("debug").also {
-                    logger.warn("⚠ Wear release build is signed with the DEBUG key — set RELEASE_* in local.properties")
-                }
         }
     }
     compileOptions {
@@ -85,4 +82,13 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.5.0")
 
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// Without the company key a release build stops here instead of coming out unsigned.
+if (android.signingConfigs.findByName("release") == null) {
+    tasks.configureEach {
+        if (name in setOf("packageRelease", "packageReleaseBundle", "signReleaseBundle")) doFirst {
+            throw GradleException("Release signing key not found. Set RELEASE_* in local.properties.")
+        }
+    }
 }

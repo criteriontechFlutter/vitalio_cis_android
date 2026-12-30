@@ -280,9 +280,10 @@ class ChatRepositoryImpl(
         return listOf(value, message).firstOrNull { !it.isNullOrBlank() && !it.equals("failure", ignoreCase = true) }
     }
 
-    private companion object {
-        const val TAG = "ChatRepository"
+    companion object {
+        private const val TAG = "ChatRepository"
+        /** Preferences holding the chat group ids; cleared on sign out. */
         const val GROUP_PREFS = "chat_groups"
-        val oldestFirst = compareBy<ChatMessage>({ it.sentAtMillis ?: 0L }, { it.id })
+        private val oldestFirst = compareBy<ChatMessage>({ it.sentAtMillis ?: 0L }, { it.id })
     }
 }

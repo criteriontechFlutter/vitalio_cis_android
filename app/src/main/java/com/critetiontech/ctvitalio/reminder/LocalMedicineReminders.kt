@@ -1,6 +1,7 @@
 package com.critetiontech.ctvitalio.reminder
 
 import android.content.Context
+import com.critetiontech.ctvitalio.data.local.SecureStore
 import com.critetiontech.ctvitalio.di.AppDependencies
 import com.critetiontech.ctvitalio.utils.AppGson
 import com.google.gson.reflect.TypeToken
@@ -69,7 +70,7 @@ object LocalMedicineReminders {
 
     fun all(context: Context): List<LocalMedicineReminder> {
         val key = key() ?: return emptyList()
-        val json = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key, null) ?: return emptyList()
+        val json = SecureStore.prefs(context, PREFS).getString(key, null) ?: return emptyList()
         return runCatching { AppGson.fromJson<List<LocalMedicineReminder>>(json, listType) }.getOrNull().orEmpty()
     }
 
@@ -98,7 +99,7 @@ object LocalMedicineReminders {
         val key = key() ?: return
         // Reminders past their last day are dropped as the list is saved
         val kept = list.filterNot { it.isFinished() }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        SecureStore.prefs(context, PREFS).edit()
             .putString(key, AppGson.toJson(kept, listType))
             .apply()
     }

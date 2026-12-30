@@ -206,4 +206,6 @@
     <string name="med_set_up">Set up</string>
     <string name="med_later">Later</string>
     <string name="med_edit_allergy_title">Edit Allergy</string>
+    <string name="med_notif_locked_title">Time for your medicine</string>
+    <string name="med_notif_locked_text">Unlock to see which one</string>
 </resources>

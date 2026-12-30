@@ -62,7 +62,7 @@ class SymptomRepositoryImpl @Inject constructor(
             ApiClients.module4082.dynamicRawPost(url = url, body = body)
         }
         val raw = if (response.isSuccessful) null else response.errorBody()?.string()
-        if (!response.isSuccessful) Log.e("SymptomRepository", "AddSymtomsOrDiagnosis ← [${response.code()}] $raw")
+        if (!response.isSuccessful) Log.e("SymptomRepository", "AddSymtomsOrDiagnosis ← [${response.code()}]")
         when {
             response.isSuccessful -> SendResult.Sent
             // When the last open symptom is answered "No" the update succeeds, but the backend then

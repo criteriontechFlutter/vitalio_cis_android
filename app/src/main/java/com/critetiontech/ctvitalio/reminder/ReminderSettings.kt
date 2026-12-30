@@ -108,7 +108,7 @@ data class ReminderAlarm(
 /** User preferences for medicine alarms, plus the dose list the alarms were built from. */
 class ReminderSettings(context: Context) {
 
-    private val sp = context.applicationContext.getSharedPreferences("medicine_reminders", Context.MODE_PRIVATE)
+    private val sp = com.critetiontech.ctvitalio.data.local.SecureStore.prefs(context.applicationContext, "medicine_reminders")
     private val gson = AppGson
 
     var enabled: Boolean

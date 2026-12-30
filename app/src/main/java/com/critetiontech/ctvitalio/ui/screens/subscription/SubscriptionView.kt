@@ -194,10 +194,7 @@ fun SubscriptionLockedScreen(plan: SubscriptionDetails) {
                 onRenew = { navController.navigate(Routes.upgradePlan(renew = true)) },
                 onPaymentHistory = { navController.navigate(Routes.PAYMENT_HISTORY) },
                 onLogout = {
-                    com.critetiontech.ctvitalio.utils.PrefsManager(context).clearAll()
-                    com.critetiontech.ctvitalio.viewmodel.subscription.SubscriptionGate.reset()
-                    com.critetiontech.ctvitalio.reminder.MedicineReminderScheduler.requestSync(context)
-                    com.critetiontech.ctvitalio.reminder.AppointmentReminders.requestSync(context)
+                    com.critetiontech.ctvitalio.utils.SignOut.run(context)
                     navController.navigate(Routes.LOGIN) { popUpTo(0) { inclusive = true } }
                 },
             )
