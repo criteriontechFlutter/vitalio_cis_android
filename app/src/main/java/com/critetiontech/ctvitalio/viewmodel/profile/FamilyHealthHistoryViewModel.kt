@@ -91,7 +91,7 @@ class FamilyHealthHistoryViewModel : ViewModel() {
             val failed = diseases.filter { disease ->
                 val existing = conditions.firstOrNull { it.diseaseId == disease.id }
                 val r = deps.addFamilyHealthHistory()(patient.pid, patient.clientId, disease.id, relations, existing)
-                if (r is DomainResult.Error) Log.e("FamilyHealthVM", "${disease.name}: ${r.exception.message}")
+                if (r is DomainResult.Error) Log.e("FamilyHealthVM", "not saved: ${r.exception.message}")
                 r is DomainResult.Error
             }
             _state.update { it.copy(saving = false) }

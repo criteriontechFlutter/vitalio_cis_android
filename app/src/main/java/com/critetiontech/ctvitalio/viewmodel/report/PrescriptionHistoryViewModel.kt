@@ -161,8 +161,8 @@ class PrescriptionDetailViewModel : ViewModel() {
                 )
                 when (val r = AppDependencies.insertMedicine()(request)) {
                     is DomainResult.Success -> if (r.data.status == 1) added++
-                        else Log.w("PrescriptionDetailVM", "Insert ${med.drugName}: ${r.data.message}")
-                    is DomainResult.Error -> Log.e("PrescriptionDetailVM", "Insert ${med.drugName} failed", r.exception)
+                        else Log.w("PrescriptionDetailVM", "medicine not added: status ${r.data.status}")
+                    is DomainResult.Error -> Log.e("PrescriptionDetailVM", "medicine not added: ${r.exception.message}")
                 }
             }
             if (added > 0) {

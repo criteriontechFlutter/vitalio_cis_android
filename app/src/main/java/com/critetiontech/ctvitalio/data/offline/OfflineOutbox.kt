@@ -156,7 +156,7 @@ object OfflineOutbox {
                     SendResult.Sent -> update { list -> list.filterNot { it.id == next.id } }
                     SendResult.Offline -> return false
                     is SendResult.Rejected -> {
-                        Log.w(TAG, "server refused ${next.kind}: ${result.reason}")
+                        Log.w(TAG, "server refused ${next.kind}")
                         update { list -> list.map { if (it.id == next.id) it.copy(error = result.reason) else it } }
                     }
                 }

@@ -260,7 +260,7 @@ object WearableSync {
                         readings.forEach { putLong(key("vital_${it.metric}"), it.time.toEpochMilli()) }
                     }.commit()
                 } else {
-                    Log.e(TAG, "addVital failed: $failure")
+                    Log.e(TAG, "addVital failed")
                     error = failure
                 }
             }

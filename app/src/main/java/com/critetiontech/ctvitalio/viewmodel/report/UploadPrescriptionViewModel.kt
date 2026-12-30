@@ -161,10 +161,10 @@ class UploadPrescriptionViewModel : ViewModel() {
                     )
                     when (val r = insertMedicineUseCase(request)) {
                         is DomainResult.Success -> (r.data.status == 1).also {
-                            if (!it) Log.w("UploadPrescriptionVM", "Failed to insert ${med.displayName}: ${r.data.message}")
+                            if (!it) Log.w("UploadPrescriptionVM", "medicine not added: status ${r.data.status}")
                         }
                         is DomainResult.Error -> {
-                            Log.e("UploadPrescriptionVM", "Error inserting ${med.displayName}: ${r.exception.message}")
+                            Log.e("UploadPrescriptionVM", "medicine not added: ${r.exception.message}")
                             false
                         }
                     }

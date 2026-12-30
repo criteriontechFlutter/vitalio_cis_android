@@ -88,7 +88,7 @@ object ReportDownloader {
             val result = try {
                 download(app, key, url, fileName, mimeType)
             } catch (e: Exception) {
-                Log.e(TAG, "download failed: $url", e)
+                Log.e(TAG, "download failed: ${e.javaClass.simpleName}")
                 State.Failed
             }
             set(key, result)
@@ -119,7 +119,7 @@ object ReportDownloader {
     private fun download(context: Context, key: String, url: String, fileName: String?, mimeType: String?): State {
         client.newCall(Request.Builder().url(url).build()).execute().use { response ->
             if (!response.isSuccessful) {
-                Log.w(TAG, "HTTP ${response.code} for $url")
+                Log.w(TAG, "HTTP ${response.code} while downloading")
                 return State.Failed
             }
             val body = response.body

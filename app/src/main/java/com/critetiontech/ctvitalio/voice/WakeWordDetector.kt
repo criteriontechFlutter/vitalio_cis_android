@@ -77,7 +77,7 @@ object WakeWordDetector {
     fun feedText(text: String) {
         if (!isRunning) return
         if (engine.detectInText(text)) {
-            Log.d(TAG, "Wake word detected in: \"$text\"")
+            Log.d(TAG, "Wake word detected")
             callback?.invoke()
         }
     }

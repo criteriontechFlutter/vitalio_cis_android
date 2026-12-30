@@ -55,10 +55,10 @@ class MedicineRepositoryImpl @Inject constructor(
         val body = mapOf("id" to id, "ScheduledDateTime" to scheduledDateTime)
         if (com.critetiontech.ctvitalio.BuildConfig.DEBUG) android.util.Log.d("MedicineRepo", "🔵 markIntake request → id=$id, ScheduledDateTime=$scheduledDateTime, body=$body")
         val response = ApiHelper().callApi(context, endpoints.insertMedicineIntake, showNoConnectionToast = false) { url ->
-            android.util.Log.d("MedicineRepo", "🔵 markIntake URL → $url")
+            android.util.Log.d("MedicineRepo", "markIntake")
             ApiClients.module4082.queryRawPostApi(url = url, params = body, body = body)
         }
-        android.util.Log.d("MedicineRepo", "🔵 markIntake response → code=${response.code()}, isSuccessful=${response.isSuccessful}, body=${response.body()?.string()}")
+        android.util.Log.d("MedicineRepo", "🔵 markIntake response → code=${response.code()}, isSuccessful=${response.isSuccessful}")
         if (response.isSuccessful) DomainResult.Success(Unit) else DomainResult.Error(Exception("API Error: ${response.code()}"))
     } catch (e: Exception) {
         android.util.Log.e("MedicineRepo", "🔴 markIntake exception", e)

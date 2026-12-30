@@ -133,7 +133,7 @@ object VitalAnomalyChecker {
         }
 
         if (alerts.isNotEmpty()) {
-            Log.w(TAG, "Anomalies detected: ${alerts.map { it.vitalLabel + " " + it.severity }}")
+            Log.w(TAG, "Anomalies detected: ${alerts.size}")
         }
         return alerts
     }

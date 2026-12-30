@@ -87,7 +87,7 @@ object EchoAIService {
                 }
 
                 Log.d("EchoAI", "Request → $ECHO_AI_URL")
-                Log.d("EchoAI", "Body: $payload")
+                Log.d("EchoAI", "Body: ${payload.length()} fields")
 
                 val request = Request.Builder()
                     .url(ECHO_AI_URL)
@@ -118,7 +118,7 @@ object EchoAIService {
             // AI values are range-checked too; the rules fill whatever the AI missed
             aiResult?.let { ai ->
                 val rejected = VoiceNlpParser.sanitize(ai).second
-                if (rejected.isNotEmpty()) Log.w("EchoAI", "Dropped implausible AI values: $rejected")
+                if (rejected.isNotEmpty()) Log.w("EchoAI", "Dropped implausible AI values: ${rejected.size}")
             }
             VoiceNlpParser.extract(text, aiResult ?: VoiceExtractedData(), pendingMedicines)
         }
@@ -187,7 +187,7 @@ object EchoAIService {
 
                     if (name.isEmpty()) continue
                     if (name.lowercase() in vitalKeywords) {
-                        Log.w("EchoAI", "Filtering false-positive vital from symptoms: $name")
+                        Log.w("EchoAI", "Filtering false-positive vital from symptoms")
                         continue
                     }
 

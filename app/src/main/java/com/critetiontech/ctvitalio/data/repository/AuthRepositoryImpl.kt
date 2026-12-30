@@ -175,8 +175,12 @@ class AuthRepositoryImpl @Inject constructor(
         val response = ApiHelper().callApi(context, endpoints.logout, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = params)
         }
-        if (response.isSuccessful) DomainResult.Success(Unit)
-        else DomainResult.Error(Exception("API Error: ${response.code()}"))
+        when {
+            response.isSuccessful -> DomainResult.Success(Unit)
+            // HTTP 500 {"responseValue":"Already Logged Out"}: the server had ended this login before
+            response.errorBody()?.string()?.contains("already logged out", ignoreCase = true) == true -> DomainResult.Success(Unit)
+            else -> DomainResult.Error(Exception("API Error: ${response.code()}"))
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
