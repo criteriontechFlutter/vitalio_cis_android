@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.config
 
+import okhttp3.HttpUrl
+
 /**
  * The backend's API gateway: one port for every service, with the service named in the path
  * ("host:4107/VitalioService/api/…"). It answers 401 to calls without a login token.
@@ -24,5 +26,12 @@ object ApiGateway {
     fun serviceUrl(host: String, port: Int, viaGateway: Boolean): String {
         val service = SERVICES[port].takeIf { viaGateway }
         return if (service != null) "$host:$PORT/$service/" else "$host:$port/"
+    }
+
+    /** The address of a gateway [url] on the service's own port, or null if it isn't a gateway address. */
+    fun directUrl(url: HttpUrl): HttpUrl? {
+        if (url.port != PORT) return null
+        val port = SERVICES.entries.find { it.value == url.pathSegments.first() }?.key ?: return null
+        return url.newBuilder().port(port).removePathSegment(0).build()
     }
 }

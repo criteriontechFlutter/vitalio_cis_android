@@ -104,13 +104,9 @@ object ApiConfig {
     // Vitalio backend (switches with the environment)
     /** Patient, vitals, activity, media: the default for most calls. */
     val MODULE_4082 = service(4082)
-    /** OTP sending and older OTP check. Direct: the gateway doesn't let these through without a token yet. */
-    val SIGN_IN_OTP = ApiGateway.serviceUrl(host, 4082, viaGateway = false)
-    /** Sign-in with a token, token refresh and revoke. Direct for the same reason. */
-    val SIGN_IN = ApiGateway.serviceUrl(host, 4084, viaGateway = false)
     /** Uploaded photos and reports; the gateway only serves "api/…" paths. */
     val FILES = ApiGateway.serviceUrl(host, 4082, viaGateway = false)
-    /** Doctor profiles. */
+    /** Doctor profiles, sign-in with a token, token refresh and revoke. */
     val MODULE_4084 = service(4084)
     /** Lab investigations and results. */
     val MODULE_4090 = service(4090)

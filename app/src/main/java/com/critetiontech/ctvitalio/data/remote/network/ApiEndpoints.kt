@@ -6,9 +6,9 @@ import com.critetiontech.ctvitalio.config.ApiConfig
 object ApiEndpoints {
     const val corporateEmployeeLogin = "api/LogInForVitalioApp/SendLoginOtp"
     const val verifyLogInOTPForSHFCApp = "api/LogInForVitalioApp/VerifyOTP"
-    /** On ApiConfig.SIGN_IN. Same request and answer as VerifyOTP, plus a login `token`. Not on every server yet. */
+    /** On ApiConfig.MODULE_4084. Same request and answer as VerifyOTP, plus a login `token`. Not on every server yet. */
     const val verifyPatientOtp = "api/Users/VerifyPatientOTP"
-    /** On ApiConfig.SIGN_IN. POST {refreshToken}: new `token` and `refreshToken`, or 401 when the login has ended. */
+    /** On ApiConfig.MODULE_4084. POST {refreshToken}: new `token` and `refreshToken`, or 401 when the login has ended. */
     const val refreshToken = "api/Users/RefreshToken"
     const val revokeToken = "api/Users/RevokeToken"
     /** GET UHID, deviceToken: stops this phone's pushes for the patient. */

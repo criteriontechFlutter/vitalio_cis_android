@@ -76,7 +76,7 @@ class TokenAuth(
     }
 
     private fun needsToken(request: Request): Boolean =
-        isOwnServer(request.url) && SIGN_IN_PATHS.none { request.url.encodedPath.endsWith(it, ignoreCase = true) }
+        isOwnServer(request.url) && !isSignIn(request.url)
 
     private fun Request.withToken(token: String) = newBuilder().header(HEADER, BEARER + token).build()
 
@@ -89,5 +89,7 @@ class TokenAuth(
             "/LogInForVitalioApp/SendLoginOtp", "/LogInForVitalioApp/VerifyOTP",
             "/Users/VerifyPatientOTP", "/Users/RefreshToken", "/Users/RevokeToken",
         )
+
+        fun isSignIn(url: HttpUrl): Boolean = SIGN_IN_PATHS.any { url.encodedPath.endsWith(it, ignoreCase = true) }
     }
 }

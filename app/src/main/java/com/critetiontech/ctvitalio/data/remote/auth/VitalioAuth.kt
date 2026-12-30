@@ -35,6 +35,7 @@ object VitalioAuth {
     // On its own, so a refresh never waits for, retries or authenticates itself.
     private val client by lazy {
         OkHttpClient.Builder()
+            .addInterceptor(GatewaySignIn())
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .build()
@@ -59,7 +60,7 @@ object VitalioAuth {
     private fun <T> post(endpoint: String, refreshToken: String, read: (Int, String) -> T): T {
         val body = JsonObject().apply { addProperty("refreshToken", refreshToken) }.toString()
         val request = Request.Builder()
-            .url(ApiConfig.SIGN_IN + endpoint)
+            .url(ApiConfig.MODULE_4084 + endpoint)
             .post(body.toRequestBody("application/json".toMediaType()))
             .build()
         return client.newCall(request).execute().use { read(it.code, it.body.string()) }

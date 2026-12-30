@@ -134,7 +134,7 @@ class AuthRepositoryImpl @Inject constructor(
             "ifLoggedOutFromAllDevices" to true
         )
         val response = ApiHelper().callApi(context, endpoints.corporateEmployeeLogin, showNoConnectionToast = true) { url ->
-            ApiClients.signInOtp.queryAndBodyPost(url = url, params = request, body = request)
+            ApiClients.module4082.queryAndBodyPost(url = url, params = request, body = request)
         }
         if (response.isSuccessful) {
             val body = response.body()?.string()
@@ -156,7 +156,7 @@ class AuthRepositoryImpl @Inject constructor(
             "ifLoggedOutFromAllDevices" to true
         )
         val response = ApiHelper().callApi(context, endpoints.verifyPatientOtp, showNoConnectionToast = true) { url ->
-            val withToken = ApiClients.signIn.dynamicRawPost(url = url, body = request)
+            val withToken = ApiClients.module4084.dynamicRawPost(url = url, body = request)
             // Staging and Production don't have the token sign-in yet; use the older API there.
             if (withToken.code() == HTTP_NOT_FOUND) verifyOtpWithoutToken(request) else withToken
         }
@@ -185,9 +185,9 @@ class AuthRepositoryImpl @Inject constructor(
 
     private suspend fun verifyOtpWithoutToken(request: Map<String, Any>): Response<ResponseBody> {
         val url = endpoints.verifyLogInOTPForSHFCApp
-        val posted = ApiClients.signInOtp.dynamicRawPost(url = url, body = request)
+        val posted = ApiClients.module4082.dynamicRawPost(url = url, body = request)
         // Servers with an older build have this as a GET and answer 405 to a POST.
-        return if (posted.code() == HTTP_METHOD_NOT_ALLOWED) ApiClients.signInOtp.dynamicGet(url = url, params = request)
+        return if (posted.code() == HTTP_METHOD_NOT_ALLOWED) ApiClients.module4082.dynamicGet(url = url, params = request)
         else posted
     }
 
