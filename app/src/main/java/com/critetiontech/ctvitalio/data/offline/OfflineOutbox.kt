@@ -44,14 +44,14 @@ sealed interface SendResult {
     companion object {
         /**
          * Reads [ApiHelper]'s conventions: offline is a 504 "No Connection…", a dropped
-         * connection or timeout a 500 "Exception: …". A 401 counts too: the login ran out, and
-         * the entry can be sent after signing in again.
+         * connection or timeout a 500 "Exception: …". A 401 (the login ran out) and a 429
+         * (too many calls in a minute) count too: the entry can be sent later.
          */
         fun isNetworkFailure(response: Response<ResponseBody>, raw: String?): Boolean {
             val text = raw.orEmpty()
             return (response.code() == 504 && text.startsWith("No Connection")) ||
                 (response.code() == 500 && text.startsWith("Exception:")) ||
-                response.code() == 401 || response.code() in 502..504
+                response.code() == 401 || response.code() == 429 || response.code() in 502..504
         }
     }
 }

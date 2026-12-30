@@ -9,8 +9,8 @@ class ApiGatewayTest {
 
     @Test
     fun `gateway names the service in the path`() {
-        assertEquals("http://10.0.0.1:4108/VitalioService/", ApiGateway.serviceUrl(host, 4082, viaGateway = true))
-        assertEquals("http://10.0.0.1:4108/DietService/", ApiGateway.serviceUrl(host, 4096, viaGateway = true))
+        assertEquals("http://10.0.0.1:4107/VitalioService/", ApiGateway.serviceUrl(host, 4082, viaGateway = true))
+        assertEquals("http://10.0.0.1:4107/DietService/", ApiGateway.serviceUrl(host, 4096, viaGateway = true))
     }
 
     @Test

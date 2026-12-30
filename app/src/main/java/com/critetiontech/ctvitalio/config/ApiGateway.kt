@@ -2,11 +2,11 @@ package com.critetiontech.ctvitalio.config
 
 /**
  * The backend's API gateway: one port for every service, with the service named in the path
- * ("host:4108/VitalioService/api/…"). It answers 401 to calls without a login token.
+ * ("host:4107/VitalioService/api/…"). It answers 401 to calls without a login token.
  */
 object ApiGateway {
 
-    private const val PORT = 4108
+    private const val PORT = 4107
 
     private val SERVICES = mapOf(
         4082 to "VitalioService",

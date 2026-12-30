@@ -175,7 +175,7 @@ fun EnvironmentSheet(onDismiss: () -> Unit) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("Use API gateway", color = colors.textDarkColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                Text("Port 4108. Needs a login token.", color = colors.textGreyColor, fontSize = 12.sp)
+                                Text("Port 4107. Needs a login token.", color = colors.textGreyColor, fontSize = 12.sp)
                             }
                             androidx.compose.material3.Switch(checked = gateway, onCheckedChange = { gateway = it })
                         }
