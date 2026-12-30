@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.domain.model.ServerException
 import com.critetiontech.ctvitalio.di.AppDependencies
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import com.critetiontech.ctvitalio.domain.repository.ActivityRepository
@@ -27,6 +28,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+
+/** A line to show once: the server's [reason] when it gave one, else [res]. */
+data class ActivityMessage(@StringRes val res: Int, val reason: String? = null)
 
 /**
  * Add Activity tab + Activity History. Everything the server needs comes from the logged-in
@@ -64,8 +68,8 @@ class ActivityViewModel(
     val saveSuccess: StateFlow<Boolean> = _saveSuccess
 
     /** One-shot user message (string resource); the UI shows it and calls [clearMessage]. */
-    private val _message = MutableStateFlow<Int?>(null)
-    val message: StateFlow<Int?> = _message
+    private val _message = MutableStateFlow<ActivityMessage?>(null)
+    val message: StateFlow<ActivityMessage?> = _message
 
     // Sheet form
     var selectedActivity by mutableStateOf("")
@@ -129,7 +133,9 @@ class ActivityViewModel(
     fun resetSaveSuccess() { _saveSuccess.value = false }
     fun clearMessage() { _message.value = null }
 
-    private fun show(@StringRes res: Int) { _message.value = res }
+    private fun show(@StringRes res: Int, error: DomainResult.Error? = null) {
+        _message.value = ActivityMessage(res, (error?.exception as? ServerException)?.reason)
+    }
 
     // API calls
 
@@ -217,7 +223,7 @@ class ActivityViewModel(
                 }
                 is DomainResult.Error -> {
                     Log.e(TAG, "insertActivity: ${r.exception.message}")
-                    show(R.string.track_activity_save_failed)
+                    show(R.string.track_activity_save_failed, r)
                 }
             }
             _isSaving.value = false
@@ -236,7 +242,7 @@ class ActivityViewModel(
                 is DomainResult.Error -> {
                     Log.e(TAG, "removeActivity: ${r.exception.message}")
                     _recentActivityList.value = before
-                    show(R.string.track_activity_delete_failed)
+                    show(R.string.track_activity_delete_failed, r)
                 }
             }
         }

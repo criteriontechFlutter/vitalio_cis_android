@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import android.content.Context
@@ -32,7 +33,8 @@ class FamilyHealthHistoryRepositoryImpl(
         val response = ApiHelper().callApi(context, endpoints.getFamilyHealthHistory, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = mapOf("pid" to pid, "clientId" to clientId))
         }
-        val json = response.json()
+        val raw = response.rawText()
+        val json = parseJson(raw)
         val value = json?.get("responseValue")
         when {
             response.isSuccessful && value != null && value.isJsonArray ->
@@ -40,7 +42,7 @@ class FamilyHealthHistoryRepositoryImpl(
             // Nothing recorded yet: {"status":0,"responseValue":"No record found"}.
             json?.status() == 0 && value?.takeIf { it.isJsonPrimitive }?.asString
                 ?.contains("no record", ignoreCase = true) == true -> DomainResult.Success(emptyList())
-            else -> DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+            else -> DomainResult.Error(response.serverError(raw))
         }
     } catch (e: Exception) {
         DomainResult.Error(e)
@@ -52,7 +54,7 @@ class FamilyHealthHistoryRepositoryImpl(
             val response = ApiHelper().callApi(context, endpoints.getAllDiseases, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = emptyMap())
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         if (body.isNullOrEmpty()) throw Exception("Couldn't load diseases")
         val value = JsonParser.parseString(body).asJsonObject.get("responseValue")
@@ -91,26 +93,19 @@ class FamilyHealthHistoryRepositoryImpl(
         DomainResult.Error(e)
     }
 
-    private fun Response<ResponseBody>.json(): JsonObject? {
-        val text = (if (isSuccessful) body() else errorBody())?.string()
-        return text?.let { runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull() }
-    }
+    private fun Response<ResponseBody>.rawText(): String? = (if (isSuccessful) body() else errorBody())?.string()
+
+    private fun parseJson(raw: String?): JsonObject? =
+        raw?.let { runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull() }
 
     /** Success only when HTTP succeeded and the body doesn't report status 0. */
     private fun Response<ResponseBody>.toUnitResult(): DomainResult<Unit> {
-        val json = json()
+        val raw = rawText()
+        val json = parseJson(raw)
         return if (isSuccessful && json?.status() != 0) DomainResult.Success(Unit)
-        else DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${code()}"))
+        else DomainResult.Error(serverError(raw))
     }
 
     private fun JsonObject.status(): Int? =
         get("status")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asInt }.getOrNull() }
-
-    /** The server's reason, e.g. responseValue "No record found"; "failure" alone says nothing. */
-    private fun JsonObject?.serverMessage(): String? {
-        if (this == null) return null
-        val value = get("responseValue")?.takeIf { it.isJsonPrimitive }?.asString
-        val message = get("message")?.takeIf { it.isJsonPrimitive }?.asString
-        return listOf(value, message).firstOrNull { !it.isNullOrBlank() && !it.equals("failure", ignoreCase = true) }
-    }
 }

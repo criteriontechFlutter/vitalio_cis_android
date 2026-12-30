@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.ServerMessage
 import com.critetiontech.ctvitalio.model.Patient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -49,8 +50,8 @@ class ProfileRepositoryLogicTest {
     @Test fun `reads the server's validation message`() {
         // Exact 400 body the live API sent on 17 Nov 2026 for a photo upload with empty Zip
         val body = """{"errors":{"Zip":["The Zip field is required."]},"type":"https://tools.ietf.org/html/rfc7231#section-6.5.1","title":"One or more validation errors occurred.","status":400}"""
-        assertEquals("The Zip field is required.", ProfileRepositoryImpl.validationMessage(body))
-        assertNull(ProfileRepositoryImpl.validationMessage("Server error 400"))
-        assertNull(ProfileRepositoryImpl.validationMessage("""{"status":0,"message":"failure"}"""))
+        assertEquals("The Zip field is required.", ServerMessage.find(body))
+        assertNull(ServerMessage.find("Server error 400"))
+        assertNull(ServerMessage.find("""{"status":0,"message":"failure"}"""))
     }
 }

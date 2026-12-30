@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.viewmodel.home
 
+import com.critetiontech.ctvitalio.data.remote.network.reasonOr
 import com.critetiontech.ctvitalio.ui.feedback.Haptics
 
 import android.util.Log
@@ -178,7 +179,7 @@ class HomeViewModel : ViewModel() {
                 } else if (result is DomainResult.Error) {
                     Log.e("HomeViewModel", "🔴 markMedicineIntake API error: ${result.exception.message}", result.exception)
                     Haptics.error()
-                    android.widget.Toast.makeText(MyApplication.appContext, MyApplication.appContext.getString(com.critetiontech.ctvitalio.R.string.home_failed_mark_medicine), android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(MyApplication.appContext, result.reasonOr(com.critetiontech.ctvitalio.R.string.home_failed_mark_medicine), android.widget.Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "🔴 Error marking intake: ${e.message}", e)

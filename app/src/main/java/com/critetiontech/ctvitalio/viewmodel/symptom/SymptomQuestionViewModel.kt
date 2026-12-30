@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.viewmodel.symptom
 
+import com.critetiontech.ctvitalio.data.remote.network.reasonOr
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -93,7 +94,7 @@ class SymptomQuestionViewModel : ViewModel() {
                 is DomainResult.Success -> { Haptics.success(); _completed.emit(rows.any { it.isStillFeeling }) }
                 is DomainResult.Error -> {
                     Haptics.error()
-                    _message.emit(MyApplication.appContext.getString(R.string.track_symptoms_update_failed))
+                    _message.emit(r.reasonOr(R.string.track_symptoms_update_failed))
                     Log.e("SymptomQuestionVM", r.exception.message.orEmpty())
                 }
             }

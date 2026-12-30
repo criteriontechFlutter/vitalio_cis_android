@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.viewmodel.profile
 
+import com.critetiontech.ctvitalio.data.remote.network.reasonOr
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -136,7 +137,7 @@ class FamilyHealthHistoryViewModel : ViewModel() {
                     Log.e("FamilyHealthVM", r.exception.message.orEmpty())
                     _message.emit(
                         if (condition.recordIds.isEmpty()) MyApplication.appContext.getString(R.string.profile_entry_cannot_remove)
-                        else MyApplication.appContext.getString(R.string.profile_remove_failed)
+                        else r.reasonOr(R.string.profile_remove_failed)
                     )
                 }
             }

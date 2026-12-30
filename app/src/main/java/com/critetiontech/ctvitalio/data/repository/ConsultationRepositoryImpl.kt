@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import android.content.Context
 import android.util.Log
 import com.critetiontech.ctvitalio.data.remote.network.ApiClients
@@ -59,11 +60,7 @@ class ConsultationRepositoryImpl(
         val raw = (if (response.isSuccessful) response.body() else response.errorBody())?.string().orEmpty()
         if (!response.isSuccessful) {
             Log.w(TAG, "$endpoint failed: ${response.code()}")
-            // ApiHelper turns "offline" into 504 and network failures into 500 "Exception: …"
-            if (response.code() == 504 && raw.startsWith("No Connection")) throw Exception("No internet connection. Check your network and try again.")
-            if (raw.startsWith("Exception:")) throw Exception("Couldn't reach the server. Check your internet connection.")
-            val json = runCatching { JsonParser.parseString(raw).asJsonObject }.getOrNull()
-            throw Exception(json?.firstString("detail", "error", "message", "title") ?: "Server error ${response.code()}")
+            throw response.serverError(raw)
         }
         val json = runCatching { JsonParser.parseString(raw).asJsonObject }.getOrDefault(JsonObject())
         // Some responses wrap the payload in "data"

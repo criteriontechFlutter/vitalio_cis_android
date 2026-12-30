@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.viewmodel.diet
 
+import com.critetiontech.ctvitalio.data.remote.network.reasonOr
 import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
@@ -127,7 +128,7 @@ class DietChecklistViewModel : ViewModel() {
                 is DomainResult.Error -> {
                     Log.e(TAG, "updateDietIntake: ${r.exception.message}")
                     Haptics.error()
-                    Toast.makeText(MyApplication.appContext, R.string.diet_update_failed, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(MyApplication.appContext, r.reasonOr(R.string.diet_update_failed), Toast.LENGTH_SHORT).show()
                 }
             }
             _saving.value = _saving.value - key

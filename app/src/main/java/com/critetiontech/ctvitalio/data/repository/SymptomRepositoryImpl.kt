@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.friendly
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import com.critetiontech.ctvitalio.data.offline.OfflineOutbox
@@ -45,7 +47,7 @@ class SymptomRepositoryImpl @Inject constructor(
                 // an empty list, not a failure.
                 val error = response.errorBody()?.string()
                 if (error?.contains("no record", ignoreCase = true) == true) error
-                else throw Exception("API Error: ${response.code()}")
+                else throw response.serverError(error)
             }
         }
         // Null here means the call failed and nothing was cached, so the caller can offer a retry.
@@ -73,9 +75,9 @@ class SymptomRepositoryImpl @Inject constructor(
             raw?.contains("no data found", ignoreCase = true) == true ||
                 raw?.contains("no record", ignoreCase = true) == true -> SendResult.Sent
             SendResult.isNetworkFailure(response, raw) -> SendResult.Offline
-            else -> SendResult.Rejected("API Error: ${response.code()}")
+            else -> SendResult.Rejected(response.serverError(raw).message.orEmpty())
         }
-    } catch (e: Exception) { SendResult.Rejected(e.message ?: "API Error") }
+    } catch (e: Exception) { SendResult.Rejected(e.friendly().message.orEmpty()) }
 
     override suspend fun saveSymptoms(uhid: String, clientId: Int, symptoms: List<SymptomItem>): DomainResult<Unit> {
         val now = LocalDateTime.now().format(PayloadDateFormat)
@@ -116,7 +118,7 @@ class SymptomRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.getProblemsWithIcon, showNoConnectionToast = false) { url ->
                 ApiClients.digidoctor_BaseURL.dynamicRawPost(url = url, body = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, ProblemResponse::class.java).responseValue ?: emptyList() else emptyList()
         DomainResult.Success(list)
@@ -128,7 +130,7 @@ class SymptomRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.getAllProblems, showNoConnectionToast = false) { url ->
                 ApiClients.digidoctor_BaseURL.dynamicRawPost(url = url, body = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         if (body != null) {
             val list = if (body.isNotEmpty()) AppGson.fromJson(body, ProblemResponse::class.java).responseValue ?: emptyList() else emptyList()

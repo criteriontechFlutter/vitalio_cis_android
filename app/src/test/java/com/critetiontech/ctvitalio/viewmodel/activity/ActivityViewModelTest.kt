@@ -138,7 +138,7 @@ class ActivityViewModelTest {
         assertEquals("07:05:00", req.timeFrom)
         assertEquals("45", req.totalTimeInMinutes)
         assertTrue(vm.saveSuccess.value)
-        assertEquals(R.string.track_activity_saved, vm.message.value)
+        assertEquals(R.string.track_activity_saved, vm.message.value?.res)
         assertNull(vm.selectedActivityId)
         assertEquals(1, repo.fetchCalls.size) // list refreshed after save
         assertFalse(vm.isSaving.value)
@@ -151,7 +151,7 @@ class ActivityViewModelTest {
         vm.insertActivity()
         advanceUntilIdle()
         assertTrue(repo.addRequests.isEmpty())
-        assertEquals(R.string.track_activity_login_required, vm.message.value)
+        assertEquals(R.string.track_activity_login_required, vm.message.value?.res)
     }
 
     @Test fun `save without a selected activity sends nothing`() = runTest(dispatcher) {
@@ -160,7 +160,7 @@ class ActivityViewModelTest {
         vm.insertActivity()
         advanceUntilIdle()
         assertTrue(repo.addRequests.isEmpty())
-        assertEquals(R.string.track_activity_select_first, vm.message.value)
+        assertEquals(R.string.track_activity_select_first, vm.message.value?.res)
     }
 
     @Test fun `save with zero or negative duration sends nothing`() = runTest(dispatcher) {
@@ -172,7 +172,7 @@ class ActivityViewModelTest {
         vm.insertActivity()
         advanceUntilIdle()
         assertTrue(repo.addRequests.isEmpty())
-        assertEquals(R.string.track_activity_end_after_start, vm.message.value)
+        assertEquals(R.string.track_activity_end_after_start, vm.message.value?.res)
     }
 
     @Test fun `server already-exists answer is reported, not treated as saved`() = runTest(dispatcher) {
@@ -182,7 +182,7 @@ class ActivityViewModelTest {
         vm.insertActivity()
         advanceUntilIdle()
         assertFalse(vm.saveSuccess.value)
-        assertEquals(R.string.track_activity_already_logged, vm.message.value)
+        assertEquals(R.string.track_activity_already_logged, vm.message.value?.res)
         assertEquals(1, vm.selectedActivityId) // sheet keeps the user's input
     }
 
@@ -193,7 +193,7 @@ class ActivityViewModelTest {
         vm.insertActivity()
         advanceUntilIdle()
         assertFalse(vm.saveSuccess.value)
-        assertEquals(R.string.track_activity_save_failed, vm.message.value)
+        assertEquals(R.string.track_activity_save_failed, vm.message.value?.res)
         assertFalse(vm.isSaving.value)
     }
 
@@ -329,7 +329,7 @@ class ActivityViewModelTest {
         vm.removeActivity(vm.recentActivityList.value.first())
         advanceUntilIdle()
         assertEquals(listOf(5, 6), vm.recentActivityList.value.map { it.serverId })
-        assertEquals(R.string.track_activity_delete_failed, vm.message.value)
+        assertEquals(R.string.track_activity_delete_failed, vm.message.value?.res)
     }
 
     @Test fun `row without a server id is never sent for delete`() = runTest(dispatcher) {

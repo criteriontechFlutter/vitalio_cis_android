@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.viewmodel.profile
 
+import com.critetiontech.ctvitalio.data.remote.network.reasonOr
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -84,7 +85,7 @@ class EmergencyContactsViewModel : ViewModel() {
                 }
                 is DomainResult.Error -> {
                     Haptics.error()
-                    _message.value = MyApplication.appContext.getString(R.string.profile_contact_save_failed)
+                    _message.value = r.reasonOr(R.string.profile_contact_save_failed)
                     Log.e("EmergencyContactsVM", r.exception.message.orEmpty())
                 }
             }
@@ -104,7 +105,7 @@ class EmergencyContactsViewModel : ViewModel() {
                 }
                 is DomainResult.Error -> {
                     Haptics.error()
-                    _message.value = MyApplication.appContext.getString(R.string.profile_contact_remove_failed)
+                    _message.value = r.reasonOr(R.string.profile_contact_remove_failed)
                     Log.e("EmergencyContactsVM", r.exception.message.orEmpty())
                 }
             }

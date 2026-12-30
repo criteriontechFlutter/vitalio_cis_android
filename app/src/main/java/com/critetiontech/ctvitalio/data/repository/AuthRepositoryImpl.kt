@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.friendly
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import android.content.Context
@@ -141,10 +143,10 @@ class AuthRepositoryImpl @Inject constructor(
             val parsed = AppGson.fromJson(body, SendOtpDto::class.java)
             DomainResult.Success(attachProfiles(parsed.responseValue.registeredPatients(mobile), body))
         } else {
-            DomainResult.Error(Exception("API Error: ${response.code()}"))
+            DomainResult.Error(response.serverError())
         }
     } catch (e: Exception) {
-        DomainResult.Error(e)
+        DomainResult.Error(e.friendly())
     }
 
     override suspend fun verifyOtp(uhid: String, otp: String, deviceToken: String): DomainResult<Patient> = try {
@@ -174,13 +176,10 @@ class AuthRepositoryImpl @Inject constructor(
             }
         } else {
             // e.g. 401 {"status":0,"message":"No record found."} for a wrong OTP
-            val message = runCatching {
-                AppGson.fromJson(response.errorBody()?.string(), VerifyOtpResponse::class.java)?.message
-            }.getOrNull()
-            DomainResult.Error(Exception(message?.takeIf { it.isNotBlank() } ?: "API Error: ${response.code()}"))
+            DomainResult.Error(response.serverError())
         }
     } catch (e: Exception) {
-        DomainResult.Error(e)
+        DomainResult.Error(e.friendly())
     }
 
     private suspend fun verifyOtpWithoutToken(request: Map<String, Any>): Response<ResponseBody> {
@@ -205,11 +204,11 @@ class AuthRepositoryImpl @Inject constructor(
             response.isSuccessful -> DomainResult.Success(Unit)
             // HTTP 500 {"responseValue":"Already Logged Out"}: the server had ended this login before
             response.errorBody()?.string()?.contains("already logged out", ignoreCase = true) == true -> DomainResult.Success(Unit)
-            else -> DomainResult.Error(Exception("API Error: ${response.code()}"))
+            else -> DomainResult.Error(response.serverError())
         }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        DomainResult.Error(e)
+        DomainResult.Error(e.friendly())
     }
 }

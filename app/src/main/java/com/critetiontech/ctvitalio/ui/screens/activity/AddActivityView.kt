@@ -77,8 +77,8 @@ fun AddActivityScreen(viewModel: ActivityViewModel = viewModel()) {
 
     LaunchedEffect(message) {
         message?.let {
-            if (it != R.string.track_activity_saved) Haptics.error()
-            showToast(context, context.getString(it))
+            if (it.res != R.string.track_activity_saved) Haptics.error()
+            showToast(context, it.reason ?: context.getString(it.res))
             viewModel.clearMessage()
         }
     }

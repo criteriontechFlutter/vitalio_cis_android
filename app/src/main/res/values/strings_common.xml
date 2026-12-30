@@ -52,4 +52,11 @@
     <string name="a11y_delete">Delete</string>
     <string name="a11y_show_options">Show options</string>
     <string name="common_camera_unavailable">Couldn\'t open the camera. Check that your phone has free storage and a camera app, then try again.</string>
+    <!-- When a call fails and the server gave no reason -->
+    <string name="error_no_internet">No internet connection. Check your network and try again.</string>
+    <string name="error_cannot_reach_server">Couldn\'t reach the server. Check your internet connection and try again.</string>
+    <string name="error_sign_in_again">Your login may have ended. Please sign in again.</string>
+    <string name="error_too_many_requests">The server is busy. Please try again in a minute.</string>
+    <string name="error_server_trouble">The server is having trouble right now. Please try again in a few minutes.</string>
+    <string name="error_something_wrong">Something went wrong. Please try again.</string>
 </resources>

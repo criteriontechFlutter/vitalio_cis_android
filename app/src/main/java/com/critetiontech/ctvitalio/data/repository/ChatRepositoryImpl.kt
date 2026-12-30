@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.ServerMessage
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import android.content.Context
 import android.util.Log
 import com.critetiontech.ctvitalio.data.remote.chat.ChatGroupDto
@@ -78,7 +80,8 @@ class ChatRepositoryImpl(
         val response = ApiHelper().callApi(context, endpoints.getUserChat, showNoConnectionToast = false) { url ->
             ApiClients.chat.dynamicGet(url = url, params = params)
         }
-        val json = response.parseJson()
+        val raw = response.rawText()
+        val json = parseJson(raw)
         val rows = json?.get("responseValue")?.firstArray()
         when {
             response.isSuccessful && json?.status() != 0 && rows != null -> DomainResult.Success(
@@ -91,7 +94,7 @@ class ChatRepositoryImpl(
             // A conversation that hasn't started yet.
             response.isSuccessful && json?.get("responseValue")?.isJsonNull != false -> DomainResult.Success(emptyList())
             json.isNoRecord() -> DomainResult.Success(emptyList())
-            else -> DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+            else -> DomainResult.Error(response.serverError(raw))
         }
     } catch (e: CancellationException) {
         throw e
@@ -121,14 +124,15 @@ class ChatRepositoryImpl(
         val response = ApiHelper().callApi(context, endpoints.saveUserChat, showNoConnectionToast = false) { url ->
             ApiClients.chat.dynamicMultipartPost(url = url, parts = parts)
         }
-        val json = response.parseJson()
+        val raw = response.rawText()
+        val json = parseJson(raw)
         val saved = json?.get("responseValue")?.takeIf { it.isJsonObject }
         if (response.isSuccessful && json?.status() != 0) {
             val dto = saved?.let { AppGson.fromJson(it, ChatMessageDto::class.java) }
                 ?: ChatMessageDto(sendFrom = peer.patientId.toLong(), sendTo = peer.peerId.toLong(), message = text)
             DomainResult.Success(dto.toDomain(peer, key = keyFor(dto), fallbackMillis = System.currentTimeMillis()))
         } else {
-            DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+            DomainResult.Error(response.serverError(raw))
         }
     } catch (e: CancellationException) {
         throw e
@@ -187,9 +191,10 @@ class ChatRepositoryImpl(
         val response = ApiHelper().callApi(context, endpoints.chatCreateGroup, showNoConnectionToast = false) { url ->
             ApiClients.chat.queryAndBodyPost(url = url, params = params, body = body)
         }
-        val json = response.parseJson()
+        val raw = response.rawText()
+        val json = parseJson(raw)
         return if (response.isSuccessful && json?.status() != 0) DomainResult.Success(Unit)
-        else DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+        else DomainResult.Error(response.serverError(raw))
     }
 
     /** Reads the group's id from a new AddUser. False if the hub refused it. */
@@ -255,10 +260,11 @@ class ChatRepositoryImpl(
     private fun keyFor(dto: ChatMessageDto): String =
         dto.id?.takeIf { it > 0 }?.let { "id-$it" } ?: "tmp-${UUID.randomUUID()}"
 
-    private fun retrofit2.Response<okhttp3.ResponseBody>.parseJson(): JsonObject? {
-        val text = (if (isSuccessful) body() else errorBody())?.string()
-        return text?.let { runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull() }
-    }
+    private fun retrofit2.Response<okhttp3.ResponseBody>.rawText(): String? =
+        (if (isSuccessful) body() else errorBody())?.string()
+
+    private fun parseJson(raw: String?): JsonObject? =
+        raw?.let { runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull() }
 
     /** GetUserChat's rows: a plain array, or the first table of a serialized DataSet. */
     private fun JsonElement.firstArray(): JsonArray? = when {
@@ -271,14 +277,7 @@ class ChatRepositoryImpl(
         get("status")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asInt }.getOrNull() }
 
     private fun JsonObject?.isNoRecord(): Boolean =
-        this?.serverMessage()?.contains("no record", ignoreCase = true) == true
-
-    private fun JsonObject?.serverMessage(): String? {
-        if (this == null) return null
-        val value = get("responseValue")?.takeIf { it.isJsonPrimitive }?.asString
-        val message = get("message")?.takeIf { it.isJsonPrimitive }?.asString
-        return listOf(value, message).firstOrNull { !it.isNullOrBlank() && !it.equals("failure", ignoreCase = true) }
-    }
+        ServerMessage.find(this)?.contains("no record", ignoreCase = true) == true
 
     companion object {
         private const val TAG = "ChatRepository"

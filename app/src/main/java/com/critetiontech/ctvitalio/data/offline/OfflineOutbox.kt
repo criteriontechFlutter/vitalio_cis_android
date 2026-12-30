@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.offline
 
+import com.critetiontech.ctvitalio.domain.model.ServerException
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -107,7 +108,7 @@ object OfflineOutbox {
     suspend fun submit(kind: Kind, body: Map<String, Any>, send: suspend (Map<String, Any>) -> SendResult): DomainResult<Unit> =
         when (val result = send(body)) {
             SendResult.Sent -> DomainResult.Success(Unit)
-            is SendResult.Rejected -> DomainResult.Error(Exception(result.reason))
+            is SendResult.Rejected -> DomainResult.Error(ServerException(result.reason, result.reason))
             SendResult.Offline -> {
                 enqueue(kind, body)
                 toast(R.string.offline_saved_toast)

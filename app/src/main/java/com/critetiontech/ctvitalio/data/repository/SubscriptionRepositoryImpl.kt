@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.friendly
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.data.remote.network.ApiClients
 import com.critetiontech.ctvitalio.data.remote.network.ApiEndpoints
 import com.critetiontech.ctvitalio.data.remote.network.fetchCached
@@ -67,7 +69,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
         val response = ApiClients.module4082.queryDynamicRawPost(url = endpoints.upgradePatientPlan, params = params)
         val json = response.parseJson()
         if (!response.isSuccessful || json?.status() != 1) {
-            throw Exception(json?.message()?.takeUnless { it.equals("failure", true) } ?: "Couldn't upgrade the plan (HTTP ${response.code()})")
+            throw response.serverError(json?.toString())
         }
     }
 
@@ -119,7 +121,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
         val response = ApiClients.module4088.dynamicRawPost(url = endpoints.addBill, body = body)
         val json = response.parseJson()
         if (!response.isSuccessful || json?.status() != 1) {
-            throw Exception(json?.message()?.takeUnless { it.equals("failure", true) } ?: "HTTP ${response.code()}")
+            throw response.serverError(json?.toString())
         }
     }
 
@@ -128,14 +130,14 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
             url = endpoints.fetchPreviousBills,
             params = mapOf("uhId" to uhid, "clientId" to clientId, "userId" to pid, "pmId" to 0),
         )
-        val json = response.parseJson() ?: throw Exception("HTTP ${response.code()}")
+        val json = response.parseJson() ?: throw response.serverError(null)
         val value = json.get("responseValue")
         when {
             value != null && value.isJsonArray -> AppGson.fromJson(value, Array<PatientBill>::class.java).toList()
             // No bills yet comes back as status 0 / a message, not an empty array.
             json.status() == 0 && value?.isJsonPrimitive == true &&
                 value.asString.contains("no record", ignoreCase = true) -> emptyList()
-            json.status() == 0 -> throw Exception(value?.toString() ?: "failure")
+            json.status() == 0 -> throw response.serverError(json.toString())
             else -> emptyList()
         }
     }
@@ -145,7 +147,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
             url = endpoints.getFeatureUsage,
             params = mapOf("pid" to pid, "activePlanId" to planId),
         )
-        if (!response.isSuccessful) throw Exception("HTTP ${response.code()}")
+        if (!response.isSuccessful) throw response.serverError()
         val rows = JSONObject(response.body()?.string().orEmpty()).optJSONArray("responseValue")
             ?: throw Exception("Unexpected answer")
         (0 until rows.length()).map { rows.getJSONObject(it) }
@@ -168,7 +170,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
                 "isExhausted" to exhausted,
             ),
         )
-        if (!response.isSuccessful) throw Exception("HTTP ${response.code()}")
+        if (!response.isSuccessful) throw response.serverError()
     }
 
     private suspend fun <T> getList(
@@ -178,8 +180,8 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
         params: Map<String, Any> = emptyMap(),
     ): List<T> {
         val response = api.dynamicGet(url = path, params = params)
-        val json = response.parseJson() ?: throw Exception("HTTP ${response.code()} on $path")
-        if (json.status() == 0) throw Exception(json.message() ?: "Failed: $path")
+        val json = response.parseJson() ?: throw response.serverError(null)
+        if (json.status() == 0) throw response.serverError(json.toString())
         val value = json.get("responseValue")?.takeIf { it.isJsonArray } ?: return emptyList()
         return AppGson.fromJson(value, type).toList()
     }
@@ -191,7 +193,7 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        DomainResult.Error(e)
+        DomainResult.Error(e.friendly())
     }
 
     private fun Response<ResponseBody>.parseJson(): JsonObject? {
@@ -201,9 +203,6 @@ class SubscriptionRepositoryImpl(private val prefs: PrefsManager) : Subscription
 
     private fun JsonObject.status(): Int? =
         get("status")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asInt }.getOrNull() }
-
-    private fun JsonObject.message(): String? =
-        get("message")?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() }
 
     private companion object {
         /** The subscription-upgrade bill category, as given for this flow. */

@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.viewmodel.profile
 
+import com.critetiontech.ctvitalio.domain.model.ServerException
+import com.critetiontech.ctvitalio.data.remote.network.reasonOr
 import com.critetiontech.ctvitalio.ui.feedback.Haptics
 
 import android.util.Log
@@ -126,7 +128,7 @@ class AllergyViewModel : ViewModel() {
 
             when (val r = addAllergyUseCase(typeAllergy, body)) {
                 is DomainResult.Success -> { _addSuccess.value = true; Haptics.success(); fetchAllergies() }
-                is DomainResult.Error -> { _errorMessage.value = MyApplication.appContext.getString(R.string.profile_allergy_add_failed); Haptics.error(); Log.e("AllergyVM", r.exception.message.orEmpty()) }
+                is DomainResult.Error -> { _errorMessage.value = r.reasonOr(R.string.profile_allergy_add_failed); Haptics.error(); Log.e("AllergyVM", r.exception.message.orEmpty()) }
             }
             _addLoading.value = false
         }
@@ -145,6 +147,7 @@ class AllergyViewModel : ViewModel() {
         viewModelScope.launch {
             _addLoading.value = true
             _errorMessage.value = null
+            var reason: String? = null
             val saved = when (val r = updateAllergyUseCase(edited)) {
                 is DomainResult.Success -> {
                     load(asRefresh = true)
@@ -153,10 +156,10 @@ class AllergyViewModel : ViewModel() {
                         it.substanceName == edited.substanceName && it.allergy == edited.allergy && it.reaction == edited.reaction
                     } == true
                 }
-                is DomainResult.Error -> { Log.e("AllergyVM", r.exception.message.orEmpty()); false }
+                is DomainResult.Error -> { Log.e("AllergyVM", r.exception.message.orEmpty()); reason = (r.exception as? ServerException)?.reason; false }
             }
             if (saved) { _addSuccess.value = true; Haptics.success() }
-            else { _errorMessage.value = text(R.string.profile_allergy_update_failed); Haptics.error() }
+            else { _errorMessage.value = reason ?: text(R.string.profile_allergy_update_failed); Haptics.error() }
             _addLoading.value = false
         }
     }
@@ -166,15 +169,16 @@ class AllergyViewModel : ViewModel() {
         viewModelScope.launch {
             _deleting.value = true
             _errorMessage.value = null
+            var reason: String? = null
             val gone = when (val r = deleteAllergyUseCase(item.id)) {
                 is DomainResult.Success -> {
                     load(asRefresh = true)
                     find(item.id) == null
                 }
-                is DomainResult.Error -> { Log.e("AllergyVM", r.exception.message.orEmpty()); false }
+                is DomainResult.Error -> { Log.e("AllergyVM", r.exception.message.orEmpty()); reason = (r.exception as? ServerException)?.reason; false }
             }
             if (gone) Haptics.success()
-            else { _errorMessage.value = text(R.string.profile_allergy_delete_failed); Haptics.error() }
+            else { _errorMessage.value = reason ?: text(R.string.profile_allergy_delete_failed); Haptics.error() }
             _deleteDone.value = true
             _deleting.value = false
         }

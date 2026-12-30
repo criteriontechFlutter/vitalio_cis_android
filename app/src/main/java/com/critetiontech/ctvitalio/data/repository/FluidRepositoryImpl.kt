@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.friendly
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import com.critetiontech.ctvitalio.data.offline.OfflineOutbox
@@ -69,7 +71,7 @@ class FluidRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.getManualFoodAssignList, showNoConnectionToast = false) { url ->
                 ApiClients.module4094.dynamicGet(url = url, headers = slowHeaders, params = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         DomainResult.Success(parseManualFood(json))
     } catch (e: Exception) { DomainResult.Error(e) }
@@ -80,7 +82,7 @@ class FluidRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.fetchIntake, showNoConnectionToast = false) { url ->
                 ApiClients.module4094.dynamicGet(url = url, headers = slowHeaders, params = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         DomainResult.Success(parseIntake(json))
     } catch (e: Exception) { DomainResult.Error(e) }
@@ -98,9 +100,9 @@ class FluidRepositoryImpl @Inject constructor(
         when {
             response.isSuccessful -> SendResult.Sent
             SendResult.isNetworkFailure(response, raw) -> SendResult.Offline
-            else -> SendResult.Rejected("API Error: ${response.code()}")
+            else -> SendResult.Rejected(response.serverError(raw).message.orEmpty())
         }
-    } catch (e: Exception) { SendResult.Rejected(e.message ?: "API Error") }
+    } catch (e: Exception) { SendResult.Rejected(e.friendly().message.orEmpty()) }
 
     override suspend fun fetchOutput(uhid: String, clientId: String, userId: String, fromDate: String): DomainResult<List<OutputItem>> = try {
         val params = mapOf("uhid" to uhid, "clientId" to clientId, "userId" to userId, "fromdate" to fromDate)
@@ -108,7 +110,7 @@ class FluidRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.fetchOutput, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         val list = if (!json.isNullOrEmpty()) {
             val parsed = AppGson.fromJson(json, OutputResponse::class.java)
@@ -130,7 +132,7 @@ class FluidRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.fluidSummaryByDateRange, showNoConnectionToast = false) { url ->
                 ApiClients.module4094.dynamicGet(url = url, params = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         val list = if (!json.isNullOrEmpty()) {
             val parsed = AppGson.fromJson(json, FluidSummaryResponse::class.java)
@@ -145,7 +147,7 @@ class FluidRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.outputSummaryByDateRange, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         val list = if (!json.isNullOrEmpty()) {
             val parsed = AppGson.fromJson(json, OutputSummaryResponse::class.java)

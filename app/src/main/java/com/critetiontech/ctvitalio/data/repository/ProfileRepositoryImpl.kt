@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.config.ApiConfig
 
 import android.content.Context
@@ -124,8 +125,7 @@ class ProfileRepositoryImpl(
             DomainResult.Success(Unit)
         } else {
             // 400s carry ASP.NET validation errors, e.g. {"errors":{"Zip":["The Zip field is required."]}}
-            val reason = validationMessage(response.errorBody()?.string().orEmpty())
-            DomainResult.Error(Exception(reason ?: "Update failed (${response.code()})"))
+            DomainResult.Error(response.serverError())
         }
     } catch (e: Exception) {
         DomainResult.Error(e)
@@ -145,14 +145,6 @@ class ProfileRepositoryImpl(
     }
 
     companion object {
-        /** First message from an ASP.NET validation-problem body, or null. */
-        fun validationMessage(body: String): String? = runCatching {
-            val errors = com.google.gson.JsonParser.parseString(body).asJsonObject.getAsJsonObject("errors")
-            errors.entrySet().firstNotNullOfOrNull { (_, v) ->
-                v.takeIf { it.isJsonArray }?.asJsonArray?.firstOrNull()?.asString
-            }
-        }.getOrNull()
-
         /**
          * Copies zip/country/state/city from a GetPatientDetailsByMobileNo body into [local], only
          * where [local] is blank or 0 so values the user already edited are never overwritten.

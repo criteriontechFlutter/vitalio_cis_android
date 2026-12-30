@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.viewmodel.profile
 
+import com.critetiontech.ctvitalio.data.remote.network.reasonOr
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -89,7 +90,7 @@ class HealthShareViewModel : ViewModel() {
                 }
                 is DomainResult.Error -> {
                     Haptics.error()
-                    _message.value = string(if (r.exception is HealthShareOfflineException) R.string.share_offline else R.string.share_create_failed)
+                    _message.value = if (r.exception is HealthShareOfflineException) string(R.string.share_offline) else r.reasonOr(R.string.share_create_failed)
                     Log.e("HealthShareVM", r.exception.message.orEmpty())
                 }
             }
@@ -113,7 +114,7 @@ class HealthShareViewModel : ViewModel() {
                 }
                 is DomainResult.Error -> {
                     Haptics.error()
-                    _message.value = string(if (r.exception is HealthShareOfflineException) R.string.share_offline else R.string.share_revoke_failed)
+                    _message.value = if (r.exception is HealthShareOfflineException) string(R.string.share_offline) else r.reasonOr(R.string.share_revoke_failed)
                     Log.e("HealthShareVM", r.exception.message.orEmpty())
                 }
             }

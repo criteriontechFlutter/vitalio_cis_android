@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.ServerMessage
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import com.critetiontech.ctvitalio.data.offline.OfflineOutbox
@@ -35,7 +37,7 @@ class VitalRepositoryImpl @Inject constructor(
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
             if (response.isSuccessful) response.body()?.string()
-            else throw Exception("API Error: ${response.code()}")
+            else throw response.serverError()
         }
         val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, VitalApiResponse::class.java).responseValue.lastVital else emptyList()
         DomainResult.Success(list)
@@ -55,13 +57,10 @@ class VitalRepositoryImpl @Inject constructor(
         val raw = if (response.isSuccessful) response.body()?.string() else response.errorBody()?.string()
         val body = runCatching { org.json.JSONObject(raw.orEmpty()) }.getOrNull()
         val status = body?.opt("status")?.toString()?.toIntOrNull()
-        val generic = setOf("", "null", "failure", "failed", "error", "success")
-        val reason = (body?.opt("responseValue") as? String)?.trim()?.takeIf { it.lowercase() !in generic }
-            ?: body?.optString("message")?.trim()?.takeIf { it.lowercase() !in generic }
         when {
             response.isSuccessful && (status == null || status == 1) -> SendResult.Sent
             SendResult.isNetworkFailure(response, raw) -> SendResult.Offline
-            else -> SendResult.Rejected(reason ?: "Couldn't save the vital right now. Please try again.")
+            else -> SendResult.Rejected(ServerMessage.find(raw) ?: "Couldn't save the vital right now. Please try again.")
         }
     } catch (e: Exception) {
         SendResult.Rejected("Couldn't save the vital right now. Please try again.")
@@ -74,7 +73,7 @@ class VitalRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.fetchVitalAnalytics, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         when {
             body == null -> DomainResult.Error(Exception("Couldn't load vital history"))

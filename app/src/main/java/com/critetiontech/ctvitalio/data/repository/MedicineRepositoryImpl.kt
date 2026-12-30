@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import android.content.Context
@@ -39,7 +40,7 @@ class MedicineRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.fetchPatientMedicineIntake, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         val list = if (!json.isNullOrEmpty()) {
             val parsed = AppGson.fromJson(json, MedicineIntakeResponse::class.java)
@@ -59,7 +60,7 @@ class MedicineRepositoryImpl @Inject constructor(
             ApiClients.module4082.queryRawPostApi(url = url, params = body, body = body)
         }
         android.util.Log.d("MedicineRepo", "🔵 markIntake response → code=${response.code()}, isSuccessful=${response.isSuccessful}")
-        if (response.isSuccessful) DomainResult.Success(Unit) else DomainResult.Error(Exception("API Error: ${response.code()}"))
+        if (response.isSuccessful) DomainResult.Success(Unit) else DomainResult.Error(response.serverError())
     } catch (e: Exception) {
         android.util.Log.e("MedicineRepo", "🔴 markIntake exception", e)
         DomainResult.Error(e)
@@ -71,7 +72,7 @@ class MedicineRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.fetchPatientMedicineIntakeByDate, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         when {
             body == null -> DomainResult.Error(Exception("Couldn't load medicines"))
@@ -95,7 +96,7 @@ class MedicineRepositoryImpl @Inject constructor(
                 val parsed = AppGson.fromJson(body, SearchMedicineResponse::class.java)
                 DomainResult.Success(parsed.responseValue.take(50))
             } else DomainResult.Success(emptyList())
-        } else DomainResult.Error(Exception("API Error: ${response.code()}"))
+        } else DomainResult.Error(response.serverError())
     } catch (e: Exception) { DomainResult.Error(e) }
 
     override suspend fun insertMedicine(request: InsertMedicineRequest): DomainResult<InsertMedicineResponse> = try {
@@ -123,7 +124,7 @@ class MedicineRepositoryImpl @Inject constructor(
                 val parsed = AppGson.fromJson(bodyStr, InsertMedicineResponse::class.java)
                 DomainResult.Success(parsed)
             } else DomainResult.Error(Exception("Empty response"))
-        } else DomainResult.Error(Exception("API Error: ${response.code()}"))
+        } else DomainResult.Error(response.serverError())
     } catch (e: Exception) { DomainResult.Error(e) }
     override suspend fun getDrugInteraction(brandIds: String): DomainResult<List<DrugInteractionItem>> = try {
         val body = mapOf("brandId" to brandIds, "medicineName" to "")
@@ -136,7 +137,7 @@ class MedicineRepositoryImpl @Inject constructor(
                 val parsed = AppGson.fromJson(bodyStr, DrugInteractionResponse::class.java)
                 DomainResult.Success(parsed.responseValue ?: emptyList())
             } else DomainResult.Error(Exception("Empty response"))
-        } else DomainResult.Error(Exception("API Error: ${response.code()}"))
+        } else DomainResult.Error(response.serverError())
     } catch (e: Exception) { DomainResult.Error(e) }
 }
 

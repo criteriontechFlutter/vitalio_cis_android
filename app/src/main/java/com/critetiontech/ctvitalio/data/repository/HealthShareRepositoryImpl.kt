@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.ServerMessage
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.domain.model.HealthShareOfflineException
 import com.critetiontech.ctvitalio.utils.AppGson
 
@@ -36,8 +38,8 @@ class HealthShareRepositoryImpl(
                 DomainResult.Success(AppGson.fromJson(value, Array<HealthShareLink>::class.java).toList())
             // No links yet: an empty or missing list, or a "no record" reply.
             response.isSuccessful && (value == null || value.isJsonNull) -> DomainResult.Success(emptyList())
-            json?.serverMessage()?.contains("no record", ignoreCase = true) == true -> DomainResult.Success(emptyList())
-            else -> response.failure(json, raw)
+            ServerMessage.find(json)?.contains("no record", ignoreCase = true) == true -> DomainResult.Success(emptyList())
+            else -> response.failure(raw)
         }
     } catch (e: Exception) {
         DomainResult.Error(e)
@@ -62,7 +64,7 @@ class HealthShareRepositoryImpl(
         if (response.isSuccessful && json?.status() == 1) {
             val created = if (value != null && value.isJsonObject) AppGson.fromJson(value, HealthShareCreated::class.java) else HealthShareCreated()
             DomainResult.Success(created)
-        } else response.failure(json, raw)
+        } else response.failure(raw)
     } catch (e: Exception) {
         DomainResult.Error(e)
     }
@@ -73,7 +75,7 @@ class HealthShareRepositoryImpl(
             ApiClients.module4082.queryDynamicRawPost(url = url, params = mapOf("id" to id, "clientId" to clientId))
         }
         val (json, raw) = response.parse()
-        if (response.isSuccessful && json?.status() != 0) DomainResult.Success(Unit) else response.failure(json, raw)
+        if (response.isSuccessful && json?.status() != 0) DomainResult.Success(Unit) else response.failure(raw)
     } catch (e: Exception) {
         DomainResult.Error(e)
     }
@@ -84,18 +86,10 @@ class HealthShareRepositoryImpl(
         return text?.let { runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull() } to text
     }
 
-    private fun <T> Response<ResponseBody>.failure(json: JsonObject?, raw: String?): DomainResult<T> =
-        if (SendResult.isNetworkFailure(this, raw)) DomainResult.Error(HealthShareOfflineException())
-        else DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${code()}"))
+    private fun <T> Response<ResponseBody>.failure(raw: String?): DomainResult<T> =
+        if (code() != 401 && code() != 429 && SendResult.isNetworkFailure(this, raw)) DomainResult.Error(HealthShareOfflineException())
+        else DomainResult.Error(serverError(raw))
 
     private fun JsonObject.status(): Int? =
         get("status")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asInt }.getOrNull() }
-
-    /** The server's reason, e.g. message "A valid recipient email address is required."; "failure" alone says nothing. */
-    private fun JsonObject?.serverMessage(): String? {
-        if (this == null) return null
-        val value = get("responseValue")?.takeIf { it.isJsonPrimitive }?.asString
-        val message = get("message")?.takeIf { it.isJsonPrimitive }?.asString
-        return listOf(message, value).firstOrNull { !it.isNullOrBlank() && !it.equals("failure", ignoreCase = true) }
-    }
 }

@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.viewmodel.symptom
 
+import com.critetiontech.ctvitalio.data.remote.network.reasonOr
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -122,7 +123,7 @@ class SymptomSelectionViewModel : ViewModel() {
                 }
                 is DomainResult.Error -> {
                     Haptics.error()
-                    _message.emit(MyApplication.appContext.getString(R.string.track_symptoms_save_failed))
+                    _message.emit(r.reasonOr(R.string.track_symptoms_save_failed))
                     Log.e("SymptomSelectionVM", r.exception.message.orEmpty())
                 }
             }

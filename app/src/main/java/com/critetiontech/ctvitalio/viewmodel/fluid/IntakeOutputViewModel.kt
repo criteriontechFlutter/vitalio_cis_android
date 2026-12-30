@@ -1,5 +1,8 @@
 package com.critetiontech.ctvitalio.viewmodel.fluid
 
+import com.critetiontech.ctvitalio.utils.MyApplication
+import com.critetiontech.ctvitalio.R
+import com.critetiontech.ctvitalio.data.remote.network.reasonOr
 import com.critetiontech.ctvitalio.ui.feedback.Haptics
 
 import android.os.Build
@@ -146,7 +149,11 @@ class IntakeOutputViewModel : ViewModel() {
                     // Refresh today's intake bar chart data
                     fetchIntake()
                 }
-                is DomainResult.Error -> Log.e("IntakeOutputVM", r.exception.message.orEmpty())
+                is DomainResult.Error -> {
+                    Log.e("IntakeOutputVM", r.exception.message.orEmpty())
+                    Haptics.error()
+                    android.widget.Toast.makeText(MyApplication.appContext, r.reasonOr(R.string.error_something_wrong), android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
             _intakeLoading.value = false
         }
@@ -179,7 +186,11 @@ class IntakeOutputViewModel : ViewModel() {
                     // Refresh the count/volume (includes the entry if it was queued offline)
                     fetchOutput(outputListDate ?: LocalDate.now().toString())
                 }
-                is DomainResult.Error -> Log.e("IntakeOutputVM", r.exception.message.orEmpty())
+                is DomainResult.Error -> {
+                    Log.e("IntakeOutputVM", r.exception.message.orEmpty())
+                    Haptics.error()
+                    android.widget.Toast.makeText(MyApplication.appContext, r.reasonOr(R.string.error_something_wrong), android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
             _outputLoading.value = false
         }

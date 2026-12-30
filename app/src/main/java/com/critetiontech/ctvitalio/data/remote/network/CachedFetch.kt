@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.remote.network
 
+import com.critetiontech.ctvitalio.domain.model.ServerException
 import com.critetiontech.ctvitalio.config.ApiConfig
 import com.critetiontech.ctvitalio.utils.PrefsManager
 import com.google.gson.JsonParser
@@ -9,8 +10,6 @@ private fun isNoRecord(text: String?): Boolean = runCatching {
     val v = JsonParser.parseString(text.orEmpty()).asJsonObject.get("responseValue")
     v != null && v.isJsonPrimitive && v.asString.contains("no record", ignoreCase = true)
 }.getOrDefault(false)
-
-private class ServerError(val code: Int) : Exception("HTTP $code")
 
 /**
  * GET [path] on the 4082 backend and return the body, served from the saved copy when the network
@@ -28,11 +27,11 @@ internal suspend fun fetchCached(prefs: PrefsManager, cacheKey: String, path: St
                 response.isSuccessful && !text.isNullOrBlank() -> text
                 else -> {
                     ApiErrorReporter.httpError(path, response.code())
-                    throw ServerError(response.code())
+                    throw response.serverError(text)
                 }
             }
         } catch (e: Exception) {
-            if (e !is ServerError) ApiErrorReporter.exception(path, e)
+            if (e !is ServerException) ApiErrorReporter.exception(path, e)
             throw e
         }
     }

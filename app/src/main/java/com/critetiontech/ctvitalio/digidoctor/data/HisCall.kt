@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.digidoctor.data
 
+import com.critetiontech.ctvitalio.data.remote.network.friendly
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.domain.model.DomainResult
 import com.critetiontech.ctvitalio.data.remote.network.ApiService
 import com.critetiontech.ctvitalio.utils.AppGson
@@ -18,11 +20,11 @@ internal suspend fun <R : Any, T> hisPost(
         val response = api.dynamicRawPost(url = endpoint, body = body)
         val json = response.body()?.string()
         if (!response.isSuccessful || json.isNullOrBlank()) {
-            DomainResult.Error(Exception("HIS ${response.code()} on $endpoint"))
+            DomainResult.Error(response.serverError())
         } else {
             DomainResult.Success(map(AppGson.fromJson(json, type)))
         }
     } catch (e: Exception) {
-        DomainResult.Error(e)
+        DomainResult.Error(e.friendly())
     }
 }

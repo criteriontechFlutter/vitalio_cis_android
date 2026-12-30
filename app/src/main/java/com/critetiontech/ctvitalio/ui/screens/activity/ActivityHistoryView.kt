@@ -63,7 +63,7 @@ fun ActivityHistoryScreen(viewModel: ActivityViewModel = viewModel()) {
     LaunchedEffect(message) {
         message?.let {
             Haptics.error()
-            showToast(context, context.getString(it))
+            showToast(context, it.reason ?: context.getString(it.res))
             viewModel.clearMessage()
         }
     }

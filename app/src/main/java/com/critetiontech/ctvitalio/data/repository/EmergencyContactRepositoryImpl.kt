@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import android.content.Context
@@ -35,7 +36,7 @@ class EmergencyContactRepositoryImpl(
             // A patient without contacts gets 400 {"status":0,"responseValue":"No record found"}.
             json != null && json.status() == 0 && value?.takeIf { it.isJsonPrimitive }?.asString
                 ?.contains("no record", ignoreCase = true) == true -> DomainResult.Success(emptyList())
-            else -> DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${response.code()}"))
+            else -> DomainResult.Error(response.serverError(body))
         }
     } catch (e: Exception) {
         DomainResult.Error(e)
@@ -76,17 +77,9 @@ class EmergencyContactRepositoryImpl(
         val text = (if (isSuccessful) body() else errorBody())?.string()
         val json = text?.let { runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull() }
         return if (isSuccessful && json?.status() != 0) DomainResult.Success(Unit)
-        else DomainResult.Error(Exception(json.serverMessage() ?: "API Error: ${code()}"))
+        else DomainResult.Error(serverError(text))
     }
 
     private fun JsonObject.status(): Int? =
         get("status")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asInt }.getOrNull() }
-
-    /** The server's reason, e.g. responseValue "No record found"; "failure" alone says nothing. */
-    private fun JsonObject?.serverMessage(): String? {
-        if (this == null) return null
-        val value = get("responseValue")?.takeIf { it.isJsonPrimitive }?.asString
-        val message = get("message")?.takeIf { it.isJsonPrimitive }?.asString
-        return listOf(value, message).firstOrNull { !it.isNullOrBlank() && !it.equals("failure", ignoreCase = true) }
-    }
 }

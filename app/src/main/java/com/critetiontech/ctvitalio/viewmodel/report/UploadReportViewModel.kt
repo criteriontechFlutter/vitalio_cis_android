@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.viewmodel.report
 
+import com.critetiontech.ctvitalio.domain.model.ServerException
 import com.critetiontech.ctvitalio.ui.feedback.Haptics
 
 import android.util.Log
@@ -111,7 +112,7 @@ class UploadReportViewModel : ViewModel() {
                 is DomainResult.Error -> {
                     Log.e("UploadReportVM", "AddMedia: ${r.exception.message}")
                     _errorMessage.value = str(R.string.report_upload_failed) +
-                        (r.exception.message?.takeIf { !it.startsWith("API Error") }?.let { " ($it)" } ?: "")
+                        ((r.exception as? ServerException)?.reason?.let { " ($it)" } ?: "")
                     Haptics.error()
                     _loading.value = false
                     return@launch

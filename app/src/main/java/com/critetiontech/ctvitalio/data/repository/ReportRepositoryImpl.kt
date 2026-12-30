@@ -1,5 +1,7 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.friendly
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import com.critetiontech.ctvitalio.config.ApiConfig
@@ -63,7 +65,7 @@ class ReportRepositoryImpl @Inject constructor(
             val response = ApiHelper().callApi(context, endpoints.fetchMedia, showNoConnectionToast = false) { url ->
                 ApiClients.module4082.dynamicGet(url = url, params = params)
             }
-            if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+            if (response.isSuccessful) response.body()?.string() else throw response.serverError()
         }
         val list = if (!json.isNullOrEmpty()) AppGson.fromJson(json, MediaResponse::class.java).responseValue ?: emptyList() else emptyList()
         DomainResult.Success(list)
@@ -89,10 +91,9 @@ class ReportRepositoryImpl @Inject constructor(
         val raw = (if (response.isSuccessful) response.body() else response.errorBody())?.string().orEmpty()
         val json = runCatching { com.google.gson.JsonParser.parseString(raw).asJsonObject }.getOrNull()
         val status = runCatching { json?.get("status")?.asInt }.getOrNull()
-        val reason = runCatching { json?.get("responseValue")?.takeIf { it.isJsonPrimitive }?.asString }.getOrNull()
         if (response.isSuccessful && status != 0) DomainResult.Success(Unit)
-        else DomainResult.Error(Exception(reason?.takeIf { it.isNotBlank() } ?: "API Error: ${response.code()}"))
-    } catch (e: Exception) { DomainResult.Error(e) }
+        else DomainResult.Error(response.serverError(raw))
+    } catch (e: Exception) { DomainResult.Error(e.friendly()) }
 
     /**
      * Prepares a file for the AI server (uploadLabreport/ and uploadPrescription/), which
@@ -258,10 +259,10 @@ class ReportRepositoryImpl @Inject constructor(
             com.google.gson.JsonParser.parseString(responseBodyStr.orEmpty()).asJsonObject.get("status")?.asInt
         }.getOrNull()
         if (response.isSuccessful && status != 0) DomainResult.Success(Unit)
-        else DomainResult.Error(Exception("InsertResult API Error: ${response.code()} ${responseBodyStr ?: response.errorBody()?.string().orEmpty()}"))
+        else DomainResult.Error(response.serverError(responseBodyStr ?: response.errorBody()?.string()))
     } catch (e: Exception) {
         if (BuildConfig.DEBUG) Log.e(TAG, "InsertResult exception: ${e.message}", e)
-        DomainResult.Error(e)
+        DomainResult.Error(e.friendly())
     }
 
     /**

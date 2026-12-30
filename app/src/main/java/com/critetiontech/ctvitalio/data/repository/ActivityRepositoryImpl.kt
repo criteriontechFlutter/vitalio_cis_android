@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import android.content.Context
@@ -29,7 +30,7 @@ class ActivityRepositoryImpl(
         val response = ApiHelper().callApi(context, endpoints.getAllActivityMaster, showNoConnectionToast = false) { url ->
             ApiClients.module4082.dynamicGet(url = url, params = emptyMap())
         }
-        if (!response.isSuccessful) throw Exception("API Error: ${response.code()}")
+        if (!response.isSuccessful) throw response.serverError()
         val list = AppGson.fromJson(response.body()?.string().orEmpty(), ActivityMasterResponse::class.java)?.responseValue.orEmpty()
         DomainResult.Success(list)
     } catch (e: Exception) {
@@ -56,7 +57,7 @@ class ActivityRepositoryImpl(
             json?.optString("responseValue")?.contains("already exist", ignoreCase = true) == true ->
                 DomainResult.Success(ActivitySaveResult.ALREADY_EXISTS)
             response.isSuccessful && json?.optInt("status", 1) != 0 -> DomainResult.Success(ActivitySaveResult.SAVED)
-            else -> DomainResult.Error(Exception("AddPatientActivity rejected: ${response.code()} $raw"))
+            else -> DomainResult.Error(response.serverError(raw))
         }
     } catch (e: Exception) {
         DomainResult.Error(e)
@@ -73,7 +74,7 @@ class ActivityRepositoryImpl(
             // A day with nothing logged comes back as 400 {"status":0,"responseValue":"No record found"}.
             val raw = response.errorBody()?.string().orEmpty()
             if (isNoRecord(raw)) DomainResult.Success(emptyList())
-            else throw Exception("API Error: ${response.code()} $raw")
+            else throw response.serverError(raw)
         }
     } catch (e: Exception) {
         DomainResult.Error(e)
@@ -87,7 +88,7 @@ class ActivityRepositoryImpl(
         val raw = (if (response.isSuccessful) response.body() else response.errorBody())?.string().orEmpty()
         val status = runCatching { JSONObject(raw).optInt("status", 1) }.getOrDefault(1)
         if (response.isSuccessful && status != 0) DomainResult.Success(Unit)
-        else DomainResult.Error(Exception("RemovePatientActivity rejected: ${response.code()} $raw"))
+        else DomainResult.Error(response.serverError(raw))
     } catch (e: Exception) {
         DomainResult.Error(e)
     }

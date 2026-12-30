@@ -1,5 +1,8 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.domain.model.ServerException
+import com.critetiontech.ctvitalio.data.remote.network.ServerMessage
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.domain.repository.NutriRepository
 import com.critetiontech.ctvitalio.model.NutriFood
 import com.critetiontech.ctvitalio.model.NutriUnit
@@ -48,7 +51,7 @@ class DietRepositoryImpl(
     /** The list in a response. With no data the server sends responseValue "" instead of []. */
     private fun responseList(json: String?): JsonArray {
         val root = gson.fromJson(json, JsonObject::class.java) ?: throw Exception("Empty response.")
-        if (root.get("status")?.asInt != 1) throw Exception(serverMessage(json) ?: "Request failed.")
+        if (root.get("status")?.asInt != 1) throw ServerException(ServerMessage.find(json) ?: "Request failed.", ServerMessage.find(json))
         return root.get("responseValue")?.takeIf { it.isJsonArray }?.asJsonArray ?: JsonArray()
     }
 
@@ -89,7 +92,7 @@ class DietRepositoryImpl(
         val response = ApiHelper().callApi(context, endpoint, showNoConnectionToast = false) { url ->
             ApiClients.module4094.dynamicGet(url = url, headers = headers, params = params)
         }
-        return if (response.isSuccessful) response.body()?.string() else throw Exception("API Error: ${response.code()}")
+        return if (response.isSuccessful) response.body()?.string() else throw response.serverError()
     }
 
     override suspend fun fetchDietPlans(pid: Int, clientId: Int): DomainResult<List<DietPlan>> = try {
@@ -145,8 +148,8 @@ class DietRepositoryImpl(
         val text = response.body()?.string()
         val status = runCatching { gson.fromJson(text, JsonObject::class.java)?.get("status")?.asInt }.getOrNull()
         when {
-            !response.isSuccessful -> DomainResult.Error(Exception("API Error: ${response.code()}"))
-            status != null && status != 1 -> DomainResult.Error(Exception(serverMessage(text) ?: "Request failed."))
+            !response.isSuccessful -> DomainResult.Error(response.serverError())
+            status != null && status != 1 -> DomainResult.Error(response.serverError(text))
             else -> DomainResult.Success(Unit)
         }
     } catch (e: Exception) { DomainResult.Error(e) }
@@ -177,15 +180,11 @@ class DietRepositoryImpl(
         val text = response.body()?.string()
         val status = runCatching { gson.fromJson(text, JsonObject::class.java)?.get("status")?.asInt }.getOrNull()
         when {
-            !response.isSuccessful -> DomainResult.Error(Exception("API Error: ${response.code()}"))
-            status != null && status != 1 -> DomainResult.Error(Exception(serverMessage(text) ?: "Couldn't save the diet plan."))
+            !response.isSuccessful -> DomainResult.Error(response.serverError())
+            status != null && status != 1 -> DomainResult.Error(response.serverError(text))
             else -> DomainResult.Success(Unit)
         }
     } catch (e: Exception) { DomainResult.Error(e) }
-
-    private fun serverMessage(text: String?): String? = runCatching {
-        gson.fromJson(text, JsonObject::class.java)?.get("message")?.asString
-    }.getOrNull()?.takeIf { it.isNotBlank() }
 
     // Foods
 

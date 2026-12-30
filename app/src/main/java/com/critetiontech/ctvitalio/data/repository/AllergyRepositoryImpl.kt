@@ -1,5 +1,6 @@
 package com.critetiontech.ctvitalio.data.repository
 
+import com.critetiontech.ctvitalio.data.remote.network.serverError
 import com.critetiontech.ctvitalio.utils.AppGson
 
 import android.content.Context
@@ -33,7 +34,7 @@ class AllergyRepositoryImpl @Inject constructor(
             }
             val body = (if (response.isSuccessful) response.body() else response.errorBody())?.string()
             val list = parseAllergies(response.isSuccessful, body)
-                ?: throw Exception("API Error: ${response.code()}")
+                ?: throw response.serverError(body)
             prefs.save(key, AppGson.toJson(AllergyApiResponse(1, "", list)))
             DomainResult.Success(list)
         } catch (e: CancellationException) {
@@ -72,7 +73,8 @@ class AllergyRepositoryImpl @Inject constructor(
         val response = ApiHelper().callApi(context, endpoint, showNoConnectionToast = false) { url ->
             ApiClients.module4082.queryDynamicPost(url = url, params = params)
         }
-        val status = response.body()?.string()?.let {
+        val raw = (if (response.isSuccessful) response.body() else response.errorBody())?.string()
+        val status = raw?.let {
             runCatching { JsonParser.parseString(it).asJsonObject.get("status")?.asInt }.getOrNull()
         }
         if (response.isSuccessful && status == 1) {
@@ -81,7 +83,7 @@ class AllergyRepositoryImpl @Inject constructor(
                 cached(key)?.let { prefs.save(key, AppGson.toJson(AllergyApiResponse(1, "", edit(it)))) }
             }
             DomainResult.Success(Unit)
-        } else DomainResult.Error(Exception("$endpoint failed: HTTP ${response.code()}, status $status"))
+        } else DomainResult.Error(response.serverError(raw))
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -102,17 +104,10 @@ class AllergyRepositoryImpl @Inject constructor(
                 body = body
             )
         }
-        val status = if (response.isSuccessful) {
-            runCatching {
-                com.google.gson.JsonParser.parseString(response.body()?.string().orEmpty())
-                    .asJsonObject.get("status")?.asInt
-            }.getOrNull()
-        } else null
-        when {
-            !response.isSuccessful -> DomainResult.Error(Exception("API Error: ${response.code()}"))
-            status == 0 -> DomainResult.Error(Exception("AddAllergies returned status 0"))
-            else -> DomainResult.Success(Unit)
-        }
+        val raw = (if (response.isSuccessful) response.body() else response.errorBody())?.string()
+        val status = runCatching { JsonParser.parseString(raw.orEmpty()).asJsonObject.get("status")?.asInt }.getOrNull()
+        if (response.isSuccessful && status != 0) DomainResult.Success(Unit)
+        else DomainResult.Error(response.serverError(raw))
     } catch (e: Exception) {
         DomainResult.Error(e)
     }
